@@ -94,8 +94,13 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
     case lx100m2 = "LX100M2"
     case fz1000m2 = "FZ1000M2"
     case tz95 = "TZ95"
+    case tz95White = "TZ95White"
+    case tz95Silver = "TZ95Silver"
     case tz99 = "TZ99"
+    case tz99White = "TZ99White"
+    case tz99Silver = "TZ99Silver"
     case tz300 = "TZ300"
+    case tz300Gray = "TZ300Gray"
 
     var id: String { rawValue }
 
@@ -221,6 +226,16 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
             "TZ80 Silver"
         case .tz90Silver:
             "TZ90 Silver"
+        case .tz95White:
+            "TZ95 White"
+        case .tz95Silver:
+            "TZ95 Silver"
+        case .tz99White:
+            "TZ99 White"
+        case .tz99Silver:
+            "TZ99 Silver"
+        case .tz300Gray:
+            "TZ300 Gray"
         default:
             rawValue
         }
@@ -297,9 +312,9 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
         case .ft7: "Panasonic DC-FT7 / TS7"
         case .lx100m2: "Panasonic DC-LX100M2"
         case .fz1000m2: "Panasonic DC-FZ1000M2 / FZ10002"
-        case .tz95: "Panasonic DC-TZ95 / TZ95D / TZ96 / TZ96D / TZ97 / ZS80 / ZS80D"
-        case .tz99: "Panasonic DC-TZ99 / ZS99"
-        case .tz300: "Panasonic DC-TZ300 / ZS300"
+        case .tz95, .tz95White, .tz95Silver: "Panasonic DC-TZ95 / TZ95D / TZ96 / TZ96D / TZ97 / ZS80 / ZS80D"
+        case .tz99, .tz99White, .tz99Silver: "Panasonic DC-TZ99 / ZS99"
+        case .tz300, .tz300Gray: "Panasonic DC-TZ300 / ZS300"
         }
     }
 

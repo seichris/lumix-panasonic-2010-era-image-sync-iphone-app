@@ -89,8 +89,13 @@ Blue Camera is the free app icon. One optional, one-time In-App Purchase unlocks
 - LX100M2
 - FZ1000M2 / FZ10002
 - TZ95 / TZ95D / TZ96 / TZ96D / TZ97 / ZS80 / ZS80D
+- TZ95 White
+- TZ95 Silver
 - TZ99 / ZS99
+- TZ99 White
+- TZ99 Silver
 - TZ300 / ZS300
+- TZ300 Gray
 
 The app sells nothing else and has no accounts.
 

@@ -62,6 +62,9 @@ final class AppIconChoiceTests: XCTestCase {
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DC-TZ90 / TZ91 / TZ92 / TZ93 / ZS70"), [.tz90, .tz90Silver])
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DC-LX100M2"), [.lx100m2])
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DC-FT7 / TS7"), [.ft7])
+        XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DC-TZ95 / TZ95D / TZ96 / TZ96D / TZ97 / ZS80 / ZS80D"), [.tz95, .tz95White, .tz95Silver])
+        XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DC-TZ99 / ZS99"), [.tz99, .tz99White, .tz99Silver])
+        XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DC-TZ300 / ZS300"), [.tz300, .tz300Gray])
     }
 
 #if os(iOS)

@@ -148,8 +148,13 @@ targets:
           - LX100M2
           - FZ1000M2
           - TZ95
+          - TZ95White
+          - TZ95Silver
           - TZ99
+          - TZ99White
+          - TZ99Silver
           - TZ300
+          - TZ300Gray
         PRODUCT_BUNDLE_IDENTIFIER: com.web3.gm1sync
         PRODUCT_NAME: GM1Sync
         TARGETED_DEVICE_FAMILY: "1"
