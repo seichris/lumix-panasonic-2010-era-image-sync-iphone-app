@@ -4,7 +4,7 @@ import XCTest
 
 @MainActor
 final class AppIconStoreTests: XCTestCase {
-    private let cameraModelIcons: [AppIconChoice] = [.gm1sOrange, .gm1Silver, .gm1AllBlack, .gx85, .gx9, .g85, .fz80, .fz300, .fz1000]
+    private let cameraModelIcons = AppIconChoice.allCases.filter { $0.cameraModels != nil }
 
     func testBlueCameraIsFreeAndCustomIconsWaitForThePurchase() async {
         let store = AppIconStore(service: FakeIconPurchaseService(), defaults: freshDefaults(), currentIcon: .primary)

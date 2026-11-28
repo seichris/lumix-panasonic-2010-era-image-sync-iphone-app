@@ -1,6 +1,6 @@
 # Custom app icons (In-App Purchase)
 
-Blue Camera is the free app icon. **Lens**, **Black Camera**, and nine camera model icons are unlocked by one optional, one-time In-App Purchase that supports development:
+Blue Camera is the free app icon. One optional, one-time In-App Purchase unlocks **Lens**, **Black Camera**, and 47 icons for the 46 camera catalog entries.
 
 - GM1S Orange
 - GM1 Silver
@@ -11,6 +11,44 @@ Blue Camera is the free app icon. **Lens**, **Black Camera**, and nine camera mo
 - FZ80 / FZ82
 - FZ300
 - FZ1000
+- GM5
+- GF6
+- G6
+- GX7
+- GH4
+- GF7
+- G7 / G70
+- GX8
+- GF8
+- GF9 / GX800 / GX850
+- GH5
+- G9
+- GH5S
+- GF10
+- G90 / G91 / G95 / G95D
+- FT5 / TS5
+- TZ40 / TZ41 / TZ37 / ZS30 / ZS27
+- SZ9
+- LF1
+- TZ60 / TZ61 / ZS40 / SZ8
+- TZ55 / TZ56 / ZS35
+- LX100
+- TZ70 / TZ71 / ZS50
+- TZ57 / TZ58 / ZS45
+- SZ10
+- FT6 / TS6
+- TZ100 / TZ101 / TZ110 / ZS100 / ZS110
+- TZ80 / TZ81 / ZS60
+- FZ2000 / FZ2500
+- LX9 / LX10 / LX15
+- TZ90 / TZ91 / TZ92 / TZ93 / ZS70
+- TZ200 / TZ200D / TZ202 / TZ202D / TZ220 / TZ220D / ZS200 / ZS200D / ZS220 / ZS220D
+- FT7 / TS7
+- LX100M2
+- FZ1000M2 / FZ10002
+- TZ95 / TZ95D / TZ96 / TZ96D / TZ97 / ZS80 / ZS80D
+- TZ99 / ZS99
+- TZ300 / ZS300
 
 The app sells nothing else and has no accounts.
 
@@ -37,11 +75,11 @@ The app sells nothing else and has no accounts.
 
 ## Icon artwork
 
-- **Source:** the owner's `Downloads/app icons` folder: nine 1254 × 1254 opaque PNGs.
+- **Source**. The original nine icons came from the owner's `Downloads/app icons` folder. The additional 38 came from the ChatGPT icon conversation. Ten had model-named PNGs that matched the batch preview, and the remaining 28 were paired using their numbered gallery order. The generated artwork depicts stylized camera bodies.
 - **Corners:** six of them (GX85, GX9, G85, FZ80, FZ300, FZ1000) had rounded corners with black outside, slightly rounder than the corners iOS cuts. Their corners were filled from the neighboring edge colors to give square, full-bleed artwork; iOS rounds icons itself.
-- **Preview:** [custom-app-icons-preview.jpg](custom-app-icons-preview.jpg) shows the nine icons with a Home Screen-style mask.
+- **Preview**. [The original nine icons](custom-app-icons-preview.jpg) are shown with a Home Screen-style mask.
 - **Sizes:** each icon is a 1024 × 1024 PNG in its own `.appiconset`, with a 256 × 256 `…IconPreview` image for the picker. The alternate icon names are listed in `project.yml` (`ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES`).
-- **Release risk:** the camera model icons show the **LUMIX** logo, and FZ300 and FZ1000 also show **LEICA** on the lens. These are Panasonic's and Leica's trademarks. App Review may reject them under guideline 5.2.1 (protected third-party material), especially as a paid feature, and they conflict with the app's statement that it isn't affiliated with Panasonic. Logo-free versions of the same artwork would avoid this.
+- **Original artwork**. The original nine camera icons show **LUMIX** branding. FZ300 and FZ1000 also show **LEICA** on the lens. The original artwork may raise trademark questions during App Review.
 
 ## App Store Connect setup (Account Holder or Admin)
 

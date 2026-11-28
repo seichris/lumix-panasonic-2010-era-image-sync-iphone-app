@@ -59,7 +59,7 @@ Once connected, the camera screen switches between **Photos** and **Live view** 
 
 ## Custom app icons
 
-Blue Camera is the free app icon. One optional, non-consumable purchase unlocks **Lens**, **Black Camera**, and nine camera model icons (GM1S, two GM1 designs, GX85, GX9, G85, FZ80, FZ300, FZ1000). The US price is **$0.99**; the app displays the local App Store price. The purchase supports development and does not unlock or restrict any camera feature. Someone already using Lens or Black Camera when this version first runs keeps those two free. **App Icon** offers **Restore purchase**, and the camera list offers each camera's icon. See [docs/custom-app-icons.md](docs/custom-app-icons.md) for the App Store Connect setup and testing.
+Blue Camera is the free app icon. An optional, non-consumable purchase unlocks **Lens**, **Black Camera**, and the camera model icons. The US price is **$0.99**. The app displays the local App Store price. All camera features are free. Users who were using Lens or Black Camera when they updated keep both icons. **App Icon** offers **Restore purchase**, and compatible camera entries with artwork show their icons. See [the icon catalog and testing notes](docs/custom-app-icons.md).
 
 ## Connect a GM1S
 

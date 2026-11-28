@@ -208,7 +208,8 @@ struct HomeView: View {
                 .accessibilityIdentifier("about-developer-note")
 
             NavigationLink(value: AppRoute.appIcon) {
-                aboutRow("App icon", detail: "Blue Camera, Lens, Black Camera, and nine camera models")
+                let cameraIconCount = AppIconChoice.allCases.filter { $0.cameraModels != nil }.count
+                aboutRow("App icon", detail: "Blue Camera, Lens, Black Camera, and \(cameraIconCount) camera model icons")
             }
             .accessibilityIdentifier("app-icon-link")
 

@@ -70,6 +70,44 @@ targets:
           - FZ80
           - FZ300
           - FZ1000
+          - GM5
+          - GF6
+          - G6
+          - GX7
+          - GH4
+          - GF7
+          - G7
+          - GX8
+          - GF8
+          - GF9
+          - GH5
+          - G9
+          - GH5S
+          - GF10
+          - G90
+          - FT5
+          - TZ40
+          - SZ9
+          - LF1
+          - TZ60
+          - TZ55
+          - LX100
+          - TZ70
+          - TZ57
+          - SZ10
+          - FT6
+          - TZ100
+          - TZ80
+          - FZ2000
+          - LX9
+          - TZ90
+          - TZ200
+          - FT7
+          - LX100M2
+          - FZ1000M2
+          - TZ95
+          - TZ99
+          - TZ300
         PRODUCT_BUNDLE_IDENTIFIER: com.web3.gm1sync
         PRODUCT_NAME: GM1Sync
         TARGETED_DEVICE_FAMILY: "1"
