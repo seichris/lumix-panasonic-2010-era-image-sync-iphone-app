@@ -16,6 +16,44 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
     case fz80 = "FZ80"
     case fz300 = "FZ300"
     case fz1000 = "FZ1000"
+    case gm5 = "GM5"
+    case gf6 = "GF6"
+    case g6 = "G6"
+    case gx7 = "GX7"
+    case gh4 = "GH4"
+    case gf7 = "GF7"
+    case g7 = "G7"
+    case gx8 = "GX8"
+    case gf8 = "GF8"
+    case gf9 = "GF9"
+    case gh5 = "GH5"
+    case g9 = "G9"
+    case gh5s = "GH5S"
+    case gf10 = "GF10"
+    case g90 = "G90"
+    case ft5 = "FT5"
+    case tz40 = "TZ40"
+    case sz9 = "SZ9"
+    case lf1 = "LF1"
+    case tz60 = "TZ60"
+    case tz55 = "TZ55"
+    case lx100 = "LX100"
+    case tz70 = "TZ70"
+    case tz57 = "TZ57"
+    case sz10 = "SZ10"
+    case ft6 = "FT6"
+    case tz100 = "TZ100"
+    case tz80 = "TZ80"
+    case fz2000 = "FZ2000"
+    case lx9 = "LX9"
+    case tz90 = "TZ90"
+    case tz200 = "TZ200"
+    case ft7 = "FT7"
+    case lx100m2 = "LX100M2"
+    case fz1000m2 = "FZ1000M2"
+    case tz95 = "TZ95"
+    case tz99 = "TZ99"
+    case tz300 = "TZ300"
 
     var id: String { rawValue }
 
@@ -33,18 +71,32 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
             "GM1 Silver"
         case .gm1AllBlack:
             "GM1 All Black"
-        case .gx85:
-            "GX85"
-        case .gx9:
-            "GX9"
         case .g85:
             "G85 / G80"
         case .fz80:
             "FZ80 / FZ82"
-        case .fz300:
-            "FZ300"
-        case .fz1000:
-            "FZ1000"
+        case .g7:
+            "G7 / G70"
+        case .gf9:
+            "GF9 / GX800 / GX850"
+        case .ft5:
+            "FT5 / TS5"
+        case .ft6:
+            "FT6 / TS6"
+        case .fz2000:
+            "FZ2000 / FZ2500"
+        case .lx9:
+            "LX9 / LX10 / LX15"
+        case .ft7:
+            "FT7 / TS7"
+        case .fz1000m2:
+            "FZ1000M2 / FZ10002"
+        case .tz99:
+            "TZ99 / ZS99"
+        case .tz300:
+            "TZ300 / ZS300"
+        default:
+            rawValue
         }
     }
 
@@ -83,6 +135,44 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
         case .fz80: "Panasonic DC-FZ80 / FZ82"
         case .fz300: "Panasonic DMC-FZ300 / FZ330"
         case .fz1000: "Panasonic DMC-FZ1000"
+        case .gm5: "Panasonic DMC-GM5"
+        case .gf6: "Panasonic DMC-GF6"
+        case .g6: "Panasonic DMC-G6"
+        case .gx7: "Panasonic DMC-GX7"
+        case .gh4: "Panasonic DMC-GH4"
+        case .gf7: "Panasonic DMC-GF7"
+        case .g7: "Panasonic DMC-G7 / G70"
+        case .gx8: "Panasonic DMC-GX8"
+        case .gf8: "Panasonic DMC-GF8"
+        case .gf9: "Panasonic DC-GF9 / GX800 / GX850"
+        case .gh5: "Panasonic DC-GH5"
+        case .g9: "Panasonic DC-G9"
+        case .gh5s: "Panasonic DC-GH5S"
+        case .gf10: "Panasonic DC-GF10"
+        case .g90: "Panasonic DC-G90 / G91 / G95 / G95D"
+        case .ft5: "Panasonic DMC-FT5 / TS5"
+        case .tz40: "Panasonic DMC-TZ40 / TZ41 / TZ37 / ZS30 / ZS27"
+        case .sz9: "Panasonic DMC-SZ9"
+        case .lf1: "Panasonic DMC-LF1"
+        case .tz60: "Panasonic DMC-TZ60 / TZ61 / ZS40 / SZ8"
+        case .tz55: "Panasonic DMC-TZ55 / TZ56 / ZS35"
+        case .lx100: "Panasonic DMC-LX100"
+        case .tz70: "Panasonic DMC-TZ70 / TZ71 / ZS50"
+        case .tz57: "Panasonic DMC-TZ57 / TZ58 / ZS45"
+        case .sz10: "Panasonic DMC-SZ10"
+        case .ft6: "Panasonic DMC-FT6 / TS6"
+        case .tz100: "Panasonic DMC-TZ100 / TZ101 / TZ110 / ZS100 / ZS110"
+        case .tz80: "Panasonic DMC-TZ80 / TZ81 / ZS60"
+        case .fz2000: "Panasonic DMC-FZ2000 / FZ2500"
+        case .lx9: "Panasonic DMC-LX9 / LX10 / LX15"
+        case .tz90: "Panasonic DC-TZ90 / TZ91 / TZ92 / TZ93 / ZS70"
+        case .tz200: "Panasonic DC-TZ200 / TZ200D / TZ202 / TZ202D / TZ220 / TZ220D / ZS200 / ZS200D / ZS220 / ZS220D"
+        case .ft7: "Panasonic DC-FT7 / TS7"
+        case .lx100m2: "Panasonic DC-LX100M2"
+        case .fz1000m2: "Panasonic DC-FZ1000M2 / FZ10002"
+        case .tz95: "Panasonic DC-TZ95 / TZ95D / TZ96 / TZ96D / TZ97 / ZS80 / ZS80D"
+        case .tz99: "Panasonic DC-TZ99 / ZS99"
+        case .tz300: "Panasonic DC-TZ300 / ZS300"
         }
     }
 

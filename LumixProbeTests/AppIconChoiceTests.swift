@@ -27,14 +27,11 @@ final class AppIconChoiceTests: XCTestCase {
         XCTAssertEqual(AppIconChoice.allCases.filter(\.wasFreeBefore), [.lens, .blackCamera])
     }
 
-    /// The camera list shows each camera model icon in its camera's row.
-    func testEveryCameraModelIconHasARowInTheCameraList() {
+    func testCameraModelIconsCoverTheEntireCameraList() {
         let listed = Set(CameraCompatibilityCatalog.allCameras.map(\.models))
-        let cameraIcons = AppIconChoice.allCases.filter { $0.cameraModels != nil }
-        XCTAssertEqual(cameraIcons.count, 9)
-        for icon in cameraIcons {
-            XCTAssertTrue(listed.contains(icon.cameraModels ?? ""), "\(icon.title) has no row in the camera list")
-        }
+        let iconRows = AppIconChoice.allCases.compactMap(\.cameraModels)
+        XCTAssertEqual(Set(iconRows), listed)
+        XCTAssertEqual(iconRows.count, listed.count + 1, "The GM1 has two icon designs")
         XCTAssertNil(AppIconChoice.primary.cameraModels)
         XCTAssertNil(AppIconChoice.lens.cameraModels)
         XCTAssertNil(AppIconChoice.blackCamera.cameraModels)
@@ -44,7 +41,11 @@ final class AppIconChoiceTests: XCTestCase {
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DMC-GM1"), [.gm1Silver, .gm1AllBlack])
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DMC-GM1S"), [.gm1sOrange])
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DMC-G80 / G81 / G85"), [.g85])
-        XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DMC-LX100"), [])
+        XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DMC-G7 / G70"), [.g7])
+        XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DC-GF9 / GX800 / GX850"), [.gf9])
+        XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DMC-LX100"), [.lx100])
+        XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DC-LX100M2"), [.lx100m2])
+        XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DC-FT7 / TS7"), [.ft7])
     }
 
 #if os(iOS)
