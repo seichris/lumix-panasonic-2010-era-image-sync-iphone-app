@@ -19,21 +19,28 @@ The existing GM1S Orange design is a legacy app icon. Panasonic's GM catalog sho
 
 The app includes LX100 Silver, TZ70 Silver, TZ57 Brown, TZ57 White, TZ80 Silver, and TZ90 Silver. TZ95 White, TZ95 Silver, TZ99 White, and TZ300 Gray were redrawn from factory photos after the downloaded archive supplied enlarged contact-sheet crops. TZ99 Silver came from Panasonic's regional factory lineup. [TZ95 White](https://news.panasonic.com/jp/press/jn190408-2) · [TZ95 Silver](https://www.panasonic.com/my/support/product-archives/consumer/camera-camcorder/lumix-digital-camera/compact-zoom-camera/dc-tz95ga.html) · [TZ99 White and Silver](https://www.panasonic.com/de/consumer/foto-video/lumix-kompaktkameras/dc-tz99.html) · [TZ300 Gray](https://www.panasonic.com/uk/corporate/news/articles/panasonic-introduces-new-pocket-sized-15x-zoom-travel-camera-lumix-tz300.html) [Panasonic LX100 catalog](https://panasonic.jp/catalog/ctlg/lx100/lx100.pdf) · [Panasonic European catalog](https://www.panasonic.com/content/dam/Panasonic/it/it/Cataloghi-e-Brochure/LUMIX_18spring_Europe.compressed.pdf) · [Panasonic TZ90 launch](https://news.panasonic.com/jp/press/jn170419-1)
 
+## Additional factory finishes
+
+The TZ100 Silver body has a graphite upper plate with a red accent. The regional Red edition has a black upper plate with the same red accent. The TZ200 Dark Silver has a red vertical stripe at the handgrip.
+
+| Camera | Colors added | Factory references |
+| --- | --- | --- |
+| GM1 | Colette Blue limited edition | [Panasonic exhibit photos with manufacturer reference](https://dc.watch.impress.co.jp/docs/news/635154.html) |
+| SZ10 | Silver, White, Pink | [Panasonic Japan release](https://jadocz.com/doc/682224/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E8%A9%B3%E7%B4%B0) · [Panasonic Germany launch coverage](https://www.digitalkamera.de/Meldung/Panasonic_Lumix_DMC-SZ10_jetzt_mit_Selbstportrat-Funktion/9298.aspx) |
+| FT6 / TS6 | Blue, Red, Orange, Camouflage | [Panasonic Australia](https://blogs.panasonic.com.au/consumer/lumix-ft6-awarded-rugged-camera-for-the-intrepid-adventurer/) · [Panasonic service manual](https://www.manualslib.com/manual/2563033/Panasonic-Dmc-Ft6ga.html) |
+| TZ100 / TZ101 / TZ110 / ZS100 / ZS110 | Silver/Black with red stripe, Black with red stripe (regional Red edition) | [Panasonic European catalog](https://www.panasonic.com/content/dam/Panasonic/it/it/Cataloghi-e-Brochure/LUMIX_18spring_Europe.compressed.pdf) · [Panasonic service manual color codes](https://www.emanualonline.com/electronics/cameras-photo/cameras/panasonic/panasonic-lumix-dmc-tz100-tz101-tz110-zs100-zs110-service-manual-emo-14891) |
+| TZ200 family | Dark Silver | [Panasonic ZS200 support](https://help.na.panasonic.com/camera-camcorder/lumix-point-and-shoot/dc-zs200/) |
+| FT7 / TS7 | Blue, Orange | [Panasonic FT7 product gallery](https://www.panasonic.com/my/support/product-archives/consumer/camera-camcorder/lumix-digital-camera/tough-camera/dc-ft7ga.html) |
+
 ## Documented combinations still needing icons
 
 | Camera | Colors still needed | Factory references |
 | --- | --- | --- |
-| GM1 | Colette Blue limited edition | [Panasonic exhibit photos with manufacturer reference](https://dc.watch.impress.co.jp/docs/news/635154.html) |
 | GF6 | White, Brown, Red | [Panasonic GF6 launch](https://www.panasonic.com/my/corporate/news/articles/new-sleek-stylish-digital-single-lens-mirrorless-camera-with-wi-fi-nfc-lumix-gf6-featuring-superb-picture-quality-and-high-speed-response.html) |
 | GX7 | Silver | [Panasonic GX7 archive](https://www.panasonic.com/au/support/product-archives/lumix-cameras-video-cameras/lumix-g-cameras/dmc-gx7.html) · [Panasonic Japan support](https://panasonic.jp/dc/products/DMC-GX7/support.html) |
 | GX8 | Silver | [Panasonic GX8 release](https://www.panasonic.com/content/dam/Panasonic/corporate/de/about-panasonic/news/Articles/019-2015-LUMIX-GX8/download/resources/019_FY2015_LUMIX_GX8.pdf) |
 | GF8 | Silver | [GF8 launch photos and Panasonic announcement](https://www.dpreview.com/news/beauty-centric-panasonic-lumix-gf8-is-all-about-the-selfies/) |
 | GX80 / GX85 | Silver, Brown (GX80 markets) | [Panasonic service manual, color codes](https://www.panasonic.com/content/dam/pim/nz/en/DM/DMC-GX/DMC-GX85GN/LUMIX%20GX85%20Operation%20Manual.pdf) |
 | GF9 / GX800 / GX850 | Orange, Brown (GX800 markets) | [Panasonic GF9 release](https://news.panasonic.com/jp/press/jn170106-1) · [Panasonic regional service manual](https://apotelyt.com/abc-d2b/panasonic-service-manual-gx800-preview.pdf) |
-| SZ10 | Silver, White, Pink | [Panasonic Japan release](https://jadocz.com/doc/682224/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E8%A9%B3%E7%B4%B0) · [Panasonic Germany launch coverage](https://www.digitalkamera.de/Meldung/Panasonic_Lumix_DMC-SZ10_jetzt_mit_Selbstportrat-Funktion/9298.aspx) |
-| FT6 / TS6 | Blue, Red, Orange, Camouflage | [Panasonic Australia](https://blogs.panasonic.com.au/consumer/lumix-ft6-awarded-rugged-camera-for-the-intrepid-adventurer/) · [Panasonic service manual](https://www.manualslib.com/manual/2563033/Panasonic-Dmc-Ft6ga.html) |
-| TZ100 / TZ101 / TZ110 / ZS100 / ZS110 | Silver/Black with red stripe, Black with red stripe (regional Red edition) | [Panasonic European catalog](https://www.panasonic.com/content/dam/Panasonic/it/it/Cataloghi-e-Brochure/LUMIX_18spring_Europe.compressed.pdf) · [Panasonic service manual color codes](https://www.emanualonline.com/electronics/cameras-photo/cameras/panasonic/panasonic-lumix-dmc-tz100-tz101-tz110-zs100-zs110-service-manual-emo-14891) |
-| TZ200 family | Dark Silver | [Panasonic ZS200 support](https://help.na.panasonic.com/camera-camcorder/lumix-point-and-shoot/dc-zs200/) |
-| FT7 / TS7 | Blue, Orange | [Panasonic FT7 product gallery](https://www.panasonic.com/my/support/product-archives/consumer/camera-camcorder/lumix-digital-camera/tough-camera/dc-ft7ga.html) |
 
 Factory references for reviewed combinations with current artwork include the [Panasonic G6 launch](https://www.panasonic.com/my/corporate/news/articles/the-new-generation-digital-single-lens-mirrorless-camera-with-stunning-mobility-lumix-g6-for-even-higher-quality-of-photo-and-video.html), [GF7 catalog](https://panasonic.jp/catalog/ctlg/gf7/gf7.pdf), [G7/G70 service manual](https://fr.ifixit.com/Document/acaV34WMxSbT1gUo/Panasonic-DMC-G7.pdf), and [SZ8 support color list](https://panasonic.jp/dc/products/DMC-SZ8/support.html). The [Panasonic compact catalog](https://www.fowa.it/images_fowa_it/brochure/pdf/Lumix%20primavera%202014%20%28eng%29.pdf) shows the SZ8 and FT5 bodies for comparison. Panasonic documents the archived finishes in the [FT5 service manual](https://apotelyt.com/abc-d2b/panasonic-service-manual-ft5-preview.pdf) and [TZ40 family service manual](https://www.csportal.panasonic-la.com/descargaspla/PANAMEX/DIGITALES/CAMARAS/ALTO%20ZOOM/DMC-ZS30PU/DOCUMENTO/MANUAL%20DE%20SERVICIO/DMC-ZS30PU%20M%20servicio.pdf).

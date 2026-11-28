@@ -68,6 +68,7 @@ targets:
           - GM1AllBlack
           - GM1Orange
           - GM1White
+          - GM1ColetteBlue
           - GX85
           - GX9
           - GX9Silver
@@ -135,8 +136,17 @@ targets:
           - TZ57Brown
           - TZ57White
           - SZ10
+          - SZ10Silver
+          - SZ10White
+          - SZ10Pink
           - FT6
+          - FT6Blue
+          - FT6Red
+          - FT6Orange
+          - FT6Camouflage
           - TZ100
+          - TZ100Silver
+          - TZ100Red
           - TZ80
           - TZ80Silver
           - FZ2000
@@ -144,7 +154,10 @@ targets:
           - TZ90
           - TZ90Silver
           - TZ200
+          - TZ200DarkSilver
           - FT7
+          - FT7Blue
+          - FT7Orange
           - LX100M2
           - FZ1000M2
           - TZ95

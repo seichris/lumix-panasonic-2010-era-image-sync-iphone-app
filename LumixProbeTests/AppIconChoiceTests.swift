@@ -37,7 +37,7 @@ final class AppIconChoiceTests: XCTestCase {
     }
 
     func testCamerasGetTheirIconsInPickerOrder() {
-        XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DMC-GM1"), [.gm1Silver, .gm1AllBlack, .gm1Orange, .gm1White])
+        XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DMC-GM1"), [.gm1Silver, .gm1AllBlack, .gm1Orange, .gm1White, .gm1ColetteBlue])
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DMC-GM1S"), [.gm1sOrange, .gm1sBlue, .gm1sBrown])
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DMC-GM5"), [.gm5, .gm5Red, .gm5Green])
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DC-GX9"), [.gx9, .gx9Silver])
@@ -61,7 +61,11 @@ final class AppIconChoiceTests: XCTestCase {
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DMC-TZ80 / TZ81 / ZS60"), [.tz80, .tz80Silver])
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DC-TZ90 / TZ91 / TZ92 / TZ93 / ZS70"), [.tz90, .tz90Silver])
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DC-LX100M2"), [.lx100m2])
-        XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DC-FT7 / TS7"), [.ft7])
+        XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DMC-SZ10"), [.sz10, .sz10Silver, .sz10White, .sz10Pink])
+        XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DMC-FT6 / TS6"), [.ft6, .ft6Blue, .ft6Red, .ft6Orange, .ft6Camouflage])
+        XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DMC-TZ100 / TZ101 / TZ110 / ZS100 / ZS110"), [.tz100, .tz100Silver, .tz100Red])
+        XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DC-TZ200 / TZ200D / TZ202 / TZ202D / TZ220 / TZ220D / ZS200 / ZS200D / ZS220 / ZS220D"), [.tz200, .tz200DarkSilver])
+        XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DC-FT7 / TS7"), [.ft7, .ft7Blue, .ft7Orange])
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DC-TZ95 / TZ95D / TZ96 / TZ96D / TZ97 / ZS80 / ZS80D"), [.tz95, .tz95White, .tz95Silver])
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DC-TZ99 / ZS99"), [.tz99, .tz99White, .tz99Silver])
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DC-TZ300 / ZS300"), [.tz300, .tz300Gray])
