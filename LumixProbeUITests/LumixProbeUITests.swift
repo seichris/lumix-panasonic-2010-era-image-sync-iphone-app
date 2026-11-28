@@ -254,8 +254,9 @@ final class LumixProbeUITests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [unlocked], timeout: 5), .completed, "The purchase unlocks the icons")
         XCTAssertNotEqual(app.buttons["app-icon-BlackCamera"].value as? String, "Locked")
         XCTAssertNotEqual(app.buttons["app-icon-GM1SOrange"].value as? String, "Locked")
-        // The thank-you line is below the twelve icons.
-        scrollToElement(element(labelContaining: "Thank you for supporting Retro LUMIX Sync"))
+        let coletteIcon = app.buttons["app-icon-GM1ColetteBlue"]
+        scrollToElement(coletteIcon)
+        XCTAssertNotEqual(coletteIcon.value as? String, "Locked", "The purchase also unlocks the new factory finishes")
     }
 
     func testACameraIconOffersTheCustomIconsAndBecomesTheAppIcon() throws {
