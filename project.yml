@@ -62,6 +62,8 @@ targets:
           - AppIcon
           - BlackCamera
           - GM1SOrange
+          - GM1SBlue
+          - GM1SBrown
           - GM1Silver
           - GM1AllBlack
           - GM1Orange
@@ -74,6 +76,8 @@ targets:
           - FZ300
           - FZ1000
           - GM5
+          - GM5Red
+          - GM5Green
           - GF6
           - G6
           - G6Silver
@@ -102,8 +106,13 @@ targets:
           - GF10White
           - G90
           - FT5
+          - FT5Silver
+          - FT5Blue
+          - FT5Orange
           - TZ40
           - TZ40Silver
+          - TZ40Red
+          - TZ40White
           - SZ9
           - SZ9Silver
           - SZ9Pink
@@ -119,15 +128,21 @@ targets:
           - TZ55White
           - TZ55Red
           - LX100
+          - LX100Silver
           - TZ70
+          - TZ70Silver
           - TZ57
+          - TZ57Brown
+          - TZ57White
           - SZ10
           - FT6
           - TZ100
           - TZ80
+          - TZ80Silver
           - FZ2000
           - LX9
           - TZ90
+          - TZ90Silver
           - TZ200
           - FT7
           - LX100M2

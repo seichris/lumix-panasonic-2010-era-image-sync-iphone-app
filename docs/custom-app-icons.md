@@ -3,6 +3,8 @@
 Blue Camera is the free app icon. One optional, one-time In-App Purchase unlocks **Lens**, **Black Camera**, and the app icons for the camera catalog, including factory color variants.
 
 - GM1S Orange
+- GM1S Blue
+- GM1S Brown
 - GM1 Silver
 - GM1 All Black
 - GM1 Orange
@@ -15,6 +17,8 @@ Blue Camera is the free app icon. One optional, one-time In-App Purchase unlocks
 - FZ300
 - FZ1000
 - GM5
+- GM5 Red
+- GM5 Green
 - GF6
 - G6
 - G6 Silver
@@ -43,8 +47,13 @@ Blue Camera is the free app icon. One optional, one-time In-App Purchase unlocks
 - GF10 White
 - G90 / G91 / G95 / G95D
 - FT5 / TS5
+- FT5 Silver
+- FT5 Blue
+- FT5 Orange
 - TZ40 / TZ41 / TZ37 / ZS30 / ZS27
 - TZ40 Silver
+- TZ40 Red
+- TZ40 White
 - SZ9
 - SZ9 Silver
 - SZ9 Pink
@@ -60,15 +69,21 @@ Blue Camera is the free app icon. One optional, one-time In-App Purchase unlocks
 - TZ55 White
 - TZ55 Red
 - LX100
+- LX100 Silver
 - TZ70 / TZ71 / ZS50
+- TZ70 Silver
 - TZ57 / TZ58 / ZS45
+- TZ57 Brown
+- TZ57 White
 - SZ10
 - FT6 / TS6
 - TZ100 / TZ101 / TZ110 / ZS100 / ZS110
 - TZ80 / TZ81 / ZS60
+- TZ80 Silver
 - FZ2000 / FZ2500
 - LX9 / LX10 / LX15
 - TZ90 / TZ91 / TZ92 / TZ93 / ZS70
+- TZ90 Silver
 - TZ200 / TZ200D / TZ202 / TZ202D / TZ220 / TZ220D / ZS200 / ZS200D / ZS220 / ZS220D
 - FT7 / TS7
 - LX100M2
