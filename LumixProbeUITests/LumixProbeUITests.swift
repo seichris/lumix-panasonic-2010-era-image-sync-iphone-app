@@ -158,7 +158,9 @@ final class LumixProbeUITests: XCTestCase {
         let gm1sIcon = app.buttons["camera-icon-GM1SOrange"]
         XCTAssertTrue(gm1sIcon.exists, "A camera with a matching app icon shows it")
         XCTAssertTrue(app.buttons["camera-icon-GM1Silver"].exists && app.buttons["camera-icon-GM1AllBlack"].exists,
-                      "The GM1 shows both of its icons")
+                      "The GM1 shows its original two icons")
+        XCTAssertTrue(app.buttons["camera-icon-GM1Orange"].exists && app.buttons["camera-icon-GM1White"].exists,
+                      "The GM1 row also shows the orange and white factory colors")
         gm1sIcon.tap()
         XCTAssertTrue(app.staticTexts["GM1S Orange app icon"].waitForExistence(timeout: 5))
         app.buttons["offer-not-now"].tap()

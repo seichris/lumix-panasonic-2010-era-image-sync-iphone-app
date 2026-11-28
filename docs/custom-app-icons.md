@@ -1,12 +1,15 @@
 # Custom app icons (In-App Purchase)
 
-Blue Camera is the free app icon. One optional, one-time In-App Purchase unlocks **Lens**, **Black Camera**, and 47 icons for the 46 camera catalog entries.
+Blue Camera is the free app icon. One optional, one-time In-App Purchase unlocks **Lens**, **Black Camera**, and the app icons for the camera catalog, including factory color variants.
 
 - GM1S Orange
 - GM1 Silver
 - GM1 All Black
+- GM1 Orange
+- GM1 White
 - GX85
 - GX9
+- GX9 Silver
 - G85 / G80
 - FZ80 / FZ82
 - FZ300
@@ -14,24 +17,48 @@ Blue Camera is the free app icon. One optional, one-time In-App Purchase unlocks
 - GM5
 - GF6
 - G6
+- G6 Silver
+- G6 White
 - GX7
 - GH4
 - GF7
+- GF7 Silver
+- GF7 Pink
+- GF7 Brown
 - G7 / G70
+- G7 Silver
 - GX8
 - GF8
+- GF8 Brown
+- GF8 Pink
+- GF8 Orange
 - GF9 / GX800 / GX850
+- GF9 Silver
+- GF9 Pink
 - GH5
 - G9
 - GH5S
 - GF10
+- GF10 Orange
+- GF10 White
 - G90 / G91 / G95 / G95D
 - FT5 / TS5
 - TZ40 / TZ41 / TZ37 / ZS30 / ZS27
+- TZ40 Silver
 - SZ9
+- SZ9 Silver
+- SZ9 Pink
 - LF1
-- TZ60 / TZ61 / ZS40 / SZ8
+- LF1 White
+- SZ8 Black
+- SZ8 Silver
+- SZ8 Pink
+- SZ8 White
+- TZ60 / TZ61 / ZS40
+- TZ60 Silver
 - TZ55 / TZ56 / ZS35
+- TZ55 White
+- TZ55 Red
 - LX100
 - TZ70 / TZ71 / ZS50
 - TZ57 / TZ58 / ZS45
@@ -52,6 +79,8 @@ Blue Camera is the free app icon. One optional, one-time In-App Purchase unlocks
 
 The app sells nothing else and has no accounts.
 
+See the [factory-color audit](factory-color-icon-audit.md) for Panasonic references and the colors that still need artwork.
+
 ## Product
 
 | Field | Value |
@@ -69,7 +98,7 @@ The app sells nothing else and has no accounts.
 - `AppIconStore` (`LumixProbe/AppIconStore.swift`) loads the price, checks `Transaction.currentEntitlements`, buys with `Product.purchase()`, and listens to `Transaction.updates` for Ask to Buy approvals, purchases on other devices, and refunds. A refund locks the icons again.
 - **App Icon** shows the price, **Unlock for $0.99**, and **Restore purchase**, which App Review requires for non-consumables. Tapping a locked icon also starts the purchase, then switches to that icon.
 - **Already using a custom icon:** someone with Lens or Black Camera set when this version first runs keeps Lens and Black Camera free (`AppIconChoice.wasFreeBefore`). The app decides this once and stores it in `UserDefaults` (`customIconsGrandfathered.v1`). The camera model icons were never free, so everyone needs the purchase for them.
-- **Camera list:** in **Cameras that work with this app** (the camera names on the home screen), each camera with a model icon shows it at the left of its row, and the GM1 shows its two icons side by side. Tapping one opens a short offer: **Unlock for $0.99** buys the custom icons and switches to that icon, and someone who already owns them gets **Use as app icon**. `AppIconChoice.cameraModels` names the camera list row for each icon.
+- **Camera list:** in **Cameras that work with this app** (the camera names on the home screen), each camera shows its icons at the left of its row. A row with multiple colors shows a two-column grid. Tapping an icon opens a short offer. **Unlock for $0.99** buys the custom icons and switches to that icon, and someone who already owns them gets **Use as app icon**. `AppIconChoice.cameraModels` names the camera list row for each icon.
 - The About note on the home screen ends with the price ("If you like it, you can support development by paying $0.99 to unlock custom app icons :)") and thanks people who bought it. It shows the App Store's localized price, and "$1" only until the App Store has answered.
 - Without the product in App Store Connect the price is missing, the unlock button is disabled, and the screen says the App Store isn't offering the icons right now.
 

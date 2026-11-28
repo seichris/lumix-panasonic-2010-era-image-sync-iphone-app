@@ -64,6 +64,8 @@ targets:
           - GM1SOrange
           - GM1Silver
           - GM1AllBlack
+          - GM1Orange
+          - GM1White
           - GX85
           - GX9
           - GX9Silver
@@ -74,13 +76,24 @@ targets:
           - GM5
           - GF6
           - G6
+          - G6Silver
+          - G6White
           - GX7
           - GH4
           - GF7
+          - GF7BlackSilver
+          - GF7Pink
+          - GF7Brown
           - G7
+          - G7Silver
           - GX8
           - GF8
+          - GF8Brown
+          - GF8Pink
+          - GF8Orange
           - GF9
+          - GF9Silver
+          - GF9Pink
           - GH5
           - G9
           - GH5S
@@ -96,6 +109,10 @@ targets:
           - SZ9Pink
           - LF1
           - LF1White
+          - SZ8Black
+          - SZ8Silver
+          - SZ8Pink
+          - SZ8White
           - TZ60
           - TZ60Silver
           - TZ55
