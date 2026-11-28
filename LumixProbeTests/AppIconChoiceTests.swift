@@ -47,7 +47,7 @@ final class AppIconChoiceTests: XCTestCase {
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DMC-GX7"), [.gx7, .gx7Silver])
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DMC-GX8"), [.gx8, .gx8Silver])
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DMC-G6"), [.g6, .g6Silver, .g6White])
-        XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DMC-GF7"), [.gf7, .gf7BlackSilver, .gf7Pink, .gf7Brown])
+        XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DMC-GF7"), [.gf7, .gf7BlackSilver, .gf7Pink, .gf7Brown, .gf7White])
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DMC-G7 / G70"), [.g7, .g7Silver])
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DMC-GF8"), [.gf8, .gf8Brown, .gf8Pink, .gf8Orange, .gf8Silver])
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DC-GF9 / GX800 / GX850"), [.gf9, .gf9Silver, .gf9Pink, .gf9Orange, .gx800Brown])

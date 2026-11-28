@@ -41,6 +41,7 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
     case gf7BlackSilver = "GF7BlackSilver"
     case gf7Pink = "GF7Pink"
     case gf7Brown = "GF7Brown"
+    case gf7White = "GF7White"
     case g7 = "G7"
     case g7Silver = "G7Silver"
     case gx8 = "GX8"
@@ -305,6 +306,8 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
             "GF9 Orange"
         case .gx800Brown:
             "GX800 Brown"
+        case .gf7White:
+            "GF7 White"
         default:
             rawValue
         }
@@ -350,7 +353,7 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
         case .g6, .g6Silver, .g6White: "Panasonic DMC-G6"
         case .gx7, .gx7Silver: "Panasonic DMC-GX7"
         case .gh4: "Panasonic DMC-GH4"
-        case .gf7, .gf7BlackSilver, .gf7Pink, .gf7Brown: "Panasonic DMC-GF7"
+        case .gf7, .gf7BlackSilver, .gf7Pink, .gf7Brown, .gf7White: "Panasonic DMC-GF7"
         case .g7, .g7Silver: "Panasonic DMC-G7 / G70"
         case .gx8, .gx8Silver: "Panasonic DMC-GX8"
         case .gf8, .gf8Brown, .gf8Pink, .gf8Orange, .gf8Silver: "Panasonic DMC-GF8"

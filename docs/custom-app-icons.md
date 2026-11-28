@@ -36,6 +36,7 @@ Blue Camera is the free app icon. One optional, one-time In-App Purchase unlocks
 - GF7 Silver
 - GF7 Pink
 - GF7 Brown
+- GF7 White
 - G7 / G70
 - G7 Silver
 - GX8

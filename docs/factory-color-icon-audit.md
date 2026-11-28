@@ -4,14 +4,16 @@ This inventory covers the camera families listed in Retro LUMIX Sync. Regional m
 
 ## Batch 1–4 review
 
-The archive check used the original downloads for Batches 1, 2, and 4 and the corrected download for Batch 3. All 40 files decoded as distinct 1024 × 1024 RGB PNGs. PR #46 adds 36 distinct variants from these batches: 17 originals, 14 body revisions, and five background revisions. Three archived files were superseded by Batch 5. The GF7 White file has no corroborating factory body listing.
+The archive check used the original downloads for Batches 1, 2, and 4 and the corrected download for Batch 3. All 40 files decoded as distinct 1024 × 1024 RGB PNGs. PR #46 adds 37 distinct variants from these batches: 17 originals, 15 body revisions, and five background revisions. Three archived files were superseded by Batch 5.
 
 | Batch | Added | Other disposition |
 | --- | --- | --- |
 | 1 | GM1 Orange and White, SZ8 Black, Silver, Pink and White. GM1S Blue and Brown and GM5 Red and Green were redrawn from Panasonic catalog photos. | |
-| 2 | G6 Silver and White, GF7 Silver (black leather with silver trim), Pink and Brown. GF6 White, Brown and Red and GX7 Silver were redrawn with the correct bodies. | The GF7 White PNG lacks a verified factory body finish. Panasonic's Japanese catalog shows a white accessory case. |
+| 2 | G6 Silver and White, GF7 Silver (black leather with silver trim), Pink and Brown. GF6 White, Brown and Red, GX7 Silver, and GF7 White were redrawn with the correct bodies. | The GF7 White has white leatherette and silver metal trim. Panasonic Canada announced this regional finish. |
 | 3 | G7 Silver, GF8 Brown, Pink and Orange, GF9 Silver. GX8 Silver, GX85 Silver, GX80 Brown, GF8 Silver and GF9 Orange were redrawn with the correct bodies. | |
 | 4 | GF9 Pink, FT5 Silver, Blue and Orange, and TZ40 Red and White. GX800 Brown was redrawn with the correct body, and the FT5 and TZ40 variants received full-bleed backgrounds. | Batch 5 contains the corrected GX9 Silver, GF10 Orange and GF10 White. |
+
+Panasonic Canada documented the White/Silver GF7. The revised icon matches the real camera’s flat white wrap, silver top and base, and central flash shoulder. [Panasonic Canada launch](https://na.panasonic.ca/news/panasonic-canada-introduces-lumix-dmc-gf7) · [White GF7 body photos](https://tw.bid.yahoo.com/item/101721135140)
 
 The existing GM1S Orange design is a legacy app icon. Panasonic's GM catalog shows blue and brown for the GM1S and orange for the GM1. Panasonic lists GF10 White and Rose Gold for the same pale white-and-rose-gold color treatment in its Japanese launch and later comparison material. [Panasonic GM catalog, p. 19](https://panasonic.jp/catalog/ctlg/gm/gm.pdf) · [GF10 release](https://news.panasonic.com/jp/press/jn180201-1) · [GF10 product photos](https://www.four-thirds.org/jp/body/i-dc-gf10-panasonic/)
 
@@ -47,6 +49,6 @@ The existing black FT6, FT7, SZ10, TZ100, and TZ200 artwork was also redrawn to 
 
 ## Remaining documented combinations
 
-None in the documented inventory for the 47 catalog rows. It contains 117 camera icon choices, including legacy artwork. GF7 White remains unverified.
+None in the documented inventory for the 47 catalog rows. It contains 118 camera icon choices, including legacy artwork.
 
 Factory references for reviewed combinations with current artwork include the [Panasonic G6 launch](https://www.panasonic.com/my/corporate/news/articles/the-new-generation-digital-single-lens-mirrorless-camera-with-stunning-mobility-lumix-g6-for-even-higher-quality-of-photo-and-video.html), [GF7 catalog](https://panasonic.jp/catalog/ctlg/gf7/gf7.pdf), [G7/G70 service manual](https://fr.ifixit.com/Document/acaV34WMxSbT1gUo/Panasonic-DMC-G7.pdf), and [SZ8 support color list](https://panasonic.jp/dc/products/DMC-SZ8/support.html). The [Panasonic compact catalog](https://www.fowa.it/images_fowa_it/brochure/pdf/Lumix%20primavera%202014%20%28eng%29.pdf) shows the SZ8 and FT5 bodies for comparison. Panasonic documents the archived finishes in the [FT5 service manual](https://apotelyt.com/abc-d2b/panasonic-service-manual-ft5-preview.pdf) and [TZ40 family service manual](https://www.csportal.panasonic-la.com/descargaspla/PANAMEX/DIGITALES/CAMARAS/ALTO%20ZOOM/DMC-ZS30PU/DOCUMENTO/MANUAL%20DE%20SERVICIO/DMC-ZS30PU%20M%20servicio.pdf).
