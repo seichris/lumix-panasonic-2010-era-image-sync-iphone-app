@@ -23,8 +23,8 @@ targets:
       path: LumixProbe/Info.plist
       properties:
         CFBundleDisplayName: Retro LUMIX Sync
-        CFBundleShortVersionString: "1.1.0"
-        CFBundleVersion: "18"
+        CFBundleShortVersionString: "1.1.1"
+        CFBundleVersion: "20"
         ITSAppUsesNonExemptEncryption: false
         LSRequiresIPhoneOS: true
         UIRequiredDeviceCapabilities:
@@ -195,8 +195,8 @@ targets:
       path: LocationTrackingWidget/Info.plist
       properties:
         CFBundleDisplayName: Geotagging
-        CFBundleShortVersionString: "1.1.0"
-        CFBundleVersion: "18"
+        CFBundleShortVersionString: "1.1.1"
+        CFBundleVersion: "20"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:
