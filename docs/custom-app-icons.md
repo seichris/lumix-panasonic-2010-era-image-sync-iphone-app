@@ -11,6 +11,8 @@ Blue Camera is the free app icon. One optional, one-time In-App Purchase unlocks
 - GM1 White
 - GM1 Colette Blue
 - GX85
+- GX85 Silver
+- GX80 Brown
 - GX9
 - GX9 Silver
 - G85 / G80
@@ -21,10 +23,14 @@ Blue Camera is the free app icon. One optional, one-time In-App Purchase unlocks
 - GM5 Red
 - GM5 Green
 - GF6
+- GF6 White
+- GF6 Brown
+- GF6 Red
 - G6
 - G6 Silver
 - G6 White
 - GX7
+- GX7 Silver
 - GH4
 - GF7
 - GF7 Silver
@@ -33,13 +39,17 @@ Blue Camera is the free app icon. One optional, one-time In-App Purchase unlocks
 - G7 / G70
 - G7 Silver
 - GX8
+- GX8 Silver
 - GF8
 - GF8 Brown
 - GF8 Pink
 - GF8 Orange
+- GF8 Silver
 - GF9 / GX800 / GX850
 - GF9 Silver
 - GF9 Pink
+- GF9 Orange
+- GX800 Brown
 - GH5
 - G9
 - GH5S
@@ -112,7 +122,7 @@ Blue Camera is the free app icon. One optional, one-time In-App Purchase unlocks
 
 The app sells nothing else and has no accounts.
 
-See the [factory-color audit](factory-color-icon-audit.md) for Panasonic references and the colors that still need artwork.
+See the [factory-color audit](factory-color-icon-audit.md) for factory references, regional aliases, and the archived artwork review.
 
 ## Product
 

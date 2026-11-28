@@ -4,14 +4,14 @@ This inventory covers the camera families listed in Retro LUMIX Sync. Regional m
 
 ## Batch 1–4 review
 
-The archive check used the original downloads for Batches 1, 2, and 4 and the corrected download for Batch 3. All 40 files decoded as distinct 1024 × 1024 RGB PNGs. The app includes 17 originals, four body revisions, and five background revisions from these batches.
+The archive check used the original downloads for Batches 1, 2, and 4 and the corrected download for Batch 3. All 40 files decoded as distinct 1024 × 1024 RGB PNGs. PR #46 adds 36 distinct variants from these batches: 17 originals, 14 body revisions, and five background revisions. Three archived files were superseded by Batch 5. The GF7 White file has no corroborating factory body listing.
 
-| Batch | Added | Needs revised artwork or other disposition |
+| Batch | Added | Other disposition |
 | --- | --- | --- |
-| 1 | GM1 Orange, GM1 White, SZ8 Black, SZ8 Silver, SZ8 Pink, SZ8 White. GM1S Blue, GM1S Brown, GM5 Red, and GM5 Green were redrawn using the factory catalog photos. | |
-| 2 | G6 Silver, G6 White, GF7 Silver (black leather with silver trim), GF7 Pink, GF7 Brown | GF6 White, Brown, and Red need the GF6 front plate and controls. GX7 Silver needs the correct rear-facing tilting finder. The White GF7 PNG lacks a verified factory body finish. Panasonic's Japanese catalog shows a white accessory case and three body colors. |
-| 3 | G7 Silver, GF8 Brown, GF8 Pink, GF8 Orange, GF9 Silver | GX8 Silver, GX85 Silver, and GX80 Brown need the correct finder housings. GF8 Silver needs the GF8's central flash shoulder. GF9 Orange needs the GF9's stepped top and flat front. |
-| 4 | GF9 Pink. FT5 Silver, Blue, and Orange and TZ40 Red and White have full-bleed background revisions. | GX800 Brown needs the GX800's stepped top and flat front. Batch 5 already contains the corrected GX9 Silver, GF10 Orange, and GF10 White. |
+| 1 | GM1 Orange and White, SZ8 Black, Silver, Pink and White. GM1S Blue and Brown and GM5 Red and Green were redrawn from Panasonic catalog photos. | |
+| 2 | G6 Silver and White, GF7 Silver (black leather with silver trim), Pink and Brown. GF6 White, Brown and Red and GX7 Silver were redrawn with the correct bodies. | The GF7 White PNG lacks a verified factory body finish. Panasonic's Japanese catalog shows a white accessory case. |
+| 3 | G7 Silver, GF8 Brown, Pink and Orange, GF9 Silver. GX8 Silver, GX85 Silver, GX80 Brown, GF8 Silver and GF9 Orange were redrawn with the correct bodies. | |
+| 4 | GF9 Pink, FT5 Silver, Blue and Orange, and TZ40 Red and White. GX800 Brown was redrawn with the correct body, and the FT5 and TZ40 variants received full-bleed backgrounds. | Batch 5 contains the corrected GX9 Silver, GF10 Orange and GF10 White. |
 
 The existing GM1S Orange design is a legacy app icon. Panasonic's GM catalog shows blue and brown for the GM1S and orange for the GM1. Panasonic lists GF10 White and Rose Gold for the same pale white-and-rose-gold color treatment in its Japanese launch and later comparison material. [Panasonic GM catalog, p. 19](https://panasonic.jp/catalog/ctlg/gm/gm.pdf) · [GF10 release](https://news.panasonic.com/jp/press/jn180201-1) · [GF10 product photos](https://www.four-thirds.org/jp/body/i-dc-gf10-panasonic/)
 
@@ -32,15 +32,21 @@ The TZ100 Silver body has a graphite upper plate with a red accent. The regional
 | TZ200 family | Dark Silver | [Panasonic ZS200 support](https://help.na.panasonic.com/camera-camcorder/lumix-point-and-shoot/dc-zs200/) |
 | FT7 / TS7 | Blue, Orange | [Panasonic FT7 product gallery](https://www.panasonic.com/my/support/product-archives/consumer/camera-camcorder/lumix-digital-camera/tough-camera/dc-ft7ga.html) |
 
-## Documented combinations still needing icons
+## Body revisions to archived artwork
 
-| Camera | Colors still needed | Factory references |
+| Camera | Colors verified and added | Factory references |
 | --- | --- | --- |
-| GF6 | White, Brown, Red | [Panasonic GF6 launch](https://www.panasonic.com/my/corporate/news/articles/new-sleek-stylish-digital-single-lens-mirrorless-camera-with-wi-fi-nfc-lumix-gf6-featuring-superb-picture-quality-and-high-speed-response.html) |
+| GF6 | White, Brown, Red | [Panasonic GF6 launch](https://www.panasonic.com/my/corporate/news/articles/new-sleek-stylish-digital-single-lens-mirrorless-camera-with-wi-fi-nfc-lumix-gf6-featuring-superb-picture-quality-and-high-speed-response.html) · [Panasonic catalog body photos, p. 11](https://lens-club.ru/public/files/pdfs/6876cba1812030c8f4edc43a13c59a11.pdf) |
 | GX7 | Silver | [Panasonic GX7 archive](https://www.panasonic.com/au/support/product-archives/lumix-cameras-video-cameras/lumix-g-cameras/dmc-gx7.html) · [Panasonic Japan support](https://panasonic.jp/dc/products/DMC-GX7/support.html) |
-| GX8 | Silver | [Panasonic GX8 release](https://www.panasonic.com/content/dam/Panasonic/corporate/de/about-panasonic/news/Articles/019-2015-LUMIX-GX8/download/resources/019_FY2015_LUMIX_GX8.pdf) |
+| GX8 | Silver | [Panasonic Japan support](https://panasonic.jp/dc/products/DMC-GX8/support.html) · [Panasonic silver front photo](https://panasonicjp.scene7.com/is/image/panasonicjp/GX8_s_front) |
 | GF8 | Silver | [GF8 launch photos and Panasonic announcement](https://www.dpreview.com/news/beauty-centric-panasonic-lumix-gf8-is-all-about-the-selfies/) |
 | GX80 / GX85 | Silver, Brown (GX80 markets) | [Panasonic service manual, color codes](https://www.panasonic.com/content/dam/pim/nz/en/DM/DMC-GX/DMC-GX85GN/LUMIX%20GX85%20Operation%20Manual.pdf) |
 | GF9 / GX800 / GX850 | Orange, Brown (GX800 markets) | [Panasonic GF9 release](https://news.panasonic.com/jp/press/jn170106-1) · [Panasonic regional service manual](https://apotelyt.com/abc-d2b/panasonic-service-manual-gx800-preview.pdf) |
+
+The existing black FT6, FT7, SZ10, TZ100, and TZ200 artwork was also redrawn to match the corresponding factory bodies while preserving the app icon identifiers.
+
+## Remaining documented combinations
+
+None in the documented inventory for the 47 catalog rows. It contains 117 camera icon choices, including legacy artwork. GF7 White remains unverified.
 
 Factory references for reviewed combinations with current artwork include the [Panasonic G6 launch](https://www.panasonic.com/my/corporate/news/articles/the-new-generation-digital-single-lens-mirrorless-camera-with-stunning-mobility-lumix-g6-for-even-higher-quality-of-photo-and-video.html), [GF7 catalog](https://panasonic.jp/catalog/ctlg/gf7/gf7.pdf), [G7/G70 service manual](https://fr.ifixit.com/Document/acaV34WMxSbT1gUo/Panasonic-DMC-G7.pdf), and [SZ8 support color list](https://panasonic.jp/dc/products/DMC-SZ8/support.html). The [Panasonic compact catalog](https://www.fowa.it/images_fowa_it/brochure/pdf/Lumix%20primavera%202014%20%28eng%29.pdf) shows the SZ8 and FT5 bodies for comparison. Panasonic documents the archived finishes in the [FT5 service manual](https://apotelyt.com/abc-d2b/panasonic-service-manual-ft5-preview.pdf) and [TZ40 family service manual](https://www.csportal.panasonic-la.com/descargaspla/PANAMEX/DIGITALES/CAMARAS/ALTO%20ZOOM/DMC-ZS30PU/DOCUMENTO/MANUAL%20DE%20SERVICIO/DMC-ZS30PU%20M%20servicio.pdf).

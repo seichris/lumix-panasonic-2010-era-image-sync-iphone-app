@@ -70,6 +70,8 @@ targets:
           - GM1White
           - GM1ColetteBlue
           - GX85
+          - GX85Silver
+          - GX80Brown
           - GX9
           - GX9Silver
           - G85
@@ -80,10 +82,14 @@ targets:
           - GM5Red
           - GM5Green
           - GF6
+          - GF6White
+          - GF6Brown
+          - GF6Red
           - G6
           - G6Silver
           - G6White
           - GX7
+          - GX7Silver
           - GH4
           - GF7
           - GF7BlackSilver
@@ -92,13 +98,17 @@ targets:
           - G7
           - G7Silver
           - GX8
+          - GX8Silver
           - GF8
           - GF8Brown
           - GF8Pink
           - GF8Orange
+          - GF8Silver
           - GF9
           - GF9Silver
           - GF9Pink
+          - GF9Orange
+          - GX800Brown
           - GH5
           - G9
           - GH5S
