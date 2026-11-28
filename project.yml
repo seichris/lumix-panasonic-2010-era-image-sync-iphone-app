@@ -66,6 +66,7 @@ targets:
           - GM1AllBlack
           - GX85
           - GX9
+          - GX9Silver
           - G85
           - FZ80
           - FZ300
@@ -84,13 +85,22 @@ targets:
           - G9
           - GH5S
           - GF10
+          - GF10Orange
+          - GF10White
           - G90
           - FT5
           - TZ40
+          - TZ40Silver
           - SZ9
+          - SZ9Silver
+          - SZ9Pink
           - LF1
+          - LF1White
           - TZ60
+          - TZ60Silver
           - TZ55
+          - TZ55White
+          - TZ55Red
           - LX100
           - TZ70
           - TZ57
