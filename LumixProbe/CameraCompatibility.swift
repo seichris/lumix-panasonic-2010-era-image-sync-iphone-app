@@ -64,12 +64,18 @@ private struct CameraCandidateRow: View {
     }
 }
 
-/// The app icons that show this camera: one fills the tile, two to four share it in a
-/// 2 × 2 grid, and a camera without an icon gets a faint placeholder.
+/// One icon fills the tile. Multiple colors share a two-column grid.
 private struct CameraIconTile: View {
     let icons: [AppIconChoice]
     let offer: (AppIconChoice) -> Void
     private let size: CGFloat = 52
+    private let spacing: CGFloat = 4
+
+    private var gridHeight: CGFloat {
+        let rows = (icons.count + 1) / 2
+        let side = (size - spacing) / 2
+        return max(size, CGFloat(rows) * (side + spacing) - spacing)
+    }
 
     var body: some View {
         Group {
@@ -85,16 +91,16 @@ private struct CameraIconTile: View {
             case 1:
                 iconButton(icons[0], side: size, cornerRadius: 12)
             default:
-                let side = (size - 4) / 2
-                LazyVGrid(columns: [GridItem(.fixed(side), spacing: 4), GridItem(.fixed(side), spacing: 4)], spacing: 4) {
-                    ForEach(icons.prefix(4)) { icon in
+                let side = (size - spacing) / 2
+                let columns = Array(repeating: GridItem(.fixed(side), spacing: spacing), count: 2)
+                LazyVGrid(columns: columns, spacing: spacing) {
+                    ForEach(icons) { icon in
                         iconButton(icon, side: side, cornerRadius: 5.5)
                     }
                 }
             }
         }
-        // One row of icons (two at most) sits in the middle of the tile; more fill it from the top.
-        .frame(width: size, height: size, alignment: icons.count <= 2 ? .center : .topLeading)
+        .frame(width: size, height: gridHeight, alignment: icons.count <= 2 ? .center : .topLeading)
     }
 
     private func iconButton(_ icon: AppIconChoice, side: CGFloat, cornerRadius: CGFloat) -> some View {
@@ -299,7 +305,8 @@ enum CameraCompatibilityCatalog {
                 camera("Panasonic DMC-TZ40 / TZ41 / TZ37 / ZS30 / ZS27", "Introduced c. 2013", .imageAppCandidate),
                 camera("Panasonic DMC-SZ9", "Introduced c. 2013", .imageAppCandidate),
                 camera("Panasonic DMC-LF1", "Introduced c. 2013", .strongCandidate),
-                camera("Panasonic DMC-TZ60 / TZ61 / ZS40 / SZ8", "Introduced c. 2014", .imageAppCandidate),
+                camera("Panasonic DMC-SZ8", "Introduced c. 2014", .imageAppCandidate),
+                camera("Panasonic DMC-TZ60 / TZ61 / ZS40", "Introduced c. 2014", .imageAppCandidate),
                 camera("Panasonic DMC-TZ55 / TZ56 / ZS35", "Introduced c. 2014", .imageAppCandidate),
                 camera("Panasonic DMC-FZ1000", "Introduced c. 2014", .strongCandidate),
                 camera("Panasonic DMC-LX100", "Introduced c. 2014", .strongCandidate),

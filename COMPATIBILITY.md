@@ -49,7 +49,8 @@ The dates are approximate model-introduction eras derived from Panasonic's Image
 | Panasonic DMC-TZ40 / TZ41 / TZ37 / ZS30 / ZS27 | 2013 | Image App candidate |
 | Panasonic DMC-SZ9 | 2013 | Image App candidate |
 | Panasonic DMC-LF1 | 2013 | Strong candidate |
-| Panasonic DMC-TZ60 / TZ61 / ZS40 / SZ8 | 2014 | Image App candidate |
+| Panasonic DMC-SZ8 | 2014 | Image App candidate |
+| Panasonic DMC-TZ60 / TZ61 / ZS40 | 2014 | Image App candidate |
 | Panasonic DMC-TZ55 / TZ56 / ZS35 | 2014 | Image App candidate |
 | Panasonic DMC-FZ1000 | 2014 | Strong candidate |
 | Panasonic DMC-LX100 | 2014 | Strong candidate |

@@ -8,52 +8,126 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
     case lens = "AppIcon"
     case blackCamera = "BlackCamera"
     case gm1sOrange = "GM1SOrange"
+    case gm1sBlue = "GM1SBlue"
+    case gm1sBrown = "GM1SBrown"
     case gm1Silver = "GM1Silver"
     case gm1AllBlack = "GM1AllBlack"
+    case gm1Orange = "GM1Orange"
+    case gm1White = "GM1White"
+    case gm1ColetteBlue = "GM1ColetteBlue"
     case gx85 = "GX85"
+    case gx85Silver = "GX85Silver"
+    case gx80Brown = "GX80Brown"
     case gx9 = "GX9"
+    case gx9Silver = "GX9Silver"
     case g85 = "G85"
     case fz80 = "FZ80"
     case fz300 = "FZ300"
     case fz1000 = "FZ1000"
     case gm5 = "GM5"
+    case gm5Red = "GM5Red"
+    case gm5Green = "GM5Green"
     case gf6 = "GF6"
+    case gf6White = "GF6White"
+    case gf6Brown = "GF6Brown"
+    case gf6Red = "GF6Red"
     case g6 = "G6"
+    case g6Silver = "G6Silver"
+    case g6White = "G6White"
     case gx7 = "GX7"
+    case gx7Silver = "GX7Silver"
     case gh4 = "GH4"
     case gf7 = "GF7"
+    case gf7BlackSilver = "GF7BlackSilver"
+    case gf7Pink = "GF7Pink"
+    case gf7Brown = "GF7Brown"
+    case gf7White = "GF7White"
     case g7 = "G7"
+    case g7Silver = "G7Silver"
     case gx8 = "GX8"
+    case gx8Silver = "GX8Silver"
     case gf8 = "GF8"
+    case gf8Brown = "GF8Brown"
+    case gf8Pink = "GF8Pink"
+    case gf8Orange = "GF8Orange"
+    case gf8Silver = "GF8Silver"
     case gf9 = "GF9"
+    case gf9Silver = "GF9Silver"
+    case gf9Pink = "GF9Pink"
+    case gf9Orange = "GF9Orange"
+    case gx800Brown = "GX800Brown"
     case gh5 = "GH5"
     case g9 = "G9"
     case gh5s = "GH5S"
     case gf10 = "GF10"
+    case gf10Orange = "GF10Orange"
+    case gf10White = "GF10White"
+    case gx880SilverBlack = "GX880SilverBlack"
     case g90 = "G90"
     case ft5 = "FT5"
+    case ft5Silver = "FT5Silver"
+    case ft5Blue = "FT5Blue"
+    case ft5Orange = "FT5Orange"
     case tz40 = "TZ40"
+    case tz40Silver = "TZ40Silver"
+    case tz40Red = "TZ40Red"
+    case tz40White = "TZ40White"
     case sz9 = "SZ9"
+    case sz9Silver = "SZ9Silver"
+    case sz9Pink = "SZ9Pink"
     case lf1 = "LF1"
+    case lf1White = "LF1White"
+    case sz8Black = "SZ8Black"
+    case sz8Silver = "SZ8Silver"
+    case sz8Pink = "SZ8Pink"
+    case sz8White = "SZ8White"
     case tz60 = "TZ60"
+    case tz60Silver = "TZ60Silver"
     case tz55 = "TZ55"
+    case tz55White = "TZ55White"
+    case tz55Red = "TZ55Red"
     case lx100 = "LX100"
+    case lx100Silver = "LX100Silver"
     case tz70 = "TZ70"
+    case tz70Silver = "TZ70Silver"
+    case tz70Red = "TZ70Red"
     case tz57 = "TZ57"
+    case tz57Brown = "TZ57Brown"
+    case tz57White = "TZ57White"
     case sz10 = "SZ10"
+    case sz10Silver = "SZ10Silver"
+    case sz10White = "SZ10White"
+    case sz10Pink = "SZ10Pink"
     case ft6 = "FT6"
+    case ft6Blue = "FT6Blue"
+    case ft6Red = "FT6Red"
+    case ft6Orange = "FT6Orange"
+    case ft6Camouflage = "FT6Camouflage"
     case tz100 = "TZ100"
+    case tz100Silver = "TZ100Silver"
+    case tz100Red = "TZ100Red"
     case tz80 = "TZ80"
+    case tz80Silver = "TZ80Silver"
+    case tz85White = "TZ85White"
     case fz2000 = "FZ2000"
     case lx9 = "LX9"
     case tz90 = "TZ90"
+    case tz90Silver = "TZ90Silver"
     case tz200 = "TZ200"
+    case tz200DarkSilver = "TZ200DarkSilver"
     case ft7 = "FT7"
+    case ft7Blue = "FT7Blue"
+    case ft7Orange = "FT7Orange"
     case lx100m2 = "LX100M2"
     case fz1000m2 = "FZ1000M2"
     case tz95 = "TZ95"
+    case tz95White = "TZ95White"
+    case tz95Silver = "TZ95Silver"
     case tz99 = "TZ99"
+    case tz99White = "TZ99White"
+    case tz99Silver = "TZ99Silver"
     case tz300 = "TZ300"
+    case tz300Gray = "TZ300Gray"
 
     var id: String { rawValue }
 
@@ -71,6 +145,8 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
             "GM1 Silver"
         case .gm1AllBlack:
             "GM1 All Black"
+        case .gx9Silver:
+            "GX9 Silver"
         case .g85:
             "G85 / G80"
         case .fz80:
@@ -79,8 +155,28 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
             "G7 / G70"
         case .gf9:
             "GF9 / GX800 / GX850"
+        case .gf10Orange:
+            "GF10 Orange"
+        case .gf10White:
+            "GF10 White"
+        case .gx880SilverBlack:
+            "GX880 Silver/Black"
         case .ft5:
             "FT5 / TS5"
+        case .tz40Silver:
+            "TZ40 Silver"
+        case .sz9Silver:
+            "SZ9 Silver"
+        case .sz9Pink:
+            "SZ9 Pink"
+        case .lf1White:
+            "LF1 White"
+        case .tz60Silver:
+            "TZ60 Silver"
+        case .tz55White:
+            "TZ55 White"
+        case .tz55Red:
+            "TZ55 Red"
         case .ft6:
             "FT6 / TS6"
         case .fz2000:
@@ -95,6 +191,132 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
             "TZ99 / ZS99"
         case .tz300:
             "TZ300 / ZS300"
+        case .gm1Orange:
+            "GM1 Orange"
+        case .gm1White:
+            "GM1 White"
+        case .g6Silver:
+            "G6 Silver"
+        case .g6White:
+            "G6 White"
+        case .gf7BlackSilver:
+            "GF7 Silver"
+        case .gf7Pink:
+            "GF7 Pink"
+        case .gf7Brown:
+            "GF7 Brown"
+        case .g7Silver:
+            "G7 Silver"
+        case .gf8Brown:
+            "GF8 Brown"
+        case .gf8Pink:
+            "GF8 Pink"
+        case .gf8Orange:
+            "GF8 Orange"
+        case .gf9Silver:
+            "GF9 Silver"
+        case .gf9Pink:
+            "GF9 Pink"
+        case .sz8Black:
+            "SZ8 Black"
+        case .sz8Silver:
+            "SZ8 Silver"
+        case .sz8Pink:
+            "SZ8 Pink"
+        case .sz8White:
+            "SZ8 White"
+        case .ft5Silver:
+            "FT5 Silver"
+        case .ft5Blue:
+            "FT5 Blue"
+        case .ft5Orange:
+            "FT5 Orange"
+        case .tz40Red:
+            "TZ40 Red"
+        case .tz40White:
+            "TZ40 White"
+        case .gm1sBlue:
+            "GM1S Blue"
+        case .gm1sBrown:
+            "GM1S Brown"
+        case .gm5Red:
+            "GM5 Red"
+        case .gm5Green:
+            "GM5 Green"
+        case .lx100Silver:
+            "LX100 Silver"
+        case .tz70Silver:
+            "TZ70 Silver"
+        case .tz70Red:
+            "TZ70 Red"
+        case .tz57Brown:
+            "TZ57 Brown"
+        case .tz57White:
+            "TZ57 White"
+        case .tz80Silver:
+            "TZ80 Silver"
+        case .tz85White:
+            "TZ85 White"
+        case .tz90Silver:
+            "TZ90 Silver"
+        case .tz95White:
+            "TZ95 White"
+        case .tz95Silver:
+            "TZ95 Silver"
+        case .tz99White:
+            "TZ99 White"
+        case .tz99Silver:
+            "TZ99 Silver"
+        case .tz300Gray:
+            "TZ300 Gray"
+        case .gm1ColetteBlue:
+            "GM1 Colette Blue"
+        case .sz10Silver:
+            "SZ10 Silver"
+        case .sz10White:
+            "SZ10 White"
+        case .sz10Pink:
+            "SZ10 Pink"
+        case .ft6Blue:
+            "FT6 Blue"
+        case .ft6Red:
+            "FT6 Red"
+        case .ft6Orange:
+            "FT6 Orange"
+        case .ft6Camouflage:
+            "FT6 Camouflage"
+        case .tz100Silver:
+            "TZ100 Silver"
+        case .tz100Red:
+            "TZ100 Red"
+        case .tz200DarkSilver:
+            "TZ200 Dark Silver"
+        case .ft7Blue:
+            "FT7 Blue"
+        case .ft7Orange:
+            "FT7 Orange"
+        case .gf6White:
+            "GF6 White"
+        case .gf6Brown:
+            "GF6 Brown"
+        case .gf6Red:
+            "GF6 Red"
+        case .gx7Silver:
+            "GX7 Silver"
+        case .gx8Silver:
+            "GX8 Silver"
+        case .gf8Silver:
+            "GF8 Silver"
+        case .gx85Silver:
+            "GX85 Silver"
+        case .gx80Brown:
+            "GX80 Brown"
+        case .gf9Orange:
+            "GF9 Orange"
+        case .gx800Brown:
+            "GX800 Brown"
+        case .gf7White:
+            "GF7 White"
         default:
             rawValue
         }
@@ -127,52 +349,53 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
     var cameraModels: String? {
         switch self {
         case .primary, .lens, .blackCamera: nil
-        case .gm1sOrange: "Panasonic DMC-GM1S"
-        case .gm1Silver, .gm1AllBlack: "Panasonic DMC-GM1"
-        case .gx85: "Panasonic DMC-GX80 / GX85"
-        case .gx9: "Panasonic DC-GX9"
+        case .gm1sOrange, .gm1sBlue, .gm1sBrown: "Panasonic DMC-GM1S"
+        case .gm1Silver, .gm1AllBlack, .gm1Orange, .gm1White, .gm1ColetteBlue: "Panasonic DMC-GM1"
+        case .gx85, .gx85Silver, .gx80Brown: "Panasonic DMC-GX80 / GX85"
+        case .gx9, .gx9Silver: "Panasonic DC-GX9"
         case .g85: "Panasonic DMC-G80 / G81 / G85"
         case .fz80: "Panasonic DC-FZ80 / FZ82"
         case .fz300: "Panasonic DMC-FZ300 / FZ330"
         case .fz1000: "Panasonic DMC-FZ1000"
-        case .gm5: "Panasonic DMC-GM5"
-        case .gf6: "Panasonic DMC-GF6"
-        case .g6: "Panasonic DMC-G6"
-        case .gx7: "Panasonic DMC-GX7"
+        case .gm5, .gm5Red, .gm5Green: "Panasonic DMC-GM5"
+        case .gf6, .gf6White, .gf6Brown, .gf6Red: "Panasonic DMC-GF6"
+        case .g6, .g6Silver, .g6White: "Panasonic DMC-G6"
+        case .gx7, .gx7Silver: "Panasonic DMC-GX7"
         case .gh4: "Panasonic DMC-GH4"
-        case .gf7: "Panasonic DMC-GF7"
-        case .g7: "Panasonic DMC-G7 / G70"
-        case .gx8: "Panasonic DMC-GX8"
-        case .gf8: "Panasonic DMC-GF8"
-        case .gf9: "Panasonic DC-GF9 / GX800 / GX850"
+        case .gf7, .gf7BlackSilver, .gf7Pink, .gf7Brown, .gf7White: "Panasonic DMC-GF7"
+        case .g7, .g7Silver: "Panasonic DMC-G7 / G70"
+        case .gx8, .gx8Silver: "Panasonic DMC-GX8"
+        case .gf8, .gf8Brown, .gf8Pink, .gf8Orange, .gf8Silver: "Panasonic DMC-GF8"
+        case .gf9, .gf9Silver, .gf9Pink, .gf9Orange, .gx800Brown: "Panasonic DC-GF9 / GX800 / GX850"
         case .gh5: "Panasonic DC-GH5"
         case .g9: "Panasonic DC-G9"
         case .gh5s: "Panasonic DC-GH5S"
-        case .gf10: "Panasonic DC-GF10"
+        case .gf10, .gf10Orange, .gf10White, .gx880SilverBlack: "Panasonic DC-GF10"
         case .g90: "Panasonic DC-G90 / G91 / G95 / G95D"
-        case .ft5: "Panasonic DMC-FT5 / TS5"
-        case .tz40: "Panasonic DMC-TZ40 / TZ41 / TZ37 / ZS30 / ZS27"
-        case .sz9: "Panasonic DMC-SZ9"
-        case .lf1: "Panasonic DMC-LF1"
-        case .tz60: "Panasonic DMC-TZ60 / TZ61 / ZS40 / SZ8"
-        case .tz55: "Panasonic DMC-TZ55 / TZ56 / ZS35"
-        case .lx100: "Panasonic DMC-LX100"
-        case .tz70: "Panasonic DMC-TZ70 / TZ71 / ZS50"
-        case .tz57: "Panasonic DMC-TZ57 / TZ58 / ZS45"
-        case .sz10: "Panasonic DMC-SZ10"
-        case .ft6: "Panasonic DMC-FT6 / TS6"
-        case .tz100: "Panasonic DMC-TZ100 / TZ101 / TZ110 / ZS100 / ZS110"
-        case .tz80: "Panasonic DMC-TZ80 / TZ81 / ZS60"
+        case .ft5, .ft5Silver, .ft5Blue, .ft5Orange: "Panasonic DMC-FT5 / TS5"
+        case .tz40, .tz40Silver, .tz40Red, .tz40White: "Panasonic DMC-TZ40 / TZ41 / TZ37 / ZS30 / ZS27"
+        case .sz9, .sz9Silver, .sz9Pink: "Panasonic DMC-SZ9"
+        case .lf1, .lf1White: "Panasonic DMC-LF1"
+        case .sz8Black, .sz8Silver, .sz8Pink, .sz8White: "Panasonic DMC-SZ8"
+        case .tz60, .tz60Silver: "Panasonic DMC-TZ60 / TZ61 / ZS40"
+        case .tz55, .tz55White, .tz55Red: "Panasonic DMC-TZ55 / TZ56 / ZS35"
+        case .lx100, .lx100Silver: "Panasonic DMC-LX100"
+        case .tz70, .tz70Silver, .tz70Red: "Panasonic DMC-TZ70 / TZ71 / ZS50"
+        case .tz57, .tz57Brown, .tz57White: "Panasonic DMC-TZ57 / TZ58 / ZS45"
+        case .sz10, .sz10Silver, .sz10White, .sz10Pink: "Panasonic DMC-SZ10"
+        case .ft6, .ft6Blue, .ft6Red, .ft6Orange, .ft6Camouflage: "Panasonic DMC-FT6 / TS6"
+        case .tz100, .tz100Silver, .tz100Red: "Panasonic DMC-TZ100 / TZ101 / TZ110 / ZS100 / ZS110"
+        case .tz80, .tz80Silver, .tz85White: "Panasonic DMC-TZ80 / TZ81 / ZS60"
         case .fz2000: "Panasonic DMC-FZ2000 / FZ2500"
         case .lx9: "Panasonic DMC-LX9 / LX10 / LX15"
-        case .tz90: "Panasonic DC-TZ90 / TZ91 / TZ92 / TZ93 / ZS70"
-        case .tz200: "Panasonic DC-TZ200 / TZ200D / TZ202 / TZ202D / TZ220 / TZ220D / ZS200 / ZS200D / ZS220 / ZS220D"
-        case .ft7: "Panasonic DC-FT7 / TS7"
+        case .tz90, .tz90Silver: "Panasonic DC-TZ90 / TZ91 / TZ92 / TZ93 / ZS70"
+        case .tz200, .tz200DarkSilver: "Panasonic DC-TZ200 / TZ200D / TZ202 / TZ202D / TZ220 / TZ220D / ZS200 / ZS200D / ZS220 / ZS220D"
+        case .ft7, .ft7Blue, .ft7Orange: "Panasonic DC-FT7 / TS7"
         case .lx100m2: "Panasonic DC-LX100M2"
         case .fz1000m2: "Panasonic DC-FZ1000M2 / FZ10002"
-        case .tz95: "Panasonic DC-TZ95 / TZ95D / TZ96 / TZ96D / TZ97 / ZS80 / ZS80D"
-        case .tz99: "Panasonic DC-TZ99 / ZS99"
-        case .tz300: "Panasonic DC-TZ300 / ZS300"
+        case .tz95, .tz95White, .tz95Silver: "Panasonic DC-TZ95 / TZ95D / TZ96 / TZ96D / TZ97 / ZS80 / ZS80D"
+        case .tz99, .tz99White, .tz99Silver: "Panasonic DC-TZ99 / ZS99"
+        case .tz300, .tz300Gray: "Panasonic DC-TZ300 / ZS300"
         }
     }
 

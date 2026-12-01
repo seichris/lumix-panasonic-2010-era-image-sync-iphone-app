@@ -1,56 +1,132 @@
 # Custom app icons (In-App Purchase)
 
-Blue Camera is the free app icon. One optional, one-time In-App Purchase unlocks **Lens**, **Black Camera**, and 47 icons for the 46 camera catalog entries.
+Blue Camera is the free app icon. One optional, one-time In-App Purchase unlocks **Lens**, **Black Camera**, and the app icons for the camera catalog, including factory color variants.
 
 - GM1S Orange
+- GM1S Blue
+- GM1S Brown
 - GM1 Silver
 - GM1 All Black
+- GM1 Orange
+- GM1 White
+- GM1 Colette Blue
 - GX85
+- GX85 Silver
+- GX80 Brown
 - GX9
+- GX9 Silver
 - G85 / G80
 - FZ80 / FZ82
 - FZ300
 - FZ1000
 - GM5
+- GM5 Red
+- GM5 Green
 - GF6
+- GF6 White
+- GF6 Brown
+- GF6 Red
 - G6
+- G6 Silver
+- G6 White
 - GX7
+- GX7 Silver
 - GH4
 - GF7
+- GF7 Silver
+- GF7 Pink
+- GF7 Brown
+- GF7 White
 - G7 / G70
+- G7 Silver
 - GX8
+- GX8 Silver
 - GF8
+- GF8 Brown
+- GF8 Pink
+- GF8 Orange
+- GF8 Silver
 - GF9 / GX800 / GX850
+- GF9 Silver
+- GF9 Pink
+- GF9 Orange
+- GX800 Brown
 - GH5
 - G9
 - GH5S
 - GF10
+- GF10 Orange
+- GF10 White
+- GX880 Silver/Black
 - G90 / G91 / G95 / G95D
 - FT5 / TS5
+- FT5 Silver
+- FT5 Blue
+- FT5 Orange
 - TZ40 / TZ41 / TZ37 / ZS30 / ZS27
+- TZ40 Silver
+- TZ40 Red
+- TZ40 White
 - SZ9
+- SZ9 Silver
+- SZ9 Pink
 - LF1
-- TZ60 / TZ61 / ZS40 / SZ8
+- LF1 White
+- SZ8 Black
+- SZ8 Silver
+- SZ8 Pink
+- SZ8 White
+- TZ60 / TZ61 / ZS40
+- TZ60 Silver
 - TZ55 / TZ56 / ZS35
+- TZ55 White
+- TZ55 Red
 - LX100
+- LX100 Silver
 - TZ70 / TZ71 / ZS50
+- TZ70 Silver
+- TZ70 Red
 - TZ57 / TZ58 / ZS45
+- TZ57 Brown
+- TZ57 White
 - SZ10
+- SZ10 Silver
+- SZ10 White
+- SZ10 Pink
 - FT6 / TS6
+- FT6 Blue
+- FT6 Red
+- FT6 Orange
+- FT6 Camouflage
 - TZ100 / TZ101 / TZ110 / ZS100 / ZS110
+- TZ100 Silver
+- TZ100 Red
 - TZ80 / TZ81 / ZS60
+- TZ80 Silver
+- TZ85 White
 - FZ2000 / FZ2500
 - LX9 / LX10 / LX15
 - TZ90 / TZ91 / TZ92 / TZ93 / ZS70
+- TZ90 Silver
 - TZ200 / TZ200D / TZ202 / TZ202D / TZ220 / TZ220D / ZS200 / ZS200D / ZS220 / ZS220D
+- TZ200 Dark Silver
 - FT7 / TS7
+- FT7 Blue
+- FT7 Orange
 - LX100M2
 - FZ1000M2 / FZ10002
 - TZ95 / TZ95D / TZ96 / TZ96D / TZ97 / ZS80 / ZS80D
+- TZ95 White
+- TZ95 Silver
 - TZ99 / ZS99
+- TZ99 White
+- TZ99 Silver
 - TZ300 / ZS300
+- TZ300 Gray
 
 The app sells nothing else and has no accounts.
+
+See the [factory-color audit](factory-color-icon-audit.md) for factory references, regional aliases, and the archived artwork review.
 
 ## Product
 
@@ -69,7 +145,7 @@ The app sells nothing else and has no accounts.
 - `AppIconStore` (`LumixProbe/AppIconStore.swift`) loads the price, checks `Transaction.currentEntitlements`, buys with `Product.purchase()`, and listens to `Transaction.updates` for Ask to Buy approvals, purchases on other devices, and refunds. A refund locks the icons again.
 - **App Icon** shows the price, **Unlock for $0.99**, and **Restore purchase**, which App Review requires for non-consumables. Tapping a locked icon also starts the purchase, then switches to that icon.
 - **Already using a custom icon:** someone with Lens or Black Camera set when this version first runs keeps Lens and Black Camera free (`AppIconChoice.wasFreeBefore`). The app decides this once and stores it in `UserDefaults` (`customIconsGrandfathered.v1`). The camera model icons were never free, so everyone needs the purchase for them.
-- **Camera list:** in **Cameras that work with this app** (the camera names on the home screen), each camera with a model icon shows it at the left of its row, and the GM1 shows its two icons side by side. Tapping one opens a short offer: **Unlock for $0.99** buys the custom icons and switches to that icon, and someone who already owns them gets **Use as app icon**. `AppIconChoice.cameraModels` names the camera list row for each icon.
+- **Camera list:** in **Cameras that work with this app** (the camera names on the home screen), each camera shows its icons at the left of its row. A row with multiple colors shows a two-column grid. Tapping an icon opens a short offer. **Unlock for $0.99** buys the custom icons and switches to that icon, and someone who already owns them gets **Use as app icon**. `AppIconChoice.cameraModels` names the camera list row for each icon.
 - The About note on the home screen ends with the price ("If you like it, you can support development by paying $0.99 to unlock custom app icons :)") and thanks people who bought it. It shows the App Store's localized price, and "$1" only until the App Store has answered.
 - Without the product in App Store Connect the price is missing, the unlock button is disabled, and the screen says the App Store isn't offering the icons right now.
 
