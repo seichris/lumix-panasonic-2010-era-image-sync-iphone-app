@@ -47,8 +47,16 @@ The TZ100 Silver body has a graphite upper plate with a red accent. The regional
 
 The existing black FT6, FT7, SZ10, TZ100, and TZ200 artwork was also redrawn to match the corresponding factory bodies while preserving the app icon identifiers.
 
+## Regional finishes added after 1.1.1 build 21
+
+| Camera family | Finish | Reference |
+| --- | --- | --- |
+| TZ70 / TZ71 / ZS50 | TZ70 Red (DMC-TZ70GN-R). Deep burgundy front and grip, black top and lens barrel. | [Australian launch-era press photo](https://www.photoreview.com.au/wp-content/uploads/2018/08/dmc-tz70-colours.jpg) · [Panasonic service manual and parts list](https://device.report/m/5101a13ffebc7f703aa1e45ab650bfaf344797655f0a0aef43bf809efd9a18d5) |
+| TZ80 / TZ81 / ZS60 | TZ85 White (DMC-TZ85-W), sold in Japan. | [Panasonic Japan launch and product photos](https://news.panasonic.com/jp/press/jn160119-2) |
+| GF10 | GX880 Silver/Black (DC-GX880KEGS), sold in Europe. | [Panasonic Silver product photo and listing](https://cz.panasonic.com/panasonic-dc-gx880k-lumix-digitalni-fotoaparat-pro-blogery-h-fs12032-12-32mm-f3-5-5-6-4k-fotografie-nocni-autoportretni-rezim-wi-fi-stribrna/) · [Panasonic GF10 and GX880 firmware support](https://av.jpn.support.panasonic.com/support/global/cs/dsc/download/fts/dl/gf10_gx880.html) |
+
 ## Remaining documented combinations
 
-None in the documented inventory for the 47 catalog rows. It contains 118 camera icon choices, including legacy artwork.
+None in the documented inventory for the 47 catalog rows. It contains 121 camera icon choices, including legacy artwork.
 
 Factory references for reviewed combinations with current artwork include the [Panasonic G6 launch](https://www.panasonic.com/my/corporate/news/articles/the-new-generation-digital-single-lens-mirrorless-camera-with-stunning-mobility-lumix-g6-for-even-higher-quality-of-photo-and-video.html), [GF7 catalog](https://panasonic.jp/catalog/ctlg/gf7/gf7.pdf), [G7/G70 service manual](https://fr.ifixit.com/Document/acaV34WMxSbT1gUo/Panasonic-DMC-G7.pdf), and [SZ8 support color list](https://panasonic.jp/dc/products/DMC-SZ8/support.html). The [Panasonic compact catalog](https://www.fowa.it/images_fowa_it/brochure/pdf/Lumix%20primavera%202014%20%28eng%29.pdf) shows the SZ8 and FT5 bodies for comparison. Panasonic documents the archived finishes in the [FT5 service manual](https://apotelyt.com/abc-d2b/panasonic-service-manual-ft5-preview.pdf) and [TZ40 family service manual](https://www.csportal.panasonic-la.com/descargaspla/PANAMEX/DIGITALES/CAMARAS/ALTO%20ZOOM/DMC-ZS30PU/DOCUMENTO/MANUAL%20DE%20SERVICIO/DMC-ZS30PU%20M%20servicio.pdf).

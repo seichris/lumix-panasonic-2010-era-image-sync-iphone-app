@@ -57,6 +57,7 @@ Blue Camera is the free app icon. One optional, one-time In-App Purchase unlocks
 - GF10
 - GF10 Orange
 - GF10 White
+- GX880 Silver/Black
 - G90 / G91 / G95 / G95D
 - FT5 / TS5
 - FT5 Silver
@@ -84,6 +85,7 @@ Blue Camera is the free app icon. One optional, one-time In-App Purchase unlocks
 - LX100 Silver
 - TZ70 / TZ71 / ZS50
 - TZ70 Silver
+- TZ70 Red
 - TZ57 / TZ58 / ZS45
 - TZ57 Brown
 - TZ57 White
@@ -101,6 +103,7 @@ Blue Camera is the free app icon. One optional, one-time In-App Purchase unlocks
 - TZ100 Red
 - TZ80 / TZ81 / ZS60
 - TZ80 Silver
+- TZ85 White
 - FZ2000 / FZ2500
 - LX9 / LX10 / LX15
 - TZ90 / TZ91 / TZ92 / TZ93 / ZS70

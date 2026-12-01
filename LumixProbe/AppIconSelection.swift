@@ -62,6 +62,7 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
     case gf10 = "GF10"
     case gf10Orange = "GF10Orange"
     case gf10White = "GF10White"
+    case gx880SilverBlack = "GX880SilverBlack"
     case g90 = "G90"
     case ft5 = "FT5"
     case ft5Silver = "FT5Silver"
@@ -89,6 +90,7 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
     case lx100Silver = "LX100Silver"
     case tz70 = "TZ70"
     case tz70Silver = "TZ70Silver"
+    case tz70Red = "TZ70Red"
     case tz57 = "TZ57"
     case tz57Brown = "TZ57Brown"
     case tz57White = "TZ57White"
@@ -106,6 +108,7 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
     case tz100Red = "TZ100Red"
     case tz80 = "TZ80"
     case tz80Silver = "TZ80Silver"
+    case tz85White = "TZ85White"
     case fz2000 = "FZ2000"
     case lx9 = "LX9"
     case tz90 = "TZ90"
@@ -156,6 +159,8 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
             "GF10 Orange"
         case .gf10White:
             "GF10 White"
+        case .gx880SilverBlack:
+            "GX880 Silver/Black"
         case .ft5:
             "FT5 / TS5"
         case .tz40Silver:
@@ -242,12 +247,16 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
             "LX100 Silver"
         case .tz70Silver:
             "TZ70 Silver"
+        case .tz70Red:
+            "TZ70 Red"
         case .tz57Brown:
             "TZ57 Brown"
         case .tz57White:
             "TZ57 White"
         case .tz80Silver:
             "TZ80 Silver"
+        case .tz85White:
+            "TZ85 White"
         case .tz90Silver:
             "TZ90 Silver"
         case .tz95White:
@@ -361,7 +370,7 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
         case .gh5: "Panasonic DC-GH5"
         case .g9: "Panasonic DC-G9"
         case .gh5s: "Panasonic DC-GH5S"
-        case .gf10, .gf10Orange, .gf10White: "Panasonic DC-GF10"
+        case .gf10, .gf10Orange, .gf10White, .gx880SilverBlack: "Panasonic DC-GF10"
         case .g90: "Panasonic DC-G90 / G91 / G95 / G95D"
         case .ft5, .ft5Silver, .ft5Blue, .ft5Orange: "Panasonic DMC-FT5 / TS5"
         case .tz40, .tz40Silver, .tz40Red, .tz40White: "Panasonic DMC-TZ40 / TZ41 / TZ37 / ZS30 / ZS27"
@@ -371,12 +380,12 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
         case .tz60, .tz60Silver: "Panasonic DMC-TZ60 / TZ61 / ZS40"
         case .tz55, .tz55White, .tz55Red: "Panasonic DMC-TZ55 / TZ56 / ZS35"
         case .lx100, .lx100Silver: "Panasonic DMC-LX100"
-        case .tz70, .tz70Silver: "Panasonic DMC-TZ70 / TZ71 / ZS50"
+        case .tz70, .tz70Silver, .tz70Red: "Panasonic DMC-TZ70 / TZ71 / ZS50"
         case .tz57, .tz57Brown, .tz57White: "Panasonic DMC-TZ57 / TZ58 / ZS45"
         case .sz10, .sz10Silver, .sz10White, .sz10Pink: "Panasonic DMC-SZ10"
         case .ft6, .ft6Blue, .ft6Red, .ft6Orange, .ft6Camouflage: "Panasonic DMC-FT6 / TS6"
         case .tz100, .tz100Silver, .tz100Red: "Panasonic DMC-TZ100 / TZ101 / TZ110 / ZS100 / ZS110"
-        case .tz80, .tz80Silver: "Panasonic DMC-TZ80 / TZ81 / ZS60"
+        case .tz80, .tz80Silver, .tz85White: "Panasonic DMC-TZ80 / TZ81 / ZS60"
         case .fz2000: "Panasonic DMC-FZ2000 / FZ2500"
         case .lx9: "Panasonic DMC-LX9 / LX10 / LX15"
         case .tz90, .tz90Silver: "Panasonic DC-TZ90 / TZ91 / TZ92 / TZ93 / ZS70"

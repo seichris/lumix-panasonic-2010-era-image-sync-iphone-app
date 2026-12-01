@@ -116,6 +116,7 @@ targets:
           - GF10
           - GF10Orange
           - GF10White
+          - GX880SilverBlack
           - G90
           - FT5
           - FT5Silver
@@ -143,6 +144,7 @@ targets:
           - LX100Silver
           - TZ70
           - TZ70Silver
+          - TZ70Red
           - TZ57
           - TZ57Brown
           - TZ57White
@@ -160,6 +162,7 @@ targets:
           - TZ100Red
           - TZ80
           - TZ80Silver
+          - TZ85White
           - FZ2000
           - LX9
           - TZ90
