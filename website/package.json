@@ -1,0 +1,11 @@
+{
+  "name": "retro-lumix-sync-site",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node build.js",
+    "test": "node --test test.js",
+    "preview": "node build.js && node preview.js"
+  }
+}
