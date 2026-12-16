@@ -281,9 +281,16 @@ final class CameraGeotagWriter: ObservableObject {
 
         step("Asking the camera to write locations")
         phase = .preparing("Asking the camera to write locations…")
+        try ensureActive()
+        try Task.checkCancellation()
         verificationPeriod = selection.period
         let start = try await run { try await camera.send(.camctrl("add_location_data", value: "start"), busyRetries: 5, busyDelay: delay) }
         guard start.isOK else {
+            // A missing or unreadable response is not a rejection. The write
+            // may already be running, so preserve the original verification period.
+            guard start.result.hasPrefix("err_") else {
+                throw CameraGeotagFailure(message: "The camera did not confirm whether writing started. Check the photos before trying again.")
+            }
             verificationPeriod = nil
             throw CameraGeotagFailure(message: "The camera did not start writing (\(start.result)).")
         }

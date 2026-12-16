@@ -147,10 +147,16 @@ final class CameraGeotagVerifier: ObservableObject {
         stop = nil
         defer { isRunning = false }
         await store.reloadAllMedia()
+        guard !Task.isCancelled else { return }
         if case let .failed(reason) = store.phase {
             stop = .unavailable("Could not read the card. " + reason)
             return
         }
+        guard store.phase == .empty || store.hasCompleteMediaCounts else {
+            stop = .unavailable("Could not read the entire card. Check the connection and try again.")
+            return
+        }
+        let generation = store.loadGeneration
         let photos = store.photos.filter { $0.kind == .photo && $0.originalJPEGResource != nil }
         guard !photos.isEmpty else {
             stop = .unavailable("No original JPEGs are available to verify. Check the card with a card reader.")
@@ -166,6 +172,11 @@ final class CameraGeotagVerifier: ObservableObject {
                 return
             }
             let state = await store.inspectOriginalMetadata(for: photo, force: true)
+            guard !Task.isCancelled else { return }
+            guard store.loadGeneration == generation else {
+                stop = .unavailable("The gallery changed while checking. Verify the original card before trying again.")
+                return
+            }
             checkedCount += 1
             results.append(Self.classify(photo, state: state, period: period, trackSamples: trackSamples, baseline: baseline))
             switch run.record(state) {
@@ -389,7 +400,10 @@ struct CameraGeotagWriteView: View {
             }
             .interactiveDismissDisabled(writer.phase.isActive || verifier.isRunning)
             .task { await checkSupport() }
-            .onDisappear { periodScanner.cancel() }
+            .onDisappear {
+                periodScanner.cancel()
+                verifier.cancel()
+            }
             .onChange(of: scenePhase) { _, phase in
                 // Only a real background transition suspends polling; `.inactive` is transient.
                 if phase == .background { writer.setAppActive(false) }
@@ -620,10 +634,13 @@ struct CameraGeotagWriteView: View {
     @ViewBuilder
     private var verificationSection: some View {
         Section {
-            if case .finished = writer.phase {
+            if !camera.belongsToCurrentConnection {
+                Text("The camera connection changed. Wait until writing stops, then check the original card with a card reader.")
+                    .foregroundStyle(.orange)
+            } else if case .finished = writer.phase {
                 EmptyView()
             } else {
-                Text("Some photos may already have changed. Wait until the camera stops writing and reconnect to the same card before checking.")
+                Text("Some photos may already have changed. Wait until the camera stops writing before checking.")
                     .foregroundStyle(.orange)
             }
             let rawCount = store.photos.filter { $0.rawResource != nil }.count
@@ -637,19 +654,15 @@ struct CameraGeotagWriteView: View {
                     Text("Reading photos from the card, newest first (\(verifier.checkedCount) checked)…")
                 }
                 Button("Stop checking", role: .cancel) { verifier.cancel() }
-            } else {
+            } else if camera.belongsToCurrentConnection {
                 Button {
                     guard let writtenPeriod, !writer.phase.isActive, camera.belongsToCurrentConnection else { return }
                     verifier.start(store: store, period: writtenPeriod, samples: samples, baseline: baseline)
                 } label: {
                     Label(verifier.results.isEmpty ? "Check photos in this period" : "Check again", systemImage: "checklist")
                 }
-                .disabled(writer.phase.isActive || !camera.belongsToCurrentConnection)
+                .disabled(writer.phase.isActive)
                 .accessibilityIdentifier("geotag-verify")
-                if !camera.belongsToCurrentConnection {
-                    Text("The camera connection changed. Check the original card with a card reader.")
-                        .foregroundStyle(.orange)
-                }
             }
             if case let .unavailable(message) = verifier.stop {
                 Label(message, systemImage: "exclamationmark.triangle.fill")

@@ -99,6 +99,25 @@ final class CameraGeotagWriterTests: XCTestCase {
         XCTAssertFalse(requests.contains { $0.contains("add_location_data") })
     }
 
+    func testAmbiguousStartReplyPreservesVerificationButExplicitRejectionDoesNot() async throws {
+        let start = "mode=camctrl&type=add_location_data&value=start"
+        let period = try selection()
+        for reply in ["", "<camrply>", "unexpected"] {
+            await camera.override(start, with: [reply])
+            let writer = makeWriter()
+            await writer.run(period)
+            guard case let .failed(message) = writer.phase else { return XCTFail("Expected an uncertain write") }
+            XCTAssertTrue(message.contains("did not confirm"))
+            XCTAssertEqual(writer.verificationPeriod, period.period)
+        }
+        await camera.override(start, with: ["<camrply><result>err_param</result></camrply>"])
+        let writer = makeWriter()
+        await writer.run(period)
+        XCTAssertNil(writer.verificationPeriod)
+        let commands = await camera.requests
+        XCTAssertEqual(commands.filter { $0 == start }.count, 4)
+    }
+
     func testCameraErrorStateIsReportedAsAFailure() async throws {
         await camera.setProgressScript(["exec", "error:nodata"])
         let writer = makeWriter()
