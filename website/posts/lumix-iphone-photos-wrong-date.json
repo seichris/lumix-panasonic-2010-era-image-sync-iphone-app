@@ -1,0 +1,48 @@
+{
+  "title": "Why imported LUMIX photos have the wrong date on iPhone",
+  "description": "If yesterday’s photos turn up months back in your library, compare the camera clock with the capture time in Photos before you import the card again.",
+  "published": "2026-12-16",
+  "image": "/images/screen-02.webp",
+  "alt": "Photo details and import format options in Retro LUMIX Sync",
+  "sections": [
+    {
+      "heading": "Use one photo with a known time",
+      "paragraphs": [
+        "Find a frame you can place precisely. A departure board, a clock in a shop window or a second picture taken on your iPhone moments apart makes a useful reference. Open the imported LUMIX picture in Photos and swipe up to see its recorded date and time.",
+        "Imagine the station clock reads 14:10 and the photo says 09:10. Check a second picture from the same afternoon. A consistent five-hour gap suggests a clock or time zone difference. If the time is right but the picture appears far from today’s photos, check whether your library view is ordered by capture date or recent additions."
+      ]
+    },
+    {
+      "heading": "Correct a picture already in Photos",
+      "paragraphs": [
+        "Open the photo and tap the More button. Look for Adjust Date & Time, under Adjust Info on versions that show that submenu. Enter the correct date and local time. Check the result alongside your reference frame. Apple also provides Revert if you want to undo the adjustment.",
+        "Be careful with an entire holiday. A flight or a daylight saving change can split a trip into groups with different offsets. Verify an example from each group before making a bulk change."
+      ]
+    },
+    {
+      "heading": "Fix future shots separately",
+      "paragraphs": [
+        "Changing the library entry leaves the camera clock alone. Before your next outing, compare the camera with the phone and set the correct time on the body. On supported cameras, Retro LUMIX Sync also offers Set the camera clock. Check the camera’s daylight saving setting yourself.",
+        "For older shots that still need GPS matching, use the clock adjustment in Geotagging settings. That adjustment helps match a track to a picture and serves a different purpose from editing the date in Photos."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Geotag LUMIX photos with your iPhone",
+      "href": "/guides/geotag-lumix-photos/"
+    },
+    {
+      "label": "Export Google Maps Timeline on iPhone to geotag LUMIX photos",
+      "href": "/blog/google-maps-timeline-export-iphone-geotag/"
+    },
+    {
+      "label": "LUMIX geotagging on iPhone or on the SD card?",
+      "href": "/blog/lumix-geotagging-write-gps-sd-card/"
+    },
+    {
+      "label": "Apple’s guide to photo dates and information",
+      "href": "https://support.apple.com/en-asia/guide/iphone/iph0edb9c18f/27/ios/27"
+    }
+  ]
+}

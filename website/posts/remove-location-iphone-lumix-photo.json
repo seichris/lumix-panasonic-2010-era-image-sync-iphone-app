@@ -1,0 +1,48 @@
+{
+  "title": "Remove location from a LUMIX photo before sharing on iPhone",
+  "description": "Keep the map in your private library while sending a picture without GPS, or remove the location from the Photos entry itself.",
+  "published": "2026-12-16",
+  "image": "/images/screen-03.webp",
+  "alt": "Geotagging and location tracking in Retro LUMIX Sync",
+  "sections": [
+    {
+      "heading": "Check which copy has the coordinates",
+      "paragraphs": [
+        "Open the imported image in Photos and swipe up. Look for the map and the place name. A picture taken on a camera without GPS can still show a location here. Retro LUMIX Sync can supply a map position when it creates the Photos item, even if the JPEG on the card has none.",
+        "Decide whether you want to hide the place for one share or remove it from your library entry. Those choices matter if you like browsing your trip on a map."
+      ]
+    },
+    {
+      "heading": "Leave the map in your library",
+      "paragraphs": [
+        "Select the picture or group in Photos, tap Share and open Options. Turn Location off. Check for the “Location Not Included” message before choosing where to send the pictures.",
+        "If it’s important to keep a place private, inspect a copy shared to yourself using the same method first. A street sign, hotel key or distinctive view can still reveal the place even when there are no coordinates."
+      ]
+    },
+    {
+      "heading": "Remove the location from the library item",
+      "paragraphs": [
+        "Open More and find Adjust Location, under Adjust Info if that menu appears. Choose No Location. Reopen the information panel to check the result. Apple also offers a way to revert the location adjustment.",
+        "This won’t recall copies you already sent. It also leaves an independent card original alone. If you used Write locations to camera photos, a JPEG copied straight from that card may still contain GPS. Check the actual file you plan to distribute."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Geotag LUMIX photos with your iPhone",
+      "href": "/guides/geotag-lumix-photos/"
+    },
+    {
+      "label": "LUMIX geotagging on iPhone or on the SD card?",
+      "href": "/blog/lumix-geotagging-write-gps-sd-card/"
+    },
+    {
+      "label": "Export Google Maps Timeline on iPhone to geotag LUMIX photos",
+      "href": "/blog/google-maps-timeline-export-iphone-geotag/"
+    },
+    {
+      "label": "Apple’s guide to location metadata",
+      "href": "https://support.apple.com/guide/personal-safety/manage-location-metadata-in-photos-ips0d7a5df82/web"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "title": "How to save a LUMIX GX85 4K Photo as a JPEG",
+  "description": "A GX85 4K burst appears as an MP4 until you pick a frame. Use the camera’s playback screen to make a still image you can send to your phone.",
+  "published": "2026-12-16",
+  "image": "/images/GX80.webp",
+  "alt": "Panasonic LUMIX DMC-GX80 camera illustration",
+  "sections": [
+    {
+      "heading": "Why your burst looks like a movie",
+      "paragraphs": [
+        "Say you held the shutter while a dog chased a ball. You can scrub through the entire run on the camera, yet your card reader shows a single movie for that moment. In 4K Photo mode the GX85 packs the burst into one MP4. The file list won’t contain an individual JPEG for every stride.",
+        "If you have several similar bursts, set Playback Mode to 4K PHOTO to narrow the list. Return to normal playback afterward so your ordinary stills are visible again."
+      ]
+    },
+    {
+      "heading": "Pick the frame on the GX85",
+      "paragraphs": [
+        "In playback, highlight the 4K burst and press the up direction on the rear controls. The frame selection view opens. Drag through the strip until you see the instant you want, then compare the frames on either side.",
+        "For the dog shot, check the eye and the outline of the ball. A frame with the perfect pose can still have motion blur. Press MENU/SET to save your choice as a JPEG. You can revisit the burst to choose a different instant."
+      ]
+    },
+    {
+      "heading": "Import the still",
+      "paragraphs": [
+        "Look for the new still in camera playback before opening a transfer app. Refresh the card listing or reconnect the card reader and pick the JPEG. The source MP4 is worth keeping until you have backed up the sequence and checked the selected frame at full size.",
+        "If the file came from the normal movie button, check the manual’s movie playback section instead. The 4K Photo selector expects a burst captured in that mode."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "GX80 and GX85 camera guide",
+      "href": "/cameras/gx80/"
+    },
+    {
+      "label": "LUMIX G7 Post Focus explained, from capture to JPEG",
+      "href": "/blog/lumix-g7-post-focus/"
+    },
+    {
+      "label": "How to transfer full-size LUMIX JPEGs over Wi-Fi",
+      "href": "/blog/lumix-wifi-transfer-original-size/"
+    },
+    {
+      "label": "GX85 quick guide, page 36",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQT1310_ENG.pdf#page=36"
+    }
+  ]
+}

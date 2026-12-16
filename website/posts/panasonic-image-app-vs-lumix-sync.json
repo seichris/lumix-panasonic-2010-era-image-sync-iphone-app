@@ -1,0 +1,51 @@
+{
+  "title": "Panasonic Image App vs LUMIX Sync for older cameras",
+  "description": "For a GX85, G7 or original LX100, start with Panasonic Image App. A GH5 or G9 gives you a choice, depending on which controls you need.",
+  "published": "2026-12-16",
+  "image": "/images/GX80.webp",
+  "alt": "Panasonic LUMIX DMC-GX80 camera illustration",
+  "sections": [
+    {
+      "heading": "Check the letters on the base first",
+      "paragraphs": [
+        "A used camera often comes with a quick-start sheet that mentions an app you’ve never seen. Before pairing anything, copy the model number from the label underneath the body. The difference between a DC-G9 and a DC-G9M2 matters more here than the year you bought it.",
+        "Panasonic lists the DMC-GX80 and GX85 together under Image App. The G7 and G70 share another entry. The original DMC-LX100 is there too. For these cameras, follow the Wi-Fi smartphone instructions in the manual. Waiting for a Bluetooth pairing screen can leave you stuck before you even see a photo."
+      ]
+    },
+    {
+      "heading": "The exception for GH5, GH5S and G9 owners",
+      "paragraphs": [
+        "Panasonic says LUMIX Sync can transfer images and handle remote recording on these three bodies. It points owners to Image App for the full set of functions. If a transfer works but a particular control is missing, check the feature table before resetting the connection.",
+        "For the G9 II, look for DC-G9M2 in the LUMIX Sync list. Searching for just “G9” makes it easy to land on instructions for the other generation."
+      ]
+    },
+    {
+      "heading": "Where Retro LUMIX Sync fits",
+      "paragraphs": [
+        "Retro LUMIX Sync is an independent iPhone option for older cameras that use the Image App connection. Our hardware checks cover the GM1S. For another model, close any other camera app, connect one app at a time and try a full-size JPEG. If you also want remote shooting, take one frame from the phone and check it on the card. Those two tests answer different questions."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "GX80 and GX85 camera guide",
+      "href": "/cameras/gx80/"
+    },
+    {
+      "label": "Where to find the LUMIX Wi-Fi password on a GX85",
+      "href": "/blog/lumix-wifi-password/"
+    },
+    {
+      "label": "Panasonic Image App won’t connect after iPhone joins Wi-Fi",
+      "href": "/blog/panasonic-image-app-not-connecting-iphone/"
+    },
+    {
+      "label": "Panasonic Image App supported cameras",
+      "href": "https://av.jpn.support.panasonic.com/support/global/cs/soft/image_app/"
+    },
+    {
+      "label": "Panasonic LUMIX Sync supported cameras and features",
+      "href": "https://www.panasonic.com/global/consumer/lumix/lumix-sync-app.html"
+    }
+  ]
+}

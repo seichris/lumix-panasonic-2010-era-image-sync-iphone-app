@@ -1,0 +1,52 @@
+{
+  "title": "How to use an SD card reader with LUMIX photos on iPhone",
+  "description": "Match the reader to your iPhone port, open the camera card in Photos and import a few originals before copying the rest of the shoot.",
+  "published": "2026-12-16",
+  "image": "/images/screen-01.webp",
+  "alt": "Camera gallery with photos selected for import",
+  "sections": [
+    {
+      "heading": "Pick a reader for both ends",
+      "paragraphs": [
+        "Look at the connector on the bottom of your iPhone and the card you just used in your camera. A phone with USB-C needs a compatible USB-C reader. For a Lightning phone, use a compatible Lightning to SD card camera reader. Check that the slot accepts the full-size SD card from your LUMIX.",
+        "A reader is particularly useful after a long trip or when your camera doesn’t offer the files you want over Wi-Fi. You can leave the camera switched off during the copy."
+      ]
+    },
+    {
+      "heading": "Import a small sample in Photos",
+      "paragraphs": [
+        "Wait for the camera to finish writing and turn it off before removing the card. Connect the reader, insert the card and unlock the phone. Open Photos. Look for the card under Devices in Collections, or use Import if your version of Photos shows that tab.",
+        "Pick one ordinary JPEG and one other file you care about, such as a RAW photo. Import just those items first. If Photos asks what to do with the card copies, tap Keep. Open the JPEG, swipe up and compare its dimensions with the picture size you chose on the camera."
+      ]
+    },
+    {
+      "heading": "Decide what to copy next",
+      "paragraphs": [
+        "If the test works, select the remaining frames or import the whole shoot if you have space. Let Photos finish before disconnecting. A large card can hold much more than the free space on your phone.",
+        "If the JPEG opens but a RAW file doesn’t, check support for that camera in your iOS version. If the card never appears in Photos, start with the reader checks below."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Import LUMIX photos over Wi-Fi",
+      "href": "/guides/transfer-lumix-photos-to-iphone/"
+    },
+    {
+      "label": "iPhone SD card reader not showing LUMIX photos?",
+      "href": "/blog/iphone-sd-card-reader-not-showing-up/"
+    },
+    {
+      "label": "Can an iPhone open Panasonic LUMIX RW2 files?",
+      "href": "/blog/open-lumix-rw2-iphone/"
+    },
+    {
+      "label": "Apple’s iPhone photo import guide",
+      "href": "https://support.apple.com/guide/iphone/import-and-export-photos-and-videos-iph480caa1f3/27/ios/27"
+    },
+    {
+      "label": "Apple’s troubleshooting steps for camera adapters",
+      "href": "https://support.apple.com/en-us/118280"
+    }
+  ]
+}

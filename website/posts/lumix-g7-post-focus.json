@@ -1,0 +1,47 @@
+{
+  "title": "LUMIX G7 Post Focus explained, from capture to JPEG",
+  "description": "Choose the sharp part of a G7 Post Focus shot, save it as a still, and turn the mode off when you want ordinary photos again.",
+  "published": "2026-12-16",
+  "image": "/images/G7.webp",
+  "alt": "Panasonic LUMIX DMC-G7 camera illustration",
+  "sections": [
+    {
+      "heading": "Find Post Focus on the G7 or G70",
+      "paragraphs": [
+        "Panasonic added Post Focus in firmware 2.0. Check Setup → Version Disp. if the option is missing from the Rec menu. Panasonic’s instructions for this feature also specify an autofocus lens and a UHS Speed Class 3 card.",
+        "Try a row of cups at different distances. Rest the camera on a steady surface and leave room around the subject. The recording uses a narrower view than an ordinary still and you can’t pick a focus point at the very edge."
+      ]
+    },
+    {
+      "heading": "Record once and choose the sharp cup",
+      "paragraphs": [
+        "In Rec, turn Post Focus on and confirm with MENU/SET. Half-press the shutter to let the camera find focus areas. Press fully and keep the camera still until the sequence finishes. Each frame records a different focus distance, so a moving subject can change position while the camera works.",
+        "Open the Post Focus item in playback, press up and touch the lettering on one cup. A red frame means there’s no usable sharp frame for that area. Try a nearby edge with more contrast. When the preview looks right, use MENU/SET to save the JPEG."
+      ]
+    },
+    {
+      "heading": "Return to single photographs",
+      "paragraphs": [
+        "Go back to Rec → Post Focus and choose Off. Take a normal still and compare it in playback with the saved JPEG and the original sequence. For a phone transfer, select the saved still. If you want the other cup in focus as well, return to the original sequence and save a second selection."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "G7 and G70 camera guide",
+      "href": "/cameras/g7/"
+    },
+    {
+      "label": "How to save a LUMIX GX85 4K Photo as a JPEG",
+      "href": "/blog/lumix-gx85-4k-photo-save-jpeg/"
+    },
+    {
+      "label": "How to use an SD card reader with LUMIX photos on iPhone",
+      "href": "/blog/lumix-sd-card-reader-iphone/"
+    },
+    {
+      "label": "Panasonic G7 and G70 Post Focus instructions",
+      "href": "https://av.jpn.support.panasonic.com/support/share/eww/en/dsc/fts/pdf/GX8_G7_G70_V20_ENG.pdf#page=1"
+    }
+  ]
+}

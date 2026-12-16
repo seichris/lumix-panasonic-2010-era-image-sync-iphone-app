@@ -1,0 +1,48 @@
+{
+  "title": "Transfer LUMIX photos to a Mac with Image Capture",
+  "description": "Save a camera shoot straight to a Finder folder with the Mac’s built-in Image Capture app. You can choose a destination before downloading a single file.",
+  "published": "2026-12-16",
+  "image": "/images/LX100.webp",
+  "alt": "Panasonic LUMIX DMC-LX100 camera illustration",
+  "sections": [
+    {
+      "heading": "Start with the folder you want to keep",
+      "paragraphs": [
+        "If you’re searching for Panasonic Image App for Mac because you just want the files, try Image Capture first. Make a folder for the shoot in Finder. If you used two cameras, create a subfolder for each so repeated filenames stay separate.",
+        "Use your Mac’s SD slot or an external card reader. Alternatively, connect the camera over USB, turn it on and select the computer connection if prompted. Open Image Capture from Applications and select the device in the sidebar."
+      ]
+    },
+    {
+      "heading": "Choose a sample instead of downloading everything",
+      "paragraphs": [
+        "Set Import To at the bottom of the window to the folder you created. Choose Other if you need to browse for it. Make sure any option to delete items after import is off. Select a few photos and click Download.",
+        "Open the folder in Finder. For a RAW + JPEG shoot, check for both filename extensions and make sure the matching numbers are there. A preview that opens quickly may just be the JPEG. Confirm you have the files you need for editing before using Download All."
+      ]
+    },
+    {
+      "heading": "If the camera disappears halfway through",
+      "paragraphs": [
+        "A camera on USB can power down during a long copy. Check the last complete filename in Finder, reconnect and select a smaller group. An SD reader takes the camera battery and sleep timer out of the process.",
+        "For an archive that includes an AVCHD recording, make a separate copy of the full card structure. A folder of selected photographs from Image Capture is useful for editing, but it can leave other parts of the card behind."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Import LUMIX photos over Wi-Fi",
+      "href": "/guides/transfer-lumix-photos-to-iphone/"
+    },
+    {
+      "label": "Transfer LUMIX photos to a Windows PC over USB",
+      "href": "/blog/transfer-lumix-photos-windows-pc/"
+    },
+    {
+      "label": "Can an iPhone open Panasonic LUMIX RW2 files?",
+      "href": "/blog/open-lumix-rw2-iphone/"
+    },
+    {
+      "label": "Apple Image Capture for Mac",
+      "href": "https://support.apple.com/guide/image-capture/image-capture-imgcp1003/mac"
+    }
+  ]
+}

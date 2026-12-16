@@ -1,0 +1,48 @@
+{
+  "title": "Export Google Maps Timeline on iPhone to geotag LUMIX photos",
+  "description": "Forgot to start a GPS track? If Google Maps Timeline recorded your trip, you can use its JSON export to match places to photos taken on your camera.",
+  "published": "2026-12-16",
+  "image": "/images/screen-03.webp",
+  "alt": "Geotagging and location tracking in Retro LUMIX Sync",
+  "sections": [
+    {
+      "heading": "Check the day before exporting",
+      "paragraphs": [
+        "Open your Timeline in Google Maps on the iPhone that recorded the trip. Find a stop you remember and compare the times with a picture from that part of the day. If the day is empty, turning Timeline on now won’t recreate your route.",
+        "A useful first test is a photo taken during a long stop, such as lunch. A train ride with sparse location points can leave several possible places for a single timestamp."
+      ]
+    },
+    {
+      "heading": "Save the JSON file on your iPhone",
+      "paragraphs": [
+        "In Google Maps, tap your profile picture, then Settings → Location & Privacy → Export Timeline data. Some versions place the export under Personal content. Look for location-history.json and save it somewhere private in Files.",
+        "In Retro LUMIX Sync, open Geotagging settings and choose Import Google Timeline JSON. Select the exported file. The app merges the points into the track on your phone. You don’t need to send anyone your location history or give the app your Google sign-in."
+      ]
+    },
+    {
+      "heading": "Test one frame against the map",
+      "paragraphs": [
+        "Check the camera clock offset for the trip, then import a JPEG taken during that lunch stop. Open the picture in Photos and swipe up. If the map shows a place you passed hours earlier, revisit the clock difference before importing more.",
+        "Retro LUMIX Sync rejects matches more than 15 minutes from a usable track point. For a gap in the route, select just the pictures you can place confidently in the camera gallery and use Set location before importing."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Geotag LUMIX photos with your iPhone",
+      "href": "/guides/geotag-lumix-photos/"
+    },
+    {
+      "label": "Why imported LUMIX photos have the wrong date on iPhone",
+      "href": "/blog/lumix-iphone-photos-wrong-date/"
+    },
+    {
+      "label": "Remove location from a LUMIX photo before sharing on iPhone",
+      "href": "/blog/remove-location-iphone-lumix-photo/"
+    },
+    {
+      "label": "Google Maps Timeline export instructions for iPhone",
+      "href": "https://support.google.com/maps/answer/6258979?co=GENIE.Platform%3DiOS&hl=en"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "title": "Why your LUMIX remote app has no zoom buttons",
+  "description": "A zoom lens can have a motor for autofocus and still need your hand to change focal length. Check the lens model before troubleshooting Wi-Fi.",
+  "published": "2026-12-16",
+  "image": "/images/GM1S.webp",
+  "alt": "Panasonic LUMIX DMC-GM1S camera illustration",
+  "sections": [
+    {
+      "heading": "Read the small model code on the lens",
+      "paragraphs": [
+        "Two lenses marked 14–42 mm can behave differently on the same camera body. Look for the product code on the lens barrel, then find the manufacturer’s specifications for that code. The useful phrase is “electric zoom lever” or “power zoom.”",
+        "For example, Panasonic lists an electric zoom lever on the H-PS14042. Its specifications also say POWER O.I.S. That second label describes image stabilization. On its own it tells you nothing about whether your phone can move the zoom."
+      ]
+    },
+    {
+      "heading": "Separate three kinds of movement",
+      "paragraphs": [
+        "Tap a subject in live view. If the background gets softer while the edges of the frame stay put, the focus changed. If a pinch fills the phone screen with a small patch of the scene, you may just be inspecting detail. Optical zoom changes the framing recorded by the camera.",
+        "For a quick test, place a book at each edge of your composition. If the app offers W and T, move a little toward T and take a frame. Check the saved photograph on the camera. The books should move farther toward the edges or disappear from the picture."
+      ]
+    },
+    {
+      "heading": "When the lens has a motor but the buttons are missing",
+      "paragraphs": [
+        "Retro LUMIX Sync looks for both camera zoom commands and a focal-length range from the lens. We still need a physical power-zoom test on the GM1S. Record the body, lens code and firmware if you report a missing control. For a shot you need now, set the framing at the lens and use the phone to release the shutter."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "GM1S camera guide and test status",
+      "href": "/cameras/gm1s/"
+    },
+    {
+      "label": "Use your iPhone as a remote shutter",
+      "href": "/guides/lumix-remote-shutter-live-view/"
+    },
+    {
+      "label": "Using a remote shutter on the original LUMIX LX100",
+      "href": "/blog/lumix-lx100-remote-shutter/"
+    },
+    {
+      "label": "Panasonic H-PS14042 lens specifications",
+      "href": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-lens-model-h-ps14042/"
+    },
+    {
+      "label": "Panasonic Image App remote controls and exceptions",
+      "href": "https://av.jpn.support.panasonic.com/support/global/cs/soft/image_app/dsc/ios/ios02.html"
+    }
+  ]
+}

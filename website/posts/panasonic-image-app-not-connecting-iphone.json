@@ -1,0 +1,48 @@
+{
+  "title": "Panasonic Image App won’t connect after iPhone joins Wi-Fi",
+  "description": "If your iPhone shows a checkmark beside the LUMIX network but the camera app keeps searching, check Local Network access and the camera’s connection mode.",
+  "published": "2026-12-16",
+  "image": "/images/GM1S.webp",
+  "alt": "Panasonic LUMIX DMC-GM1S camera illustration",
+  "sections": [
+    {
+      "heading": "What the checkmark proves",
+      "paragraphs": [
+        "Open Settings → Wi-Fi and compare the selected network with the name on the camera screen. A match tells you the phone joined that network. It still needs permission to talk to the camera through the app.",
+        "A direct camera network can show a no-internet warning. Stay on it during this test. If you switch to your home router to get back online, the phone can lose its direct path to the camera."
+      ]
+    },
+    {
+      "heading": "Check permission for the app you’re actually using",
+      "paragraphs": [
+        "Open Settings → Privacy & Security → Local Network. Find Panasonic Image App and check its switch. If you’re trying Retro LUMIX Sync as well, it has a separate entry. Enabling access for one doesn’t grant it to the other.",
+        "If the app hasn’t asked yet, return to it and start a camera connection. Review any permission request there. Photos access becomes relevant when you save a picture. Changing that permission alone won’t help an app discover the camera."
+      ]
+    },
+    {
+      "heading": "Give one app a clean session",
+      "paragraphs": [
+        "Close the other camera app and end the old session on the body. Start the smartphone remote shooting connection if you want to browse the card. Send Images While Recording expects a receiver for future pictures and can leave a browsing app waiting.",
+        "Watch the camera screen for an approval request. Once connected, open one existing JPEG. If the thumbnail appears but saving fails, move on to file availability and Photos access. You’ve already demonstrated that the two devices can communicate."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "LUMIX Wi-Fi troubleshooting checklist",
+      "href": "/guides/lumix-wifi-troubleshooting/"
+    },
+    {
+      "label": "Where to find the LUMIX Wi-Fi password on a GX85",
+      "href": "/blog/lumix-wifi-password/"
+    },
+    {
+      "label": "Panasonic Image App vs LUMIX Sync for older cameras",
+      "href": "/blog/panasonic-image-app-vs-lumix-sync/"
+    },
+    {
+      "label": "Apple’s guide to Local Network permission",
+      "href": "https://support.apple.com/en-us/102229"
+    }
+  ]
+}
