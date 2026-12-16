@@ -15,6 +15,13 @@ final class AppIconChoiceTests: XCTestCase {
         XCTAssertEqual(AppIconChoice.gx85.previewAssetName, "GX85IconPreview")
     }
 
+    func testRetiredAlternatesLeaveTheDefaultSelectable() {
+        XCTAssertNil(AppIconChoice.selection(for: "AppIcon"))
+        XCTAssertNil(AppIconChoice.selection(for: "BlackCamera"))
+        XCTAssertEqual(AppIconChoice.selection(for: nil), .primary)
+        XCTAssertEqual(AppIconChoice.selection(for: "GM1SOrange"), .gm1sOrange)
+    }
+
     func testEveryChoiceHasAUniquePreview() {
         let previewNames = AppIconChoice.allCases.map(\.previewAssetName)
 
@@ -24,6 +31,9 @@ final class AppIconChoiceTests: XCTestCase {
     func testSearchByRegionalModelNameAndColor() {
         XCTAssertEqual(AppIconChoice.matching("dmc-zs50 red"), [.tz70Red])
         XCTAssertEqual(AppIconChoice.matching("FZ330"), [.fz300])
+        XCTAssertEqual(AppIconChoice.matching("LUMIX GM1"), AppIconChoice.matching("GM1"))
+        XCTAssertEqual(AppIconChoice.matching("DC-GX880"), AppIconChoice.matching("GF10"))
+        XCTAssertEqual(AppIconChoice.matching("TZ85"), AppIconChoice.matching("TZ80"))
         XCTAssertEqual(AppIconChoice.matching("  "), AppIconChoice.allCases)
         XCTAssertTrue(AppIconChoice.matching("Lens").isEmpty)
         XCTAssertTrue(AppIconChoice.matching("no-such-model").isEmpty)
@@ -51,7 +61,7 @@ final class AppIconChoiceTests: XCTestCase {
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DMC-G7 / G70"), [.g7, .g7Silver])
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DMC-GF8"), [.gf8, .gf8Brown, .gf8Pink, .gf8Orange, .gf8Silver])
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DC-GF9 / GX800 / GX850"), [.gf9, .gf9Silver, .gf9Pink, .gf9Orange, .gx800Brown])
-        XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DC-GF10"), [.gf10, .gf10Orange, .gf10White, .gx880SilverBlack])
+        XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DC-GF10 / GX880"), [.gf10, .gf10Orange, .gf10White, .gx880SilverBlack])
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DMC-FT5 / TS5"), [.ft5, .ft5Silver, .ft5Blue, .ft5Orange])
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DMC-TZ40 / TZ41 / TZ37 / ZS30 / ZS27"), [.tz40, .tz40Silver, .tz40Red, .tz40White])
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DMC-SZ9"), [.sz9, .sz9Silver, .sz9Pink])
@@ -62,7 +72,7 @@ final class AppIconChoiceTests: XCTestCase {
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DMC-LX100"), [.lx100, .lx100Silver])
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DMC-TZ70 / TZ71 / ZS50"), [.tz70, .tz70Silver, .tz70Red])
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DMC-TZ57 / TZ58 / ZS45"), [.tz57, .tz57Brown, .tz57White])
-        XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DMC-TZ80 / TZ81 / ZS60"), [.tz80, .tz80Silver, .tz85White])
+        XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DMC-TZ80 / TZ81 / TZ85 / ZS60"), [.tz80, .tz80Silver, .tz85White])
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DC-TZ90 / TZ91 / TZ92 / TZ93 / ZS70"), [.tz90, .tz90Silver])
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DC-LX100M2"), [.lx100m2])
         XCTAssertEqual(AppIconChoice.icons(forCamera: "Panasonic DMC-SZ10"), [.sz10, .sz10Silver, .sz10White, .sz10Pink])

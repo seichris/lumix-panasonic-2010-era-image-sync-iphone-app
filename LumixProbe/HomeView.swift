@@ -183,7 +183,7 @@ struct HomeView: View {
         } header: {
             // The connection sits in the header so it stays visible above the camera jobs.
             HStack {
-                Text("With your camera")
+                Text("Use your camera")
                 Spacer(minLength: 8)
                 if model.isCameraConnected {
                     Label("Connected to \(model.rememberedCameraNetwork?.ssid ?? "the camera")", systemImage: "circle.fill")
@@ -230,11 +230,16 @@ struct HomeView: View {
         } header: {
             Text("About")
         } footer: {
-            Text(Self.appVersionText)
-                .font(.footnote.monospacedDigit())
-                .frame(maxWidth: .infinity)
-                .padding(.top, 8)
-                .accessibilityIdentifier("app-version")
+            VStack(spacing: 4) {
+                Text(Self.appVersionText)
+                    .monospacedDigit()
+                    .accessibilityIdentifier("app-version")
+                Link(Self.contactEmail, destination: URL(string: "mailto:\(Self.contactEmail)")!)
+                    .accessibilityIdentifier("contact-email")
+            }
+            .font(.footnote)
+            .frame(maxWidth: .infinity)
+            .padding(.top, 8)
         }
     }
 
@@ -284,6 +289,7 @@ struct HomeView: View {
         return "Retro LUMIX Sync · Version \(version) (\(build))"
     }
 
+    private static let contactEmail = "hi@retrolumixsync.com"
     private static let githubRepositoryURL = URL(
         string: "https://github.com/seichris/lumix-panasonic-2010-era-image-sync-iphone-app"
     )!

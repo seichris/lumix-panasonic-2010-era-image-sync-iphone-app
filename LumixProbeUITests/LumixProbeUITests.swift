@@ -149,6 +149,7 @@ final class LumixProbeUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["image-app-alternative-text"].waitForExistence(timeout: 8))
         XCTAssertFalse(element(labelContaining: "& other 2010-era Lumix cams").exists)
         XCTAssertFalse(app.buttons["app-settings-link"].exists, "There is no separate Settings screen")
+        XCTAssertTrue(element(labelContaining: "Use your camera").exists)
 
         let cameraLink = app.links["GM1, GX7, and LX100 and more"]
         XCTAssertTrue(cameraLink.waitForExistence(timeout: 5), "The example camera names are one link")
@@ -200,6 +201,10 @@ final class LumixProbeUITests: XCTestCase {
 
         let appVersion = app.staticTexts["app-version"]
         scrollToElement(appVersion)
+        let email = app.descendants(matching: .any)["contact-email"].firstMatch
+        scrollToElement(email)
+        XCTAssertEqual(email.label, "hi@retrolumixsync.com")
+        XCTAssertGreaterThanOrEqual(email.frame.minY, appVersion.frame.maxY)
         XCTAssertNotNil(appVersion.label.range(of: #"^Retro LUMIX Sync · Version \d+(\.\d+)+ \(\d+\)$"#,
                                               options: .regularExpression))
 
@@ -236,14 +241,18 @@ final class LumixProbeUITests: XCTestCase {
         let header = app.buttons["home-app-icon"]
         XCTAssertTrue(header.waitForExistence(timeout: 8))
         header.tap()
-        let search = app.searchFields.firstMatch
+        let search = app.textFields["icon-search"]
         XCTAssertTrue(search.waitForExistence(timeout: 5))
+        XCTAssertGreaterThanOrEqual(search.frame.minY, app.buttons["restore-custom-icons"].frame.maxY)
+        XCTAssertLessThanOrEqual(search.frame.maxY, app.buttons["app-icon-primary"].frame.minY)
         search.tap()
         search.typeText("zs50 red")
         let result = app.buttons["app-icon-TZ70Red"]
         XCTAssertTrue(result.waitForExistence(timeout: 5))
         XCTAssertEqual(result.value as? String, "Locked")
         XCTAssertFalse(app.buttons["app-icon-GM1SOrange"].exists)
+        app.buttons["Clear search"].tap()
+        XCTAssertTrue(app.buttons["app-icon-primary"].waitForExistence(timeout: 3))
     }
 
     func testCustomIconsUnlockWithAPurchase() throws {

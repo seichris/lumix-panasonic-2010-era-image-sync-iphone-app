@@ -13,7 +13,7 @@ struct CameraSearch {
     }
 
     func matches(models: String, title: String = "") -> Bool {
-        let names = (models + " " + title).lowercased()
+        let names = ("LUMIX " + models + " " + title).lowercased()
         return terms.allSatisfy { names.contains($0) }
     }
 }
@@ -316,7 +316,7 @@ enum CameraCompatibilityCatalog {
                 camera("Panasonic DC-GH5", "Introduced c. 2017", .imageAppCandidate),
                 camera("Panasonic DC-G9", "Introduced c. 2017", .imageAppCandidate),
                 camera("Panasonic DC-GH5S", "Introduced c. 2018", .imageAppCandidate),
-                camera("Panasonic DC-GF10", "Introduced c. 2018", .imageAppCandidate),
+                camera("Panasonic DC-GF10 / GX880", "Introduced c. 2018", .imageAppCandidate),
                 camera("Panasonic DC-GX9", "Introduced c. 2018", .imageAppCandidate),
                 camera("Panasonic DC-G90 / G91 / G95 / G95D", "Model era c. 2019+", .laterCandidate)
             ]
@@ -344,7 +344,7 @@ enum CameraCompatibilityCatalog {
             title: "Later compact cameras · 2016–2019",
             cameras: [
                 camera("Panasonic DMC-TZ100 / TZ101 / TZ110 / ZS100 / ZS110", "Introduced c. 2016", .imageAppCandidate),
-                camera("Panasonic DMC-TZ80 / TZ81 / ZS60", "Introduced c. 2016", .imageAppCandidate),
+                camera("Panasonic DMC-TZ80 / TZ81 / TZ85 / ZS60", "Introduced c. 2016", .imageAppCandidate),
                 camera("Panasonic DMC-FZ2000 / FZ2500", "Introduced c. 2016", .imageAppCandidate),
                 camera("Panasonic DMC-LX9 / LX10 / LX15", "Introduced c. 2016", .imageAppCandidate),
                 camera("Panasonic DC-FZ80 / FZ82", "Introduced c. 2017", .imageAppCandidate),

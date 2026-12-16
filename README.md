@@ -48,7 +48,7 @@ AVCHD items can appear in the gallery when advertised by the camera. The tested 
 The iPhone app opens on a home screen organized by what you want to do. The app icon you chose sits in front of the title; tap it to choose another. The camera names in the description ("GM1, GX7, and LX100 and more") open **Cameras that work with this app**, the camera list by era. Search by camera model or regional name. Tap any camera icon to use it or see the unlock offer.
 
 - **Geotagging:** a short explanation and the location log's status with **Start** and **Stop**. **Geotagging settings** holds the widget setup, automatic start, Google Timeline import, clearing the track, and the camera clock adjustment.
-- **With your camera:**
+- **Use your camera:**
   - **Get photos from the card**, **Shoot from your iPhone**, **Write locations to camera photos**, and **Set the camera clock** use the camera's **Remote Shooting & View** connection.
   - **Receive photos as you shoot** uses **Send Images While Recording**.
 

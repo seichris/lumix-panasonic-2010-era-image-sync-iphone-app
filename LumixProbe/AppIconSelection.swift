@@ -349,7 +349,7 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
         case .gh5: "Panasonic DC-GH5"
         case .g9: "Panasonic DC-G9"
         case .gh5s: "Panasonic DC-GH5S"
-        case .gf10, .gf10Orange, .gf10White, .gx880SilverBlack: "Panasonic DC-GF10"
+        case .gf10, .gf10Orange, .gf10White, .gx880SilverBlack: "Panasonic DC-GF10 / GX880"
         case .g90: "Panasonic DC-G90 / G91 / G95 / G95D"
         case .ft5, .ft5Silver, .ft5Blue, .ft5Orange: "Panasonic DMC-FT5 / TS5"
         case .tz40, .tz40Silver, .tz40Red, .tz40White: "Panasonic DMC-TZ40 / TZ41 / TZ37 / ZS30 / ZS27"
@@ -364,7 +364,7 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
         case .sz10, .sz10Silver, .sz10White, .sz10Pink: "Panasonic DMC-SZ10"
         case .ft6, .ft6Blue, .ft6Red, .ft6Orange, .ft6Camouflage: "Panasonic DMC-FT6 / TS6"
         case .tz100, .tz100Silver, .tz100Red: "Panasonic DMC-TZ100 / TZ101 / TZ110 / ZS100 / ZS110"
-        case .tz80, .tz80Silver, .tz85White: "Panasonic DMC-TZ80 / TZ81 / ZS60"
+        case .tz80, .tz80Silver, .tz85White: "Panasonic DMC-TZ80 / TZ81 / TZ85 / ZS60"
         case .fz2000: "Panasonic DMC-FZ2000 / FZ2500"
         case .lx9: "Panasonic DMC-LX9 / LX10 / LX15"
         case .tz90, .tz90Silver: "Panasonic DC-TZ90 / TZ91 / TZ92 / TZ93 / ZS70"
@@ -396,15 +396,19 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
     }
 #endif
 
+    // A retired alternate may still be reported after an update. Keep the default
+    // selectable so the user can explicitly reset the system icon in that case.
+    static func selection(for alternateName: String?) -> AppIconChoice? {
+        guard let alternateName else { return .primary }
+        return AppIconChoice(rawValue: alternateName)
+    }
+
     @MainActor
     static var current: AppIconChoice {
 #if os(iOS)
-        guard let iconName = UIApplication.shared.alternateIconName else {
-            return .primary
-        }
-        return AppIconChoice(rawValue: iconName) ?? .primary
+        selection(for: UIApplication.shared.alternateIconName) ?? .primary
 #else
-        return .primary
+        .primary
 #endif
     }
 }
@@ -414,7 +418,7 @@ struct AppIconPickerView: View {
     @ObservedObject var store: AppIconStore
 #endif
     @State private var searchText = ""
-    @State private var selectedIcon: AppIconChoice = .primary
+    @State private var selectedIcon: AppIconChoice?
     @State private var pendingIcon: AppIconChoice?
     @State private var errorMessage: String?
 
@@ -438,6 +442,28 @@ struct AppIconPickerView: View {
                     }
                 }
             }
+
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                TextField("Camera model or color", text: $searchText)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .submitLabel(.search)
+                    .accessibilityIdentifier("icon-search")
+                if !searchText.isEmpty {
+                    Button { searchText = "" } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(.secondary)
+                            .frame(width: 44, height: 44)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Clear search")
+                }
+            }
+            .frame(minHeight: 44)
+            .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 4))
 
             if icons.isEmpty {
                 ContentUnavailableView.search(text: searchText)
@@ -491,12 +517,11 @@ struct AppIconPickerView: View {
                 }
             }
         }
-        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Camera model or color")
-        .autocorrectionDisabled()
+        .scrollDismissesKeyboard(.interactively)
         .navigationTitle("Custom App Icon")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
-            selectedIcon = AppIconChoice.current
+            selectedIcon = AppIconChoice.selection(for: UIApplication.shared.alternateIconName)
         }
         .task { await store.refresh() }
         .alert("Couldn’t change app icon", isPresented: errorIsPresented) {
@@ -579,7 +604,7 @@ struct AppIconPickerView: View {
                 if let error {
                     errorMessage = error.localizedDescription
                 } else {
-                    selectedIcon = AppIconChoice.current
+                    selectedIcon = AppIconChoice.selection(for: UIApplication.shared.alternateIconName)
                 }
                 pendingIcon = nil
             }
