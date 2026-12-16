@@ -105,10 +105,61 @@ final class AppIconStore: ObservableObject {
     @Published private(set) var price: String?
     @Published private(set) var purchaseState: PurchaseState = .idle
 
+    // Reading alternateIconName during a system icon change can block the main thread.
+    // Read it once per store, then update only when UIKit confirms a successful change.
+    @Published private(set) var currentIcon = AppIconChoice.current
+
+#if os(iOS)
+    func apply(_ icon: AppIconChoice) async throws {
+        guard isAvailable(icon), currentIcon != icon else { return }
+        try await icon.makeAppIcon()
+        currentIcon = icon
+    }
+#endif
+
+    // Only retain a recognized catalog name. No identifiers, file paths or original EXIF.
+    @Published private(set) var cameraModel: String?
+    private let defaults: UserDefaults
+    private static let modelKey = "iconCameraModel"
+    private static let offeredKey = "didShowCameraIconOffer"
+    private var refreshID = UUID()
+
+    var matchingIcons: [AppIconChoice] {
+        guard let cameraModel else { return [] }
+        return AppIconChoice.finishOptions(for: cameraModel)
+    }
+
+    var featuredIcons: [AppIconChoice] {
+        let favorites: [AppIconChoice] = [.gm1Orange, .gx85Silver, .gf7Pink, .gm1sBlue, .gm5Red, .gf8Brown, .tz99White]
+        let matched = matchingIcons
+        return matched + favorites.filter { !matched.contains($0) }
+    }
+
+    var unlockTitle: String {
+        let label = "Unlock all \(AppIconChoice.paidCount) icons"
+        return price.map { "\(label) · \($0)" } ?? label
+    }
+
+    func photoSaved(model: String) {
+        guard let name = AppIconChoice.knownCamera(model), cameraModel != name else { return }
+        defaults.set(name, forKey: Self.modelKey)
+        cameraModel = name
+    }
+
+    var shouldOffer: Bool {
+        cameraModel != nil && !ownsPurchase && purchaseState == .idle && !defaults.bool(forKey: Self.offeredKey)
+    }
+
+    func markOffered() {
+        defaults.set(true, forKey: Self.offeredKey)
+    }
+
     private let service: any IconPurchaseService
     private var updatesTask: Task<Void, Never>?
 
-    init(service: any IconPurchaseService) {
+    init(service: any IconPurchaseService, defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        cameraModel = defaults.string(forKey: Self.modelKey).flatMap(AppIconChoice.knownCamera)
         self.service = service
         updatesTask = service.observeEntitlementChanges { [weak self] in
             await self?.refresh()
@@ -125,19 +176,24 @@ final class AppIconStore: ObservableObject {
 
     /// Loads the price and whether this Apple Account owns the icons.
     func refresh() async {
+        let request = UUID()
+        refreshID = request
         async let loadedPrice = service.displayPrice()
         async let owns = service.ownsCustomIcons()
-        price = await loadedPrice
-        ownsPurchase = await owns
+        let result = await (loadedPrice, owns)
+        guard request == refreshID else { return }
+        ownsPurchase = result.1
+        price = result.0
         if ownsPurchase, purchaseState == .pending { purchaseState = .idle }
     }
 
     func purchase() async {
-        guard purchaseState != .purchasing, purchaseState != .restoring else { return }
+        guard !ownsPurchase, purchaseState != .pending, purchaseState != .purchasing, purchaseState != .restoring else { return }
         purchaseState = .purchasing
         do {
             switch try await service.purchase() {
             case .purchased:
+                refreshID = UUID()
                 ownsPurchase = true
                 purchaseState = .idle
             case .pending:

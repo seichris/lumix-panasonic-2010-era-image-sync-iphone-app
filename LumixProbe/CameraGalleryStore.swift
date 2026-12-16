@@ -199,6 +199,7 @@ final class CameraGalleryStore: ObservableObject {
         let count: Int
     }
 
+    var onPhotoSaved: ((String) -> Void)?
     private let clientProvider: @MainActor () -> any CameraGalleryClient
     private let sourceIdentifierProvider: @MainActor () -> String
     private var sourceIdentifier: String
@@ -1136,6 +1137,13 @@ final class CameraGalleryStore: ObservableObject {
                     .lazy
                     .compactMap { PhotoCaptureDateReader.read(from: $0.fileURL) }
                     .first
+                var savedModel = originalMetadata?.cameraModel
+                if savedModel == nil, onPhotoSaved != nil, plan.variant == .raw,
+                   let rawURL = downloadedResources.first?.fileURL {
+                    savedModel = await Task.detached {
+                        PhotoOriginalMetadataReader.cameraModel(from: rawURL)
+                    }.value
+                }
                 let downloadedMedia = DownloadedCameraMedia(
                     variant: plan.variant,
                     resources: downloadedResources,
@@ -1167,6 +1175,7 @@ final class CameraGalleryStore: ObservableObject {
                     pushTransferHistory?.markMatchesCardOriginal(matchingTransfer.id)
                 } else {
                     try await importer.save(downloadedMedia, geotag: geotag)
+                    if let savedModel { onPhotoSaved?(savedModel) }
                 }
                 // PhotoKit can commit a save while a reconnect is cancelling this batch.
                 importStates[photo.id] = .saved

@@ -130,6 +130,24 @@ final class CameraGalleryStoreTests: XCTestCase {
         XCTAssertEqual(requests.map(\.count), [10, 10, 10, 10, 1])
     }
 
+    func testOnlySuccessfulPhotoSavesSuggestIcons() async {
+        let store = CameraGalleryStore(
+            client: MockGalleryClient(total: 2),
+            importer: RecordingImporter(failingFilenames: ["photo-1.jpg"]),
+            importHistoryStore: InMemoryCameraImportHistoryStore(),
+            photoMetadataReader: { _ in
+                PhotoOriginalMetadata(cameraModel: "DMC-GM1", captureDate: nil, embeddedLocation: nil)
+            }
+        )
+        var saved: [String] = []
+        store.onPhotoSaved = { saved.append($0) }
+        await store.loadInitial()
+        store.selectAll()
+        await store.importSelected(samples: [], cameraClockOffset: 0)
+        XCTAssertEqual(saved, ["DMC-GM1"])
+        XCTAssertEqual(store.batchProgress?.failed, 1)
+    }
+
     func testTenItemImportContinuesAfterOneFailure() async throws {
         let client = MockGalleryClient(total: 10)
         let importer = RecordingImporter(failingFilenames: ["photo-4.jpg"])

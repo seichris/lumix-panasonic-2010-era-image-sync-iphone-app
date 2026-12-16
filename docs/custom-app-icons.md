@@ -143,11 +143,11 @@ See the [factory-color audit](factory-color-icon-audit.md) for factory reference
 ## How the app handles it
 
 - `AppIconStore` (`LumixProbe/AppIconStore.swift`) loads the price, checks `Transaction.currentEntitlements`, buys with `Product.purchase()`, and listens to `Transaction.updates` for Ask to Buy approvals, purchases on other devices, and refunds. A refund locks the icons again.
-- **Custom App Icon** shows the price, **Unlock for $0.99**, and **Restore purchase**, which App Review requires for non-consumables. Tapping a locked icon also starts the purchase, then switches to that icon.
-- Existing purchasers keep the same non-consumable product. Only the primary icon is free. The picker accepts regional model names and colors, such as “ZS50 red”.
-- **Camera list:** in **Cameras that work with this app** (the camera names on the home screen), each camera shows its icons at the left of its row. A row with multiple colors shows a two-column grid. Tapping an icon opens a short offer. **Unlock for $0.99** buys the custom icons and switches to that icon, and someone who already owns them gets **Use as app icon**. `AppIconChoice.cameraModels` names the camera list row for each icon.
-- The About note on the home screen ends with the price ("If you like it, you can support development by paying $0.99 to unlock custom app icons :)") and thanks people who bought it. It shows the App Store's localized price, and "$1" only until the App Store has answered.
-- Without the product in App Store Connect the price is missing, the unlock button is disabled, and the screen says the App Store isn't offering the icons right now.
+- The **Make it yours** carousel opens a free Home Screen preview. The picker supports model, alias and finish searches such as “ZS50 red”. Tapping a tile previews it. Only the explicit **Unlock all 121 icons** action starts a purchase. Purchasers can change their icon with **Use as app icon**. Black Camera is always free.
+- The price comes from StoreKit. **Restore purchase** uses the same non-consumable. When no price is available, the user can reconnect to the App Store and keep browsing.
+- Tapping a color in **Cameras that work with this app** opens a preview of that finish. An explicit unlock applies the chosen icon on success.
+- After a photo is saved, the iPhone matches the image’s TIFF model to a camera family. Only a known model code and the offer’s display flag are retained for icon suggestions. The carousel prioritizes the last recognized model. An unpaid user returning to the main menu can preview their camera’s finishes in a single dismissible offer. The app waits for a StoreKit price and suppresses this offer during imports, while other screens are presented and after the user has seen it.
+- To preview the GM1 offer in Simulator, launch with both `-UITestIconPurchase` and `-UITestImportedGM1`. These fixtures use separate defaults and a simulated purchase.
 
 ## Icon artwork
 

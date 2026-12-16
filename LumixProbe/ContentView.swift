@@ -15,6 +15,7 @@ struct ContentView: View {
     @StateObject private var iconStore: AppIconStore
     @State private var presentedSheet: ConnectionSheet?
     @State private var isShowingPushTransfer = false
+    @State private var suggestedIcon: AppIconChoice?
     @State private var path = NavigationPath()
     private let usesFixture: Bool
     private let usesPushTransferFixture: Bool
@@ -38,9 +39,11 @@ struct ContentView: View {
         _model = StateObject(wrappedValue: model)
         _modeCoordinator = StateObject(wrappedValue: coordinator)
         _pushTransferHistory = StateObject(wrappedValue: pushHistory)
-        _iconStore = StateObject(wrappedValue: usesIconPurchaseFixture || hostsUnitTests
-            ? AppIconStore(service: DemoIconPurchaseService())
-            : AppIconStore(service: StoreKitIconPurchaseService()))
+        if usesIconPurchaseFixture || hostsUnitTests {
+            _iconStore = StateObject(wrappedValue: Self.testIcons(arguments))
+        } else {
+            _iconStore = StateObject(wrappedValue: AppIconStore(service: StoreKitIconPurchaseService()))
+        }
         if usesFixture {
             let client = CoordinatedCameraGalleryClient(base: DemoCameraGalleryClient(), coordinator: coordinator)
             _galleryStore = StateObject(
@@ -58,6 +61,13 @@ struct ContentView: View {
         }
     }
 
+    private static func testIcons(_ arguments: [String]) -> AppIconStore {
+        let store = AppIconStore(service: DemoIconPurchaseService(),
+                                 defaults: UserDefaults(suiteName: "icon-test-" + UUID().uuidString)!)
+        if arguments.contains("-UITestImportedGM1") { store.photoSaved(model: "DMC-GM1") }
+        return store
+    }
+
     private var geotagEnvironment: CameraGeotagEnvironment {
         if usesFixture {
             return CameraGeotagEnvironment(
@@ -70,6 +80,11 @@ struct ContentView: View {
             makeCamera: { model.makeClient() },
             samples: { model.locationLogger.samples }
         )
+    }
+
+    private var canSuggestIcon: Bool {
+        scenePhase == .active && path.isEmpty && !isShowingPushTransfer && presentedSheet == nil
+            && !galleryStore.isImporting && suggestedIcon == nil && iconStore.shouldOffer
     }
 
     private var cameraHost: String { model.host.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -85,6 +100,7 @@ struct ContentView: View {
             locationSamples: { model.locationLogger.samples },
             cameraClockOffset: { model.cameraClockOffsetMinutes * 60 }
         )
+        dependencies.onPhotoSaved = { [iconStore] in iconStore.photoSaved(model: $0) }
         dependencies.cameraNetworkName = { model.rememberedCameraNetwork?.ssid }
         dependencies.joinCameraNetwork = { try await model.joinRememberedCameraNetwork() }
         if usesPushTransferFixture {
@@ -122,7 +138,7 @@ struct ContentView: View {
                 logger: model.locationLogger,
                 iconStore: iconStore,
                 openCompatibleCameras: { path.append(AppRoute.compatibleCameras) },
-                openAppIcon: { path.append(AppRoute.appIcon) },
+                openAppIcon: { path.append(AppRoute.appIcon($0)) },
                 openReceive: { isShowingPushTransfer = true }
             )
                 .navigationDestination(for: AppRoute.self) { route in
@@ -133,7 +149,21 @@ struct ContentView: View {
             model.startGeotaggingIfEnabled()
             await model.refreshConnectionStatus(waitingForRememberedCamera: true)
         }
-        .task { await iconStore.refresh() }
+        .onAppear {
+            galleryStore.onPhotoSaved = { [iconStore] in iconStore.photoSaved(model: $0) }
+        }
+        .task(id: canSuggestIcon) {
+            guard canSuggestIcon else { return }
+            // Camera Wi-Fi often lacks internet. Recheck StoreKit after leaving the camera.
+            await iconStore.refresh()
+            guard !Task.isCancelled, iconStore.shouldOffer, iconStore.price != nil,
+                  let first = iconStore.matchingIcons.first else { return }
+            suggestedIcon = first
+        }
+        .sheet(item: $suggestedIcon) { icon in
+            AppIconOfferSheet(icon: icon, store: iconStore, camera: iconStore.cameraModel)
+                .onAppear { iconStore.markOffered() }
+        }
         .onOpenURL { url in
             guard model.handleLocationTrackingURL(url) else { return }
             presentedSheet = nil
@@ -216,8 +246,8 @@ struct ContentView: View {
             GeotaggingSettingsView(model: model)
         case .compatibleCameras:
             CameraCompatibilityView(iconStore: iconStore)
-        case .appIcon:
-            AppIconPickerView(store: iconStore)
+        case .appIcon(let preview):
+            AppIconPickerView(store: iconStore, initial: preview)
         case .developerSettings:
             CameraDiagnosticsView(model: model) {
                 Task {

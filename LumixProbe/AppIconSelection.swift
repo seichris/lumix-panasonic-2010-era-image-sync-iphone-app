@@ -404,213 +404,39 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
     }
 
     @MainActor
-    static var current: AppIconChoice {
+    static var current: AppIconChoice? {
 #if os(iOS)
-        selection(for: UIApplication.shared.alternateIconName) ?? .primary
+        selection(for: UIApplication.shared.alternateIconName)
 #else
         .primary
 #endif
     }
 }
 
-struct AppIconPickerView: View {
-#if os(iOS)
-    @ObservedObject var store: AppIconStore
-#endif
-    @State private var searchText = ""
-    @State private var selectedIcon: AppIconChoice?
-    @State private var pendingIcon: AppIconChoice?
-    @State private var errorMessage: String?
+extension AppIconChoice {
+    static let paidCount = allCases.filter { $0 != .primary }.count
 
-    var body: some View {
-#if os(iOS)
-        let icons = AppIconChoice.matching(searchText)
-        List {
-            Section {
-                Text(store.ownsPurchase
-                     ? "Choose a camera for your Home Screen. All icons are unlocked."
-                     : "Black Camera is free. One purchase unlocks every camera model for your Home Screen.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                if !store.ownsPurchase { purchaseButtons }
-            } footer: {
-                if !store.ownsPurchase {
-                    if store.purchaseState == .pending {
-                        Text("Waiting for approval. The icons unlock when the purchase goes through.")
-                    } else if store.price == nil {
-                        Text("The App Store isn't offering the custom icons right now.")
-                    }
-                }
-            }
-
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass")
-                    .foregroundStyle(.secondary)
-                    .accessibilityHidden(true)
-                TextField("Camera model or color", text: $searchText)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .submitLabel(.search)
-                    .accessibilityIdentifier("icon-search")
-                if !searchText.isEmpty {
-                    Button { searchText = "" } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .foregroundStyle(.secondary)
-                            .frame(width: 44, height: 44)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Clear search")
-                }
-            }
-            .frame(minHeight: 44)
-            .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 4))
-
-            if icons.isEmpty {
-                ContentUnavailableView.search(text: searchText)
-            } else {
-                ForEach(icons) { icon in
-                    Button {
-                        if store.isAvailable(icon) {
-                            select(icon)
-                        } else {
-                            // A locked icon starts the purchase, then becomes the icon.
-                            Task {
-                                await store.purchase()
-                                if store.isAvailable(icon) { select(icon) }
-                            }
-                        }
-                    } label: {
-                        HStack(spacing: 14) {
-                            Image(icon.previewAssetName)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 58, height: 58)
-                                .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
-                                .overlay {
-                                    RoundedRectangle(cornerRadius: 13, style: .continuous)
-                                        .stroke(.quaternary, lineWidth: 0.5)
-                                }
-
-                            Text(icon.title)
-                                .foregroundStyle(.primary)
-
-                            Spacer()
-
-                            if pendingIcon == icon {
-                                ProgressView()
-                            } else if icon == selectedIcon {
-                                Image(systemName: "checkmark")
-                                    .fontWeight(.semibold)
-                                    .foregroundStyle(.tint)
-                            } else if !store.isAvailable(icon) {
-                                Image(systemName: "lock.fill")
-                                    .foregroundStyle(.secondary)
-                                    .accessibilityHidden(true)
-                            }
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(pendingIcon != nil || icon == selectedIcon || store.purchaseState == .purchasing)
-                    .accessibilityIdentifier("app-icon-\(icon.rawValue)")
-                    .accessibilityValue(iconAccessibilityValue(icon))
-                }
+    private static let cameraFamilies: [String: String] = {
+        var families = [String: String]()
+        for camera in CameraCompatibilityCatalog.allCameras {
+            for model in camera.models.components(separatedBy: " / ") {
+                families[String(model.split(separator: "-").last ?? "")] = camera.models
             }
         }
-        .scrollDismissesKeyboard(.interactively)
-        .navigationTitle("Custom App Icon")
-        .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            selectedIcon = AppIconChoice.selection(for: UIApplication.shared.alternateIconName)
+        return families
+    }()
+
+    // Exact matching keeps GM1 and GM1S separate, including regional EXIF names.
+    static func knownCamera(_ raw: String) -> String? {
+        var name = raw.uppercased().trimmingCharacters(in: .whitespacesAndNewlines)
+        for prefix in ["PANASONIC ", "LUMIX ", "DMC-", "DC-"] where name.hasPrefix(prefix) {
+            name.removeFirst(prefix.count)
         }
-        .task { await store.refresh() }
-        .alert("Couldn’t change app icon", isPresented: errorIsPresented) {
-            Button("OK") { errorMessage = nil }
-        } message: {
-            Text(errorMessage ?? "Please try again.")
-        }
-        .alert("Purchase didn’t go through", isPresented: purchaseErrorIsPresented) {
-            Button("OK") { store.dismissError() }
-        } message: {
-            if case let .failed(message) = store.purchaseState { Text(message) }
-        }
-#else
-        ContentUnavailableView(
-            "Black Camera icon",
-            systemImage: "app.fill",
-            description: Text("Retro LUMIX Sync uses the Black Camera logo on Mac. Alternate icon choices are available on iPhone.")
-        )
-        .navigationTitle("Custom App Icon")
-#endif
+        return cameraFamilies[name] == nil ? nil : name
     }
 
-#if os(iOS)
-    @ViewBuilder
-    private var purchaseButtons: some View {
-        Button {
-            Task { await store.purchase() }
-        } label: {
-            HStack {
-                Text(store.price.map { "Unlock for \($0)" } ?? "Unlock custom icons")
-                Spacer()
-                if store.purchaseState == .purchasing { ProgressView() }
-            }
-        }
-        .disabled(store.price == nil || store.purchaseState == .purchasing || store.purchaseState == .restoring)
-        .accessibilityIdentifier("unlock-custom-icons")
-
-        Button {
-            Task { await store.restore() }
-        } label: {
-            HStack {
-                Text("Restore purchase")
-                Spacer()
-                if store.purchaseState == .restoring { ProgressView() }
-            }
-        }
-        .disabled(store.purchaseState == .purchasing || store.purchaseState == .restoring)
-        .accessibilityIdentifier("restore-custom-icons")
-    }
-
-    private func iconAccessibilityValue(_ icon: AppIconChoice) -> String {
-        if icon == selectedIcon { return "Selected" }
-        return store.isAvailable(icon) ? "Not selected" : "Locked"
-    }
-
-    private var purchaseErrorIsPresented: Binding<Bool> {
-        Binding(
-            get: { if case .failed = store.purchaseState { return true } else { return false } },
-            set: { isPresented in if !isPresented { store.dismissError() } }
-        )
-    }
-#endif
-
-    private var errorIsPresented: Binding<Bool> {
-        Binding(
-            get: { errorMessage != nil },
-            set: { isPresented in
-                if !isPresented { errorMessage = nil }
-            }
-        )
-    }
-
-    private func select(_ icon: AppIconChoice) {
-#if os(iOS)
-        guard icon != selectedIcon else { return }
-        pendingIcon = icon
-
-        UIApplication.shared.setAlternateIconName(icon.alternateIconName) { error in
-            Task { @MainActor in
-                if let error {
-                    errorMessage = error.localizedDescription
-                } else {
-                    selectedIcon = AppIconChoice.selection(for: UIApplication.shared.alternateIconName)
-                }
-                pendingIcon = nil
-            }
-        }
-#else
-        errorMessage = "App icon choices are only available on iPhone."
-#endif
+    static func finishOptions(for name: String) -> [Self] {
+        guard let family = cameraFamilies[name] else { return [] }
+        return icons(forCamera: family)
     }
 }

@@ -120,6 +120,7 @@ struct PhotoGeotagLocation: Codable, Equatable, Sendable {
 }
 
 struct PhotoOriginalMetadata: Equatable, Sendable {
+    var cameraModel: String? = nil
     let captureDate: Date?
     let embeddedLocation: PhotoGeotagLocation?
 }
@@ -270,6 +271,17 @@ enum PhotoCaptureDateReader {
 }
 
 enum PhotoOriginalMetadataReader {
+    /// Query RAW metadata without decoding the image or reading the entire file as Data.
+    static func cameraModel(from fileURL: URL) -> String? {
+        guard let source = CGImageSourceCreateWithURL(fileURL as CFURL, nil),
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as NSDictionary? else { return nil }
+        return cameraModel(from: properties)
+    }
+
+    private static func cameraModel(from properties: NSDictionary) -> String? {
+        (properties[kCGImagePropertyTIFFDictionary] as? NSDictionary)?[kCGImagePropertyTIFFModel] as? String
+    }
+
     static func read(from fileURL: URL) -> PhotoOriginalMetadata {
         if let source = CGImageSourceCreateWithURL(fileURL as CFURL, nil),
            let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as NSDictionary? {
@@ -292,6 +304,7 @@ enum PhotoOriginalMetadataReader {
 
     private static func metadata(from properties: NSDictionary) -> PhotoOriginalMetadata {
         return PhotoOriginalMetadata(
+            cameraModel: cameraModel(from: properties),
             captureDate: PhotoCaptureDateReader.read(from: properties),
             embeddedLocation: location(from: properties[kCGImagePropertyGPSDictionary] as? NSDictionary)
         )

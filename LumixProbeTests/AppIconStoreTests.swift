@@ -6,6 +6,38 @@ import XCTest
 final class AppIconStoreTests: XCTestCase {
     private let cameraModelIcons = AppIconChoice.allCases.filter { $0.cameraModels != nil }
 
+    func testCameraSuggestionsMatchExactRegionalNamesAndOnlyAppearOnce() async {
+        let name = UUID().uuidString
+        let defaults = UserDefaults(suiteName: name)!
+        defer { defaults.removePersistentDomain(forName: name) }
+        let store = AppIconStore(service: FakeIconPurchaseService(), defaults: defaults)
+        store.photoSaved(model: "Unknown-GM1")
+        XCTAssertFalse(store.shouldOffer)
+        store.photoSaved(model: " Panasonic DMC-GM1 ")
+        XCTAssertEqual(store.cameraModel, "GM1")
+        XCTAssertEqual(store.matchingIcons, [.gm1Silver, .gm1AllBlack, .gm1Orange, .gm1White, .gm1ColetteBlue])
+        XCTAssertTrue(store.shouldOffer)
+        store.markOffered()
+        let again = AppIconStore(service: FakeIconPurchaseService(), defaults: defaults)
+        XCTAssertEqual(again.cameraModel, "GM1")
+        again.photoSaved(model: "DC-GX880")
+        XCTAssertEqual(again.featuredIcons.first, .gf10)
+        XCTAssertTrue(again.matchingIcons.contains(.gx880SilverBlack))
+        XCTAssertFalse(again.shouldOffer)
+        XCTAssertEqual(Set(again.featuredIcons).count, again.featuredIcons.count)
+    }
+
+    func testBuyersNeverGetAnImportOffer() async {
+        let name = UUID().uuidString
+        let defaults = UserDefaults(suiteName: name)!
+        defer { defaults.removePersistentDomain(forName: name) }
+        let store = AppIconStore(service: FakeIconPurchaseService(outcome: .success(.purchased)), defaults: defaults)
+        await store.purchase()
+        store.photoSaved(model: "DMC-GM1S")
+        XCTAssertFalse(store.shouldOffer)
+        XCTAssertEqual(store.matchingIcons, [.gm1sOrange, .gm1sBlue, .gm1sBrown])
+    }
+
     func testBlackCameraIsFreeAndCustomIconsWaitForThePurchase() async {
         let store = AppIconStore(service: FakeIconPurchaseService())
         await store.refresh()

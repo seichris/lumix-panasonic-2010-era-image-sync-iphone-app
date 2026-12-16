@@ -53,13 +53,14 @@ The iPhone app opens on a home screen organized by what you want to do. The app 
   - **Receive photos as you shoot** uses **Send Images While Recording**.
 
   Each job shows the camera steps for its connection and joins the camera's network: the remembered network, its QR code, or a name and password.
-- **About:** a note from the developer (including the price of the custom app icons), the app icon, the source code on GitHub, **Feature requests welcome** (opens a new GitHub issue), **Developer settings** (connection, remembered camera, camera address, and protocol tests), and the app version.
+- **Make it yours** lets you try camera icons in an illustrated Home Screen preview.
+- **About:** a note from the developer, the app icon, the source code on GitHub, **Feature requests welcome** (opens a new GitHub issue), **Developer settings** (connection, remembered camera, camera address, and protocol tests), and the app version.
 
 Once connected, the camera screen switches between **Photos** and **Live view** at the top; going back to the home screen keeps the connection.
 
 ## Custom app icons
 
-Black Camera is the default on iPhone and Mac. On iPhone, **Custom App Icon** lets you search by model, regional name or color. A single non-consumable purchase unlocks all camera models and colors. The app displays the local App Store price and offers **Restore purchase**. Every camera feature is free. See [the catalog and testing notes](docs/custom-app-icons.md).
+Black Camera is the default on iPhone and Mac. On iPhone, **Custom App Icon** lets you search by model, regional name or color and preview any icon for free. After a successful photo import, the app can suggest matching finishes using the camera model in the file. This happens on the iPhone. A single non-consumable purchase unlocks all camera models and colors. The app displays the local App Store price and offers **Restore purchase**. Every camera feature is free. See [the catalog and testing notes](docs/custom-app-icons.md).
 
 ## Connect a GM1S
 

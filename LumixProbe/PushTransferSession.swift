@@ -71,6 +71,7 @@ struct PushTransferDependencies {
     var history: CameraPushTransferHistory
     var locationSamples: @MainActor () -> [LocationSample] = { [] }
     var cameraClockOffset: @MainActor () -> TimeInterval = { 0 }
+    var onPhotoSaved: @MainActor (String) -> Void = { _ in }
     var metadataReader: @Sendable (URL) -> PhotoOriginalMetadata = { PhotoOriginalMetadataReader.read(from: $0) }
     /// The camera network the app remembers. While receiving waits for the camera's Wi-Fi,
     /// the receiving screen offers to join it.
@@ -570,6 +571,7 @@ final class PushTransferSession: ObservableObject {
         )
         do {
             try await dependencies.importer.save(media, geotag: geotag)
+            if let model = metadata.cameraModel { dependencies.onPhotoSaved(model) }
         } catch CameraMediaImportError.permissionDenied {
             needsPhotosAccess = true
             updateItem(id: resolvedID) { $0.state = .waitingForPhotosAccess }

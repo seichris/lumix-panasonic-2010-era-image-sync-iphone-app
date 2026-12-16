@@ -58,7 +58,7 @@ enum AppRoute: Hashable {
     case camera(CameraJob)
     case geotagging
     case compatibleCameras
-    case appIcon
+    case appIcon(AppIconChoice?)
     case developerSettings
 }
 
@@ -68,10 +68,9 @@ struct HomeView: View {
     @ObservedObject var logger: GeotagLocationLogger
     @ObservedObject var iconStore: AppIconStore
     let openCompatibleCameras: () -> Void
-    let openAppIcon: () -> Void
+    let openAppIcon: (AppIconChoice?) -> Void
     let openReceive: () -> Void
-    /// Read again whenever the home screen appears, for example after the icon picker.
-    @State private var appIcon = AppIconChoice.current
+    private var appIcon: AppIconChoice { iconStore.currentIcon ?? .primary }
 
     /// The camera names in the header link here; the home screen opens the camera list.
     static let compatibleCamerasURL = URL(string: "gm1sync://compatible-cameras")!
@@ -82,13 +81,17 @@ struct HomeView: View {
                 .listSectionSpacing(.compact)
             LocationLogCard(logger: logger)
             cameraJobs
+            iconCarousel
             aboutSection
         }
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .navigationBar)
+        .overlay(alignment: .top) {
+            // Keep scrolling list rows clear of the status bar.
+            Color.clear.frame(height: 0).background(.regularMaterial, ignoresSafeAreaEdges: .top)
+        }
         .contentMargins(.top, 0, for: .scrollContent)
-        .onAppear { appIcon = AppIconChoice.current }
     }
 
     private var header: some View {
@@ -96,7 +99,7 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 5) {
                 HStack(spacing: 10) {
                     // The chosen app icon; tapping it opens the icon picker.
-                    Button(action: openAppIcon) {
+                    Button(action: { openAppIcon(nil) }) {
                         Image(appIcon.previewAssetName)
                             .resizable()
                             .scaledToFit()
@@ -200,6 +203,35 @@ struct HomeView: View {
         }
     }
 
+    private var iconCarousel: some View {
+        Section("Make it yours") {
+            VStack(alignment: .leading, spacing: 14) {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 14) {
+                        ForEach(iconStore.featuredIcons) { icon in
+                            Button { openAppIcon(icon) } label: {
+                                IconArtwork(icon: icon, side: 66)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Preview \(icon.title)")
+                            .accessibilityIdentifier("featured-\(icon.rawValue)")
+                        }
+                    }
+                }
+                Button { openAppIcon(nil) } label: {
+                    HStack {
+                        Text("Explore \(AppIconChoice.paidCount) camera icons")
+                        Spacer()
+                        Image(systemName: "arrow.right").font(.subheadline)
+                    }
+                }
+                .buttonStyle(.borderless)
+                .accessibilityIdentifier("explore-icons")
+            }
+            .padding(.vertical, 6)
+        }
+    }
+
     private var aboutSection: some View {
         Section {
             Text("Hi, I'm Chris and I built this app for myself and others who love to shoot on retro LUMIX cameras. It's free, with no ads or tracking. \(supportSentence)")
@@ -207,7 +239,7 @@ struct HomeView: View {
                 .padding(.vertical, 4)
                 .accessibilityIdentifier("about-developer-note")
 
-            NavigationLink(value: AppRoute.appIcon) {
+            NavigationLink(value: AppRoute.appIcon(nil)) {
                 let cameraIconCount = AppIconChoice.allCases.filter { $0.cameraModels != nil }.count
                 aboutRow("Custom App Icon", detail: "Black Camera and \(cameraIconCount) camera model icons",
                          icon: Image("BlueCameraIconPreview"))
@@ -247,7 +279,7 @@ struct HomeView: View {
     /// ($0.99 in the US), or "$1" until the App Store has answered.
     private var supportSentence: String {
         if iconStore.ownsPurchase { return "Thank you for supporting development :)" }
-        return "If you like it, you can support development by paying \(iconStore.price ?? "$1") to unlock custom app icons :)"
+        return "Buying the icon collection helps me keep every camera feature free."
     }
 
     /// A link that leaves the app, styled like the rows around it, with an outward arrow.

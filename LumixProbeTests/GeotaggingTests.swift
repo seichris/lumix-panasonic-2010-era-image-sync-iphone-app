@@ -4,6 +4,21 @@ import XCTest
 @testable import GM1Sync
 
 final class GeotaggingTests: XCTestCase {
+    func testReadCameraModelFromOriginalJPEG() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".jpg")
+        defer { try? FileManager.default.removeItem(at: file) }
+        let context = try XCTUnwrap(CGContext(data: nil, width: 16, height: 16, bitsPerComponent: 8,
+                                             bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
+                                             bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))
+        let image = try XCTUnwrap(context.makeImage())
+        let destination = try XCTUnwrap(CGImageDestinationCreateWithURL(file as CFURL, "public.jpeg" as CFString, 1, nil))
+        let metadata = [kCGImagePropertyTIFFDictionary: [kCGImagePropertyTIFFModel: "DMC-GM1"]]
+        CGImageDestinationAddImage(destination, image, metadata as CFDictionary)
+        XCTAssertTrue(CGImageDestinationFinalize(destination))
+        XCTAssertEqual(PhotoOriginalMetadataReader.read(from: file).cameraModel, "DMC-GM1")
+        XCTAssertEqual(PhotoOriginalMetadataReader.cameraModel(from: file), "DMC-GM1")
+    }
+
     func testTrackCrossingDateLineInterpolatesAcrossThePacificInEitherDirection() throws {
         for east in [1.0, -1.0] {
             let samples = [sample(at: 990, latitude: 0, longitude: 179.8 * east, accuracy: 10),
