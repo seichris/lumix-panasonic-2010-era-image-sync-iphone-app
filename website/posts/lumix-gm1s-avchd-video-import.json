@@ -1,0 +1,50 @@
+{
+  "title": "Why the LUMIX GM1S shows an AVCHD clip but won’t send it over Wi-Fi",
+  "description": "If Retro LUMIX Sync says “AVCHD unavailable,” check the original on the card. Try a short MP4 to check your setup for the next shoot.",
+  "published": "2026-12-16",
+  "image": "/images/GM1S.webp",
+  "alt": "Panasonic LUMIX DMC-GM1S camera",
+  "sections": [
+    {
+      "heading": "Why you can see the clip in the gallery",
+      "paragraphs": [
+        "The camera answers two separate requests when you browse a recording on your iPhone. First it lists what’s on the card. When you tap a clip, the phone needs the actual video file to play or save it.",
+        "In our GM1S tests, the camera listed an AVCHD clip and supplied a web address ending in .TS. When the app asked for the video at that address, the camera didn’t send it. That’s why you can see the entry and still get “AVCHD unavailable.” The message alone tells you nothing about the condition of the recording on the card."
+      ]
+    },
+    {
+      "heading": "Save a clip you already recorded",
+      "paragraphs": [
+        "Play the recording on the camera first. Note the recording time and duration so you can identify it later. If the footage matters, set that card aside and use a spare for further shooting.",
+        "Use a card reader and copy the whole card to a computer, keeping the folders together. A photo-only copy of the DCIM folder can leave the AVCHD recording behind. If you use Final Cut Pro on a Mac and it recognizes the card, you can also create a camera archive from the import window.",
+        "Open the backup in software that reads AVCHD. Check the beginning and end of the clip, listen to the audio and compare the duration with the camera’s playback screen. Once you’ve verified the backup, you can export a phone-friendly copy from your editor. Changing the recording format on the camera won’t convert an existing clip."
+      ]
+    },
+    {
+      "heading": "Test the next recording in MP4",
+      "paragraphs": [
+        "On the GM1S, choose MP4 as the recording format. Film a few seconds of an easy-to-identify subject and take a still photo beside it. Connect through Get photos from the card, refresh the gallery and try importing the still and the new MP4 separately.",
+        "If both arrive in Photos and the older AVCHD entry still shows the warning, you’ve isolated the format issue. Rejoining Wi-Fi won’t change that older recording. If the still fails too, start with the connection checklist below. If only the MP4 fails, note the recording settings and the exact error so you can narrow down which video mode failed.",
+        "These observations apply to the GM1S we tested. Other LUMIX models and firmware versions can expose different files over Wi-Fi."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "GM1S Wi-Fi setup and test results",
+      "href": "/cameras/gm1s/"
+    },
+    {
+      "label": "Troubleshoot a LUMIX Wi-Fi connection",
+      "href": "/guides/lumix-wifi-troubleshooting/"
+    },
+    {
+      "label": "Create a camera archive in Final Cut Pro for Mac",
+      "href": "https://support.apple.com/guide/final-cut-pro/ver64e710fd/mac"
+    },
+    {
+      "label": "Retro LUMIX Sync test notes on AVCHD",
+      "href": "https://github.com/seichris/lumix-panasonic-2010-era-image-sync-iphone-app/blob/173a06c8832bb23cb815fcecba4d2f5c7d54c476/README.md#L44"
+    }
+  ]
+}
