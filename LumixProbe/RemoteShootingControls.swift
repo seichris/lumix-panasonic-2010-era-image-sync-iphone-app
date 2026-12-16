@@ -293,7 +293,8 @@ struct RemoteShootingControls: Equatable, Sendable {
                   child.commandType?.caseInsensitiveCompare(kind.settingType) == .orderedSame,
                   let value = child.commandValue?.nonEmptyValue else { continue }
             if kind == .photoStyle {
-                guard value.range(of: "^[a-zA-Z0-9][a-zA-Z0-9_-]*$", options: .regularExpression) != nil,
+                guard !value.contains("__value__"),
+                      value.range(of: "^[a-zA-Z0-9][a-zA-Z0-9_-]*$", options: .regularExpression) != nil,
                       styleOnly || child.commandValue2?.nonEmptyValue == nil else { continue }
             }
             let value2 = styleOnly ? nil : child.commandValue2?.nonEmptyValue

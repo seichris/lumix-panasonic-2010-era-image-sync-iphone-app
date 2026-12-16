@@ -574,7 +574,9 @@ actor LumixClient {
     /// Sends one `cam.cgi` command and parses the camera's reply. Camera result
     /// codes (such as `err_busy`) are returned to the caller, not thrown.
     func perform(_ command: LumixCommand, timeoutInterval: TimeInterval? = nil) async throws -> LumixCommandReply {
-        let response = try await cameraGET(command.queryItems, timeoutInterval: timeoutInterval)
+        // An AE release during suspension must not enter the HTTP 503 retry loop.
+        let releaseAE = command == .camctrl("touchae_ctrl", value: "off")
+        let response = try await cameraGET(command.queryItems, timeoutInterval: timeoutInterval, singleAttempt: releaseAE)
         return LumixCommandReply.parse(response.data)
     }
 
@@ -671,7 +673,7 @@ actor LumixClient {
 
     func supportsObjectRemoval() async -> Bool {
         guard let request = try? CameraDeletion.serviceRequest(host: host),
-              let reply = try? await send(request, destructive: true) else { return false }
+              let reply = try? await send(request, singleAttempt: true) else { return false }
         return CameraDeletion.advertisesRemoval(reply.data)
     }
 
@@ -683,7 +685,7 @@ actor LumixClient {
         try await CameraDeletion.remove(photo, host: host, read: { id in
             try await self.performBrowse(objectID: id, flag: .metadata, start: 0, count: 1)
         }, sendOnce: { request in
-            try await self.send(request, destructive: true)
+            try await self.send(request, singleAttempt: true)
         })
     }
 
@@ -829,7 +831,8 @@ actor LumixClient {
 
     private func cameraGET(
         _ queryItems: [URLQueryItem],
-        timeoutInterval: TimeInterval? = nil
+        timeoutInterval: TimeInterval? = nil,
+        singleAttempt: Bool = false
     ) async throws -> LumixHTTPResponse {
         var components = URLComponents()
         components.scheme = "http"
@@ -841,18 +844,18 @@ actor LumixClient {
         if let timeoutInterval {
             request.timeoutInterval = timeoutInterval
         }
-        return try await send(request)
+        return try await send(request, singleAttempt: singleAttempt)
     }
 
-    private func send(_ request: URLRequest, destructive: Bool = false) async throws -> LumixHTTPResponse {
-        let maximumAttempts = destructive ? 1 : 5
+    private func send(_ request: URLRequest, singleAttempt: Bool = false) async throws -> LumixHTTPResponse {
+        let maximumAttempts = singleAttempt ? 1 : 5
 
         for attempt in 0..<maximumAttempts {
             // Check before every attempt, including 503 retries, and again after the
             // reply: neither a request nor its result may cross into a newer connection.
             try ensureCurrentConnection()
             try Task.checkCancellation()
-            let (data, response) = try await session.data(for: request, delegate: destructive
+            let (data, response) = try await session.data(for: request, delegate: singleAttempt
                 ? CameraControlRedirects.denied : CameraControlRedirects.shared)
             try ensureCurrentConnection()
             guard let http = response as? HTTPURLResponse else { throw LumixError.nonHTTPResponse }

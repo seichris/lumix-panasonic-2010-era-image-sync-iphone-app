@@ -128,6 +128,11 @@ final class LumixRemoteProtocolTests: XCTestCase {
         let style = try XCTUnwrap(restricted.settings.first { $0.kind == .photoStyle })
         XCTAssertEqual(style.options.first { $0.value == "bw" }?.isEnabled, false)
         XCTAssertEqual(style.options.first { $0.value == "vivid" }?.isEnabled, true)
+        let malformed = Self.allMenu.replacingOccurrences(of: "vivid", with: "custom__value__")
+        let badSchema = try XCTUnwrap(LumixMenuSchema.parse(Data(malformed.utf8)))
+        let filtered = try XCTUnwrap(controls(badSchema, disabled).settings.first { $0.kind == .photoStyle })
+        XCTAssertFalse(filtered.options.contains { $0.value.contains("__value__") })
+        XCTAssertTrue(filtered.options.contains { $0.value == "standard" })
     }
 
     func testMenuSchemaFlattensOptionsAndHonorsCurrentEnableFlags() throws {
