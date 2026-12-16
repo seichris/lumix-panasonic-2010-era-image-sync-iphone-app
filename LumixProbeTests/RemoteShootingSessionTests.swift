@@ -291,6 +291,72 @@ final class RemoteShootingSessionTests: XCTestCase {
         XCTAssertEqual(session.notice?.style, .warning)
     }
 
+    func testPhotoStyleUsesPresetOnlyAndChecksReadback() async throws {
+        await camera.setSetting("colormode", "standard")
+        await session.start()
+        source.emitFrame()
+        try await waitUntil { self.session.phase == .live }
+        let style = try XCTUnwrap(session.controls.settings.first { $0.kind == .photoStyle })
+        let vivid = try XCTUnwrap(style.options.first { $0.value == "vivid" })
+        await session.apply(vivid, to: style)
+        let commands = await camera.commands
+        XCTAssertTrue(commands.contains("mode=setsetting&type=colormode&value=vivid"))
+        XCTAssertFalse(commands.contains { $0.contains("__value__") })
+        XCTAssertEqual(session.controls.settings.first { $0.kind == .photoStyle }?.currentLabel, "Vivid")
+        XCTAssertEqual(session.notice?.style, .success)
+        await camera.ignoreSetting("colormode")
+        let bw = try XCTUnwrap(style.options.first { $0.value == "bw" })
+        await session.apply(bw, to: style)
+        XCTAssertEqual(session.notice?.style, .warning)
+    }
+
+    func testTouchAEMetersWithoutReleasingShutterThenResetsForAF() async throws {
+        await session.start()
+        source.emitFrame()
+        try await waitUntil { self.session.phase == .live }
+        await session.selectTouchMode(.exposure)
+        await session.touch(at: CGPoint(x: 0.4, y: 0.6))
+        await session.selectTouchMode(.focus)
+        let commands = await camera.commands
+        XCTAssertEqual(commands.filter { $0.contains("mode=camctrl&type=touch") }, [
+            "mode=camctrl&type=touchae_ctrl&value=on",
+            "mode=camctrl&type=touch&value=400/600&value2=on",
+            "mode=camctrl&type=touchae_ctrl&value=off"
+        ])
+        XCTAssertFalse(commands.contains("mode=camcmd&value=capture"))
+    }
+
+    func testUnsupportedTouchAEStopsBeforeSendingAPoint() async throws {
+        await camera.enqueue("mode=camctrl&type=touchae_ctrl&value=on", ["<camrply><result>err_non_support</result></camrply>"])
+        await session.start()
+        source.emitFrame()
+        try await waitUntil { self.session.phase == .live }
+        await session.selectTouchMode(.exposure)
+        await session.touch(at: .zero)
+        let commands = await camera.commands
+        XCTAssertFalse(commands.contains { $0.contains("type=touch&") })
+        XCTAssertFalse(session.allowsTouchAE)
+        XCTAssertEqual(session.touchMode, .focus)
+    }
+
+    func testManualFocusAssistClampsThePreviewAndLeavesTheCameraAlone() async throws {
+        await camera.setSetting("focusmode", "mf")
+        await session.start()
+        source.emitFrame()
+        try await waitUntil { self.session.phase == .live }
+        await session.touch(at: CGPoint(x: 0, y: 1))
+        let center = try XCTUnwrap(session.focusAssistCenter)
+        XCTAssertEqual(center.x, 1.0 / 6, accuracy: 0.001)
+        XCTAssertEqual(center.y, 5.0 / 6, accuracy: 0.001)
+        await session.touch(at: CGPoint(x: 1, y: 0))
+        let moved = try XCTUnwrap(session.focusAssistCenter)
+        XCTAssertEqual(moved.x, 1.0 / 3, accuracy: 0.001)
+        session.toggleFocusAssist()
+        XCTAssertNil(session.focusAssistCenter)
+        let commands = await camera.commands
+        XCTAssertFalse(commands.contains { $0.contains("mode=camctrl&type=touch") || $0.contains("value=capture") })
+    }
+
     func testUnsupportedZoomIsReportedOnce() async throws {
         await camera.enqueue("mode=camcmd&value=tele-normal", ["<camrply><result>err_non_support</result></camrply>"])
         await session.start()

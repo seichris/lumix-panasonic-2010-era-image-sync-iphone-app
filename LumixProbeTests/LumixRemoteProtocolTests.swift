@@ -106,6 +106,30 @@ final class LumixRemoteProtocolTests: XCTestCase {
         XCTAssertTrue(LumixAPEX.shutterOptions(fastest: -6, slowest: 14).isEmpty)
     }
 
+    func testPhotoStyleAndTouchAEHonorCameraRestrictions() throws {
+        let schema = try XCTUnwrap(LumixMenuSchema.parse(Data(Self.allMenu.utf8)))
+        let disabled = LumixCurrentMenu.parse("""
+        <camrply><result>ok</result><menuinfo><qmenu2>
+          <item id="menu_item_id_tch_ae" enable="no" />
+          <item id="style_bw" enable="no" />
+        </qmenu2></menuinfo></camrply>
+        """)
+        func controls(_ menu: LumixMenuSchema?, _ current: LumixCurrentMenu?) -> RemoteShootingControls {
+            RemoteShootingControls.derive(
+                schema: menu, currentMenu: current,
+                values: [.photoStyle: LumixSettingValue(type: "colormode", value: "standard")],
+                aperture: nil, shutter: nil, lens: nil, capabilities: nil
+            )
+        }
+        XCTAssertFalse(controls(nil, disabled).settings.contains { $0.kind == .photoStyle })
+        XCTAssertFalse(controls(schema, nil).supportsTouchAE)
+        let restricted = controls(schema, disabled)
+        XCTAssertFalse(restricted.supportsTouchAE)
+        let style = try XCTUnwrap(restricted.settings.first { $0.kind == .photoStyle })
+        XCTAssertEqual(style.options.first { $0.value == "bw" }?.isEnabled, false)
+        XCTAssertEqual(style.options.first { $0.value == "vivid" }?.isEnabled, true)
+    }
+
     func testMenuSchemaFlattensOptionsAndHonorsCurrentEnableFlags() throws {
         let schema = try XCTUnwrap(LumixMenuSchema.parse(Data(Self.allMenu.utf8)))
         XCTAssertEqual(schema.model, "GX80")
@@ -392,6 +416,12 @@ final class LumixRemoteProtocolTests: XCTestCase {
     static let allMenu = """
     <?xml version="1.0" encoding="UTF-8"?><camrply><result>ok</result><menuset model="GX80" version="2.0">
     <photosettings><menu>
+    <item id="menu_item_id_tch_ae" func_type="sp_embeded_tch_ae" cmd_mode="setsetting" cmd_type="touch_type" cmd_value="__value__" />
+    <item id="menu_item_id_ph_sty" func_type="sp_embeded_ph_sty2"><group>
+    <item id="style_std" title_id="Standard" cmd_mode="setsetting" cmd_type="colormode" cmd_value="standard" cmd_value2="__value__" />
+    <item id="style_vivid" title_id="Vivid" cmd_mode="setsetting" cmd_type="colormode" cmd_value="vivid" cmd_value2="__value__" />
+    <item id="style_bw" title_id="Monochrome" cmd_mode="setsetting" cmd_type="colormode" cmd_value="bw" cmd_value2="__value__" />
+    </group></item>
     <item id="menu_item_id_focusmode" title_id="t_fm" func_type="select"><group>
     <item id="menu_item_id_focusmode_afs" title_id="t_afs" cmd_mode="setsetting" cmd_type="focusmode" cmd_value="afs" />
     <item id="menu_item_id_focusmode_mf" title_id="t_mf" cmd_mode="setsetting" cmd_type="focusmode" cmd_value="mf" />

@@ -8,7 +8,7 @@ actor DemoRemoteCamera: RemoteCameraControlling {
 
     private var mode = "play"
     private var settings: [String: String] = [
-        "iso": "auto", "whitebalance": "auto", "drivemode": "normal", "focusmode": "afs",
+        "colormode": "standard", "iso": "auto", "whitebalance": "auto", "drivemode": "normal", "focusmode": "afs",
         "afmode": "1area", "exposure": "0", "focal": "1024/256", "shtrspeed": "1536/256", "peaking": "off"
     ]
     private var remainingPhotos = 512
@@ -65,7 +65,7 @@ actor DemoRemoteCamera: RemoteCameraControlling {
             return curMenuXML()
         case ("getinfo", "lens"?, _):
             return "ok,2304/256,768/256,3584/256,-1536/256,0,on,32,12,on,128/1024,on"
-        case ("camctrl", "touch"?, _):
+        case ("camctrl", "touch"?, _), ("camctrl", "touchae_ctrl"?, _):
             return Self.ok
         case ("camctrl", "focus"?, let value?):
             guard settings["focusmode"] == "mf" else { return Self.error("err_non_support") }
@@ -93,6 +93,8 @@ actor DemoRemoteCamera: RemoteCameraControlling {
         return """
         <?xml version="1.0" encoding="utf-8"?><camrply><result>ok</result><menuinfo model="GM1S">
         <photosettings>
+        <item id="menu_item_id_ph_sty" enable="yes" value="\(settings["colormode"] ?? "")" />
+        <item id="menu_item_id_tch_ae" enable="yes" />
         <item id="menu_item_id_focusmode" enable="yes" value="\(settings["focusmode"] ?? "")" />
         <item id="menu_item_id_afmode" enable="\(manual ? "no" : "yes")" value="\(settings["afmode"] ?? "")" />
         </photosettings><qmenu2>
@@ -121,6 +123,12 @@ actor DemoRemoteCamera: RemoteCameraControlling {
     private static let allMenuXML = """
     <?xml version="1.0" encoding="UTF-8"?><camrply><result>ok</result><menuset model="GM1S-DEMO" version="2.0">
     <photosettings><menu>
+    <item id="menu_item_id_tch_ae" func_type="sp_embeded_tch_ae" cmd_mode="setsetting" cmd_type="touch_type" cmd_value="__value__" />
+    <item id="menu_item_id_ph_sty" func_type="sp_embeded_ph_sty2"><group>
+    <item id="style_std" title_id="Standard" cmd_mode="setsetting" cmd_type="colormode" cmd_value="standard" cmd_value2="__value__" />
+    <item id="style_vivid" title_id="Vivid" cmd_mode="setsetting" cmd_type="colormode" cmd_value="vivid" cmd_value2="__value__" />
+    <item id="style_bw" title_id="Monochrome" cmd_mode="setsetting" cmd_type="colormode" cmd_value="bw" cmd_value2="__value__" />
+    </group></item>
     <item id="menu_item_id_focusmode" title_id="t_focus" func_type="select"><group>
     <item id="menu_item_id_focusmode_afs" title_id="t_afs" cmd_mode="setsetting" cmd_type="focusmode" cmd_value="afs" />
     <item id="menu_item_id_focusmode_afc" title_id="t_afc" cmd_mode="setsetting" cmd_type="focusmode" cmd_value="afc" />

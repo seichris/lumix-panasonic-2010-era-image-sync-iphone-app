@@ -7,6 +7,7 @@ struct RemoteShootingSetting: Equatable, Identifiable, Sendable {
         case iso
         case exposureCompensation
         case whiteBalance
+        case photoStyle
         case driveMode
         case focusMode
         case afMode
@@ -22,6 +23,7 @@ struct RemoteShootingSetting: Equatable, Identifiable, Sendable {
             case .iso: ["menu_item_id_sensitivity"]
             case .exposureCompensation: ["menu_item_id_exposure3", "menu_item_id_exposure2"]
             case .whiteBalance: ["menu_item_id_whitebalance"]
+            case .photoStyle: ["menu_item_id_ph_sty", "menu_item_id_colormode"]
             case .driveMode: ["menu_item_id_drivemode"]
             case .focusMode: ["menu_item_id_focusmode"]
             case .afMode: ["menu_item_id_afmode"]
@@ -43,6 +45,7 @@ struct RemoteShootingSetting: Equatable, Identifiable, Sendable {
             case .iso: "iso"
             case .exposureCompensation: "exposure"
             case .whiteBalance: "whitebalance"
+            case .photoStyle: "colormode"
             case .driveMode: "drivemode"
             case .focusMode: "focusmode"
             case .afMode: "afmode"
@@ -55,6 +58,7 @@ struct RemoteShootingSetting: Equatable, Identifiable, Sendable {
             case .iso: "ISO"
             case .exposureCompensation: "Exposure"
             case .whiteBalance: "White balance"
+            case .photoStyle: "Photo Style"
             case .driveMode: "Drive"
             case .focusMode: "Focus"
             case .afMode: "AF area"
@@ -188,6 +192,7 @@ struct RemoteShootingControls: Equatable, Sendable {
     var aperture: RemoteExposureControl?
     var shutter: RemoteExposureControl?
     var supportsPowerZoom = false
+    var supportsTouchAE = false
     var isManualFocus = false
     /// False when the camera did not provide `allmenu`; settings are then read-only.
     var hasCameraMenus = false
@@ -205,9 +210,15 @@ struct RemoteShootingControls: Equatable, Sendable {
         controls.hasCameraMenus = schema != nil
         controls.exposureMode = currentMenu?.exposureMode ?? .unknown
 
+        if let ae = schema?.item("menu_item_id_tch_ae") {
+            controls.supportsTouchAE = ae.commandMode == "setsetting" && ae.commandType == "touch_type"
+                && ae.functionType == "sp_embeded_tch_ae" && currentMenu?.isEnabled(ae.id) == true
+        }
+
         for kind in RemoteShootingSetting.Kind.allCases {
             let menuItemID = kind.menuItemID(schema: schema, currentMenu: currentMenu)
             let current = values[kind]?.value ?? currentMenu?.value(menuItemID)
+            if kind == .photoStyle && schema?.item(menuItemID) == nil { continue }
             let menuItem = schema?.item(menuItemID)
             let options = menuItem.map { flattenedOptions(of: $0, kind: kind, currentMenu: currentMenu) } ?? []
             guard menuItem != nil || current != nil else { continue }
@@ -274,11 +285,18 @@ struct RemoteShootingControls: Equatable, Sendable {
                 }
                 continue
             }
-            guard !child.requiresAdditionalValue,
+            // GM1 menus use __value__ for optional tuning. Select only the named
+            // preset, never substitute zeroes for a photographer's adjustments.
+            let styleOnly = kind == .photoStyle && child.commandValue2 == "__value__"
+            guard !child.requiresAdditionalValue || styleOnly,
                   child.commandMode == "setsetting",
                   child.commandType?.caseInsensitiveCompare(kind.settingType) == .orderedSame,
                   let value = child.commandValue?.nonEmptyValue else { continue }
-            let value2 = child.commandValue2?.nonEmptyValue
+            if kind == .photoStyle {
+                guard value.range(of: "^[a-zA-Z0-9][a-zA-Z0-9_-]*$", options: .regularExpression) != nil,
+                      styleOnly || child.commandValue2?.nonEmptyValue == nil else { continue }
+            }
+            let value2 = styleOnly ? nil : child.commandValue2?.nonEmptyValue
             guard seenCommands.insert(value + "|" + (value2 ?? "")).inserted else { continue }
             let title = child.title.nonEmptyValue ?? value
             let label: String
