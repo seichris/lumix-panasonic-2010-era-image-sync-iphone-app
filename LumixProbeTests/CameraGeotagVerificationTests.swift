@@ -32,6 +32,20 @@ final class CameraGeotagVerificationTests: XCTestCase {
         CameraGeotagVerifier.classify(photo("1"), state: state, period: period, trackSamples: track, baseline: baseline).status
     }
 
+    #if os(iOS)
+    func testNoJPEGsDoesNotImplySuccessfulVerification() async {
+        let store = CameraGalleryStore(client: DemoCameraGalleryClient(total: 0))
+        let verifier = CameraGeotagVerifier()
+        await verifier.verify(store: store, period: period, samples: track, baseline: [:], limit: 10)
+        guard case .unavailable(let message) = verifier.stop else { return XCTFail("No files to compare") }
+        XCTAssertTrue(message.contains("JPEG"))
+        XCTAssertEqual(verifier.checkedCount, 0)
+        XCTAssertFalse(verifier.isRunning)
+        verifier.clearResults()
+        XCTAssertNil(verifier.stop)
+    }
+    #endif
+
     func testPhotosInsideThePeriodAreComparedWithTheTrack() {
         let midway = start.addingTimeInterval(300)
         guard case let .taggedNearTrack(distance) = status(inspected(midway, PhotoGeotagLocation(latitude: 35.005, longitude: 139.0))) else {

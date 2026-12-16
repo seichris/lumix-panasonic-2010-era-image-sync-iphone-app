@@ -99,6 +99,7 @@ final class CameraGeotagVerifier: ObservableObject {
     enum Stop: Equatable {
         /// Photos older than the period were reached; `unread` older ones follow.
         case reachedOlderPhotos(unread: Int)
+        case unavailable(String)
         /// Reads kept failing, usually because the camera stopped serving files.
         case cameraStoppedAnswering
         /// The read limit was reached before the period's start.
@@ -127,6 +128,12 @@ final class CameraGeotagVerifier: ObservableObject {
 
     func cancel() { task?.cancel() }
 
+    func clearResults() {
+        results = []
+        checkedCount = 0
+        stop = nil
+    }
+
     func verify(
         store: CameraGalleryStore,
         period: ClosedRange<Date>,
@@ -140,7 +147,15 @@ final class CameraGeotagVerifier: ObservableObject {
         stop = nil
         defer { isRunning = false }
         await store.reloadAllMedia()
+        if case let .failed(reason) = store.phase {
+            stop = .unavailable("Could not read the card. " + reason)
+            return
+        }
         let photos = store.photos.filter { $0.kind == .photo && $0.originalJPEGResource != nil }
+        guard !photos.isEmpty else {
+            stop = .unavailable("No original JPEGs are available to verify. Check the card with a card reader.")
+            return
+        }
         let trackSamples = LumixGeodata.usableSamples(samples, in: period)
         var run = CameraCardReadRun(periodStart: period.lowerBound)
 
@@ -381,7 +396,7 @@ struct CameraGeotagWriteView: View {
                 if phase == .active { writer.setAppActive(true) }
             }
             .onChange(of: writer.phase) { _, phase in
-                if case .finished = phase { writtenPeriod = period }
+                if !phase.isActive { writtenPeriod = writer.verificationPeriod }
             }
             .confirmationDialog("Write locations to photos on the card?", isPresented: $isConfirming, titleVisibility: .visible) {
                 Button("Write locations", role: .destructive) { startWrite() }
@@ -605,6 +620,17 @@ struct CameraGeotagWriteView: View {
     @ViewBuilder
     private var verificationSection: some View {
         Section {
+            if case .finished = writer.phase {
+                EmptyView()
+            } else {
+                Text("Some photos may already have changed. Wait until the camera stops writing and reconnect to the same card before checking.")
+                    .foregroundStyle(.orange)
+            }
+            let rawCount = store.photos.filter { $0.rawResource != nil }.count
+            if rawCount > 0 {
+                Text("This check reads JPEGs only. Check the \(rawCount) RAW files in the loaded items separately with a card reader.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
             if verifier.isRunning {
                 HStack {
                     ProgressView()
@@ -613,12 +639,21 @@ struct CameraGeotagWriteView: View {
                 Button("Stop checking", role: .cancel) { verifier.cancel() }
             } else {
                 Button {
-                    guard let writtenPeriod else { return }
+                    guard let writtenPeriod, !writer.phase.isActive, camera.belongsToCurrentConnection else { return }
                     verifier.start(store: store, period: writtenPeriod, samples: samples, baseline: baseline)
                 } label: {
                     Label(verifier.results.isEmpty ? "Check photos in this period" : "Check again", systemImage: "checklist")
                 }
+                .disabled(writer.phase.isActive || !camera.belongsToCurrentConnection)
                 .accessibilityIdentifier("geotag-verify")
+                if !camera.belongsToCurrentConnection {
+                    Text("The camera connection changed. Check the original card with a card reader.")
+                        .foregroundStyle(.orange)
+                }
+            }
+            if case let .unavailable(message) = verifier.stop {
+                Label(message, systemImage: "exclamationmark.triangle.fill")
+                    .foregroundStyle(.orange)
             }
             if verifier.stop == .cameraStoppedAnswering {
                 Label(CameraCardReadRun.cameraStoppedAnsweringMessage, systemImage: "exclamationmark.triangle.fill")
@@ -745,6 +780,8 @@ struct CameraGeotagWriteView: View {
                 known[photo.id] = inspection.embeddedLocation
             }
         }
+        writtenPeriod = nil
+        verifier.clearResults()
         baseline = known
         writer.start(selection)
     }

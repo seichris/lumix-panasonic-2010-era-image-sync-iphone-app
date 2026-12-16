@@ -152,6 +152,9 @@ final class CameraGeotagWriter: ObservableObject {
     private var lease: CameraActivityLease?
     private var runTask: Task<Void, Never>?
     private var cancelRequested = false
+    /// Once a start request is dispatched, even losing the reply can mean a
+    /// partially written card. Keep the exact submitted period for readback.
+    private(set) var verificationPeriod: ClosedRange<Date>?
     private var writeActive = false
     private var abortSent = false
 
@@ -183,6 +186,7 @@ final class CameraGeotagWriter: ObservableObject {
     /// Runs the whole write and returns when the camera reports an end state.
     func run(_ selection: CameraGeodataSelection) async {
         cancelRequested = false
+        verificationPeriod = nil
         writeActive = false
         abortSent = false
         wasInterrupted = false
@@ -196,7 +200,7 @@ final class CameraGeotagWriter: ObservableObject {
         } catch is CameraGeotagCancelledBeforeWriting {
             phase = .cancelled("Stopped before the camera was asked to write. No photos were changed by this request.")
         } catch LumixError.staleConnection {
-            phase = .failed(writeActive
+            phase = .failed(verificationPeriod != nil
                 ? "The camera connection changed while it was writing. It may have finished or stopped; check the photos."
                 : "The camera connection changed. Nothing was written.")
         } catch is CancellationError {
@@ -277,8 +281,10 @@ final class CameraGeotagWriter: ObservableObject {
 
         step("Asking the camera to write locations")
         phase = .preparing("Asking the camera to write locations…")
+        verificationPeriod = selection.period
         let start = try await run { try await camera.send(.camctrl("add_location_data", value: "start"), busyRetries: 5, busyDelay: delay) }
         guard start.isOK else {
+            verificationPeriod = nil
             throw CameraGeotagFailure(message: "The camera did not start writing (\(start.result)).")
         }
         writeActive = true
@@ -396,7 +402,7 @@ final class CameraGeotagWriter: ObservableObject {
     private func handleRevokedLease() {
         lease = nil
         runTask?.cancel()
-        phase = .failed(writeActive
+        phase = .failed(verificationPeriod != nil
             ? "The camera connection changed while it was writing. It may have finished or stopped; check the photos."
             : "The camera connection changed. Nothing was written.")
     }
