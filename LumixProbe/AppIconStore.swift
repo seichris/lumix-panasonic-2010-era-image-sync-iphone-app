@@ -1,9 +1,7 @@
 import Foundation
 import StoreKit
 
-/// The app's one purchase: the custom app icons (Lens, Black Camera, and the camera
-/// models). It is a one-time, non-consumable purchase that supports development; Blue
-/// Camera stays free.
+/// A single non-consumable unlocks all camera model icons.
 enum CustomIconsProduct {
     static let id = "com.web3.gm1sync.customicons"
 }
@@ -102,25 +100,16 @@ final class AppIconStore: ObservableObject {
         case failed(String)
     }
 
-    /// Set once, on the first launch of the version with the purchase: someone already
-    /// using Lens or Black Camera then keeps both free (see `AppIconChoice.wasFreeBefore`).
-    static let grandfatheredKey = "customIconsGrandfathered.v1"
-
     /// Whether this Apple Account owns the custom icons, which unlocks every icon.
     @Published private(set) var ownsPurchase = false
     @Published private(set) var price: String?
     @Published private(set) var purchaseState: PurchaseState = .idle
-    let isGrandfathered: Bool
 
     private let service: any IconPurchaseService
     private var updatesTask: Task<Void, Never>?
 
-    init(service: any IconPurchaseService, defaults: UserDefaults = .standard, currentIcon: AppIconChoice) {
+    init(service: any IconPurchaseService) {
         self.service = service
-        if defaults.object(forKey: Self.grandfatheredKey) == nil {
-            defaults.set(currentIcon != .primary, forKey: Self.grandfatheredKey)
-        }
-        isGrandfathered = defaults.bool(forKey: Self.grandfatheredKey)
         updatesTask = service.observeEntitlementChanges { [weak self] in
             await self?.refresh()
         }
@@ -131,7 +120,7 @@ final class AppIconStore: ObservableObject {
     }
 
     func isAvailable(_ icon: AppIconChoice) -> Bool {
-        icon == .primary || ownsPurchase || (isGrandfathered && icon.wasFreeBefore)
+        icon == .primary || ownsPurchase
     }
 
     /// Loads the price and whether this Apple Account owns the icons.

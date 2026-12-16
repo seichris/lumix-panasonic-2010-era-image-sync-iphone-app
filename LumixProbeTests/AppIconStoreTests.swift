@@ -6,20 +6,16 @@ import XCTest
 final class AppIconStoreTests: XCTestCase {
     private let cameraModelIcons = AppIconChoice.allCases.filter { $0.cameraModels != nil }
 
-    func testBlueCameraIsFreeAndCustomIconsWaitForThePurchase() async {
-        let store = AppIconStore(service: FakeIconPurchaseService(), defaults: freshDefaults(), currentIcon: .primary)
+    func testBlackCameraIsFreeAndCustomIconsWaitForThePurchase() async {
+        let store = AppIconStore(service: FakeIconPurchaseService())
         await store.refresh()
-        XCTAssertTrue(store.isAvailable(.primary))
-        XCTAssertFalse(store.isAvailable(.lens))
-        XCTAssertFalse(store.isAvailable(.blackCamera))
+        XCTAssertEqual(AppIconChoice.allCases.filter(store.isAvailable), [.primary])
         XCTAssertTrue(cameraModelIcons.allSatisfy { !store.isAvailable($0) })
         XCTAssertEqual(store.price, "$0.99")
-        XCTAssertFalse(store.isGrandfathered)
     }
 
     func testAPurchaseUnlocksEveryIcon() async {
-        let store = AppIconStore(service: FakeIconPurchaseService(outcome: .success(.purchased)),
-                                 defaults: freshDefaults(), currentIcon: .primary)
+        let store = AppIconStore(service: FakeIconPurchaseService(outcome: .success(.purchased)))
         await store.purchase()
         XCTAssertTrue(store.ownsPurchase)
         XCTAssertTrue(AppIconChoice.allCases.allSatisfy(store.isAvailable))
@@ -27,8 +23,7 @@ final class AppIconStoreTests: XCTestCase {
     }
 
     func testCancellingKeepsTheIconsLocked() async {
-        let store = AppIconStore(service: FakeIconPurchaseService(outcome: .success(.cancelled)),
-                                 defaults: freshDefaults(), currentIcon: .primary)
+        let store = AppIconStore(service: FakeIconPurchaseService(outcome: .success(.cancelled)))
         await store.purchase()
         XCTAssertFalse(store.ownsPurchase)
         XCTAssertFalse(store.isAvailable(.gx85))
@@ -37,7 +32,7 @@ final class AppIconStoreTests: XCTestCase {
 
     func testAskToBuyWaitsAndUnlocksWhenApproved() async {
         let service = FakeIconPurchaseService(outcome: .success(.pending))
-        let store = AppIconStore(service: service, defaults: freshDefaults(), currentIcon: .primary)
+        let store = AppIconStore(service: service)
         await store.purchase()
         XCTAssertEqual(store.purchaseState, .pending)
         XCTAssertFalse(store.ownsPurchase)
@@ -48,8 +43,7 @@ final class AppIconStoreTests: XCTestCase {
     }
 
     func testAFailedPurchaseIsReportedAndCanBeDismissed() async {
-        let store = AppIconStore(service: FakeIconPurchaseService(outcome: .failure(IconPurchaseError.unavailable)),
-                                 defaults: freshDefaults(), currentIcon: .primary)
+        let store = AppIconStore(service: FakeIconPurchaseService(outcome: .failure(IconPurchaseError.unavailable)))
         await store.purchase()
         XCTAssertEqual(store.purchaseState, .failed(IconPurchaseError.unavailable.localizedDescription))
         XCTAssertFalse(store.ownsPurchase)
@@ -59,7 +53,7 @@ final class AppIconStoreTests: XCTestCase {
 
     func testRestoreUnlocksWhenTheAccountOwnsTheIcons() async {
         let service = FakeIconPurchaseService(ownsAfterRestore: true)
-        let store = AppIconStore(service: service, defaults: freshDefaults(), currentIcon: .primary)
+        let store = AppIconStore(service: service)
         await store.refresh()
         XCTAssertFalse(store.ownsPurchase)
         await store.restore()
@@ -69,57 +63,19 @@ final class AppIconStoreTests: XCTestCase {
     }
 
     func testRestoreWithoutAPurchaseSaysSo() async {
-        let store = AppIconStore(service: FakeIconPurchaseService(), defaults: freshDefaults(), currentIcon: .primary)
+        let store = AppIconStore(service: FakeIconPurchaseService())
         await store.restore()
         XCTAssertEqual(store.purchaseState, .failed("This Apple Account hasn't bought the custom icons."))
     }
 
     func testARefundLocksTheIconsAgain() async {
         let service = FakeIconPurchaseService()
-        let store = AppIconStore(service: service, defaults: freshDefaults(), currentIcon: .primary)
+        let store = AppIconStore(service: service)
         await service.grant()
         XCTAssertTrue(store.isAvailable(.gx9))
         await service.revoke()
         XCTAssertFalse(store.ownsPurchase)
         XCTAssertFalse(store.isAvailable(.gx9))
-    }
-
-    func testSomeoneAlreadyUsingLensOrBlackCameraKeepsBothFree() async {
-        let defaults = freshDefaults()
-        let store = AppIconStore(service: FakeIconPurchaseService(), defaults: defaults, currentIcon: .blackCamera)
-        await store.refresh()
-        XCTAssertTrue(store.isGrandfathered)
-        XCTAssertTrue(store.isAvailable(.lens))
-        XCTAssertTrue(store.isAvailable(.blackCamera))
-        XCTAssertTrue(cameraModelIcons.allSatisfy { !store.isAvailable($0) }, "The camera model icons were never free")
-        XCTAssertFalse(store.ownsPurchase)
-
-        let later = AppIconStore(service: FakeIconPurchaseService(), defaults: defaults, currentIcon: .primary)
-        XCTAssertTrue(later.isAvailable(.lens), "Decided once: switching back to Blue Camera keeps Lens and Black Camera free")
-    }
-
-    func testSomeoneKeepingFreeIconsCanStillBuyTheCameraModels() async {
-        let store = AppIconStore(service: FakeIconPurchaseService(outcome: .success(.purchased)),
-                                 defaults: freshDefaults(), currentIcon: .lens)
-        XCTAssertFalse(store.isAvailable(.gm1sOrange))
-        await store.purchase()
-        XCTAssertTrue(store.isAvailable(.gm1sOrange))
-    }
-
-    func testANewInstallIsNotGrandfatheredLater() {
-        let defaults = freshDefaults()
-        _ = AppIconStore(service: FakeIconPurchaseService(), defaults: defaults, currentIcon: .primary)
-        let later = AppIconStore(service: FakeIconPurchaseService(), defaults: defaults, currentIcon: .blackCamera)
-        XCTAssertFalse(later.isGrandfathered)
-        XCTAssertFalse(later.isAvailable(.blackCamera))
-    }
-
-    private func freshDefaults() -> UserDefaults {
-        let name = "AppIconStoreTests-\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defaults.removePersistentDomain(forName: name)
-        addTeardownBlock { defaults.removePersistentDomain(forName: name) }
-        return defaults
     }
 }
 

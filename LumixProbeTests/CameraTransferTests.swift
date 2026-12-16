@@ -88,6 +88,50 @@ final class CameraTransferTests: XCTestCase {
     }
 
 #if os(macOS)
+    @MainActor
+    func testMacGalleryDownloadsSelectedPairAndMovieAcrossPages() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = CameraGalleryStore(
+            client: MacTestCard(),
+            importer: MacDownloadsImporter(directory: folder),
+            importHistoryStore: InMemoryCameraImportHistoryStore(),
+            locationOverrideStore: InMemoryCameraLocationOverrideStore(),
+            pageSize: 1
+        )
+        await store.loadInitial()
+        XCTAssertEqual(store.photos.map(\.itemID), ["movie"])
+        store.selectAll()
+        await store.loadNextPage()
+        XCTAssertEqual(store.photos.map(\.itemID), ["movie", "still"])
+        XCTAssertEqual(store.selectedPhotos.count, 1)
+        store.selectAll()
+        XCTAssertTrue(store.canImportSelected(using: .jpegAndRAW))
+        await store.importSelected(photoMode: .jpegAndRAW, samples: [], cameraClockOffset: 0)
+        XCTAssertEqual(store.batchProgress?.saved, 2)
+        XCTAssertEqual(store.batchProgress?.failed, 0)
+        XCTAssertTrue(store.selectedPhotoIDs.isEmpty)
+        for name in ["test.JPG", "test.RW2", "clip.MP4"] {
+            XCTAssertEqual(try Data(contentsOf: folder.appendingPathComponent(name)), Data(name.utf8))
+        }
+    }
+
+    @MainActor
+    func testMacGalleryKeepsFailedDownloadsSelectedForRetry() async {
+        let store = CameraGalleryStore(
+            client: MacTestCard(),
+            importer: MacDownloadsImporter(directory: nil),
+            importHistoryStore: InMemoryCameraImportHistoryStore(),
+            locationOverrideStore: InMemoryCameraLocationOverrideStore()
+        )
+        await store.loadInitial()
+        store.selectAll()
+        await store.importSelected(samples: [], cameraClockOffset: 0)
+        XCTAssertEqual(store.batchProgress?.saved, 0)
+        XCTAssertEqual(store.batchProgress?.failed, 2)
+        XCTAssertEqual(store.failedPhotos, store.selectedPhotos)
+    }
+
     func testMacCopiesPreserveOriginalBytesAndHandleConcurrentNameCollisions() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -125,3 +169,37 @@ private actor DelayedCameraProbe {
         first = nil
     }
 }
+
+#if os(macOS)
+private struct MacTestCard: CameraGalleryClient {
+    func prepareForBrowsing() async throws -> Int { 2 }
+
+    func browsePhotos(start: Int, count: Int) async throws -> LumixPhotoPage {
+        func file(_ name: String, _ format: String, _ profile: String) -> LumixResource {
+            LumixResource(itemID: nil, title: name, url: URL(string: "http://camera.invalid/" + name)!,
+                          protocolInfo: "http-get:*:\(format);PANASONIC.COM_PN=\(profile)")
+        }
+        let items = [
+            LumixPhoto(itemID: "still", title: "Test", resources: [
+                file("test.JPG", "image/jpeg", "CAM_RAW_JPG"),
+                file("test.RW2", "application/octet-stream", "CAM_RAW")
+            ]),
+            LumixPhoto(itemID: "movie", title: "Clip", resources: [
+                file("clip.MP4", "video/mp4", "CAM_MP4")
+            ])
+        ]
+        let page = Array(items.dropFirst(start).prefix(count))
+        return LumixPhotoPage(startIndex: start, numberReturned: page.count, totalMatches: items.count, photos: page)
+    }
+
+    func download(_ resource: LumixResource) async throws -> URL {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try Data(resource.url.lastPathComponent.utf8).write(to: file)
+        return file
+    }
+
+    func downloadJPEGData(_ resource: LumixResource) async throws -> Data {
+        throw LumixError.noOriginalJPEG
+    }
+}
+#endif

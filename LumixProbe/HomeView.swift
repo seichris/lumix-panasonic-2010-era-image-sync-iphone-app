@@ -209,20 +209,22 @@ struct HomeView: View {
 
             NavigationLink(value: AppRoute.appIcon) {
                 let cameraIconCount = AppIconChoice.allCases.filter { $0.cameraModels != nil }.count
-                aboutRow("App icon", detail: "Blue Camera, Lens, Black Camera, and \(cameraIconCount) camera model icons")
+                aboutRow("Custom App Icon", detail: "Black Camera and \(cameraIconCount) camera model icons",
+                         icon: Image("BlueCameraIconPreview"))
             }
             .accessibilityIdentifier("app-icon-link")
 
             externalLink(Self.githubRepositoryURL, title: "View this app's code on GitHub",
-                         detail: "Read the source code")
+                         detail: "Read the source code", symbol: "chevron.left.forwardslash.chevron.right")
                 .accessibilityIdentifier("github-repository-link")
 
             externalLink(Self.newIssueURL, title: "Feature requests welcome",
-                         detail: "Add feature requests and bug reports on GitHub")
+                         detail: "Add feature requests and bug reports on GitHub", symbol: "lightbulb")
                 .accessibilityIdentifier("feature-requests-link")
 
             NavigationLink(value: AppRoute.developerSettings) {
-                aboutRow("Developer settings", detail: "Camera address, connection, and protocol tests")
+                aboutRow("Developer settings", detail: "Camera address, connection, and protocol tests",
+                         icon: Image(systemName: "gearshape"))
             }
             .accessibilityIdentifier("developer-settings-link")
         } header: {
@@ -244,10 +246,10 @@ struct HomeView: View {
     }
 
     /// A link that leaves the app, styled like the rows around it, with an outward arrow.
-    private func externalLink(_ url: URL, title: String, detail: String) -> some View {
+    private func externalLink(_ url: URL, title: String, detail: String, symbol: String) -> some View {
         Link(destination: url) {
             HStack {
-                aboutRow(title, detail: detail)
+                aboutRow(title, detail: detail, icon: Image(systemName: symbol))
                 Spacer(minLength: 8)
                 Image(systemName: "arrow.up.right")
                     .font(.footnote.weight(.semibold))
@@ -258,12 +260,21 @@ struct HomeView: View {
         .tint(.primary)
     }
 
-    private func aboutRow(_ title: String, detail: String) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(title)
-            Text(detail)
-                .font(.caption)
-                .foregroundStyle(.secondary)
+    private func aboutRow(_ title: String, detail: String, icon: Image) -> some View {
+        HStack(spacing: 12) {
+            icon
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(.blue)
+                .frame(width: 28, height: 28)
+                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                Text(detail)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 

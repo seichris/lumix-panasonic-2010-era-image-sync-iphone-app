@@ -38,14 +38,9 @@ struct ContentView: View {
         _model = StateObject(wrappedValue: model)
         _modeCoordinator = StateObject(wrappedValue: coordinator)
         _pushTransferHistory = StateObject(wrappedValue: pushHistory)
-        // The fixture starts locked: a fresh defaults suite, and no custom icon in use.
         _iconStore = StateObject(wrappedValue: usesIconPurchaseFixture || hostsUnitTests
-            ? AppIconStore(
-                service: DemoIconPurchaseService(),
-                defaults: UserDefaults(suiteName: "IconPurchaseUITest-\(UUID().uuidString)") ?? .standard,
-                currentIcon: .primary
-            )
-            : AppIconStore(service: StoreKitIconPurchaseService(), currentIcon: AppIconChoice.current))
+            ? AppIconStore(service: DemoIconPurchaseService())
+            : AppIconStore(service: StoreKitIconPurchaseService()))
         if usesFixture {
             let client = CoordinatedCameraGalleryClient(base: DemoCameraGalleryClient(), coordinator: coordinator)
             _galleryStore = StateObject(
@@ -628,30 +623,26 @@ private enum ConnectionSheet: String, Identifiable {
 struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var model = ProbeViewModel()
+    @State private var downloading = false
 
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    Label(
-                        model.isCameraConnected ? "Connected to camera" : model.connectionStatusMessage,
-                        systemImage: model.isCameraConnected ? "checkmark.circle.fill" : "wifi.exclamationmark"
-                    )
-                    .foregroundStyle(model.isCameraConnected ? .green : .secondary)
-
-                    Text("An independent alternative to Panasonic Image App for compatible older cameras. Join the camera Wi-Fi from the macOS menu bar, then open Settings to configure the camera or run diagnostics.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .accessibilityIdentifier("image-app-alternative-text")
-                }
-
-                Section {
-                    NavigationLink {
-                        MacSettingsView(model: model)
-                    } label: {
-                        Label("Settings", systemImage: "gearshape")
+            Group {
+                if model.isCameraConnected {
+                    MacCameraGallery(client: model.makeClient(), downloading: $downloading)
+                        .id(model.connectionGeneration)
+                } else {
+                    ContentUnavailableView {
+                        Label("Connect your LUMIX", systemImage: "camera")
+                    } description: {
+                        Text("Choose Remote Shooting & View on your camera, then join its Wi-Fi network from the Mac menu bar.")
+                        Text(model.connectionStatusMessage)
+                            .font(.callout)
+                    } actions: {
+                        Button("Check connection") { Task { await model.refreshConnectionStatus() } }
+                            .buttonStyle(.borderedProminent)
+                        NavigationLink("Settings") { MacSettingsView(model: model) }
                     }
-                    .accessibilityIdentifier("app-settings-link")
                 }
             }
             .navigationTitle("Retro LUMIX Sync")
@@ -662,6 +653,7 @@ struct ContentView: View {
                     } label: {
                         Label("Settings", systemImage: "gearshape")
                     }
+                    .disabled(downloading)
                     .accessibilityIdentifier("app-settings-toolbar")
                 }
             }
@@ -673,11 +665,12 @@ struct ContentView: View {
                 await model.refreshConnectionStatus()
             }
             .onChange(of: scenePhase) { _, phase in
-                guard phase == .active else { return }
+                guard phase == .active, !downloading else { return }
                 model.startGeotaggingIfEnabled()
                 Task { await model.refreshConnectionStatus() }
             }
         }
+        .frame(minWidth: 680, minHeight: 480)
     }
 }
 
@@ -725,8 +718,8 @@ private struct MacSettingsView: View {
             }
 
             Section("Appearance") {
-                Label("Blue Camera app icon", systemImage: "app.fill")
-                Text("Retro LUMIX Sync uses the Blue Camera logo on Mac.")
+                Label("Black Camera app icon", systemImage: "app.fill")
+                Text("Retro LUMIX Sync uses the Black Camera logo on Mac.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

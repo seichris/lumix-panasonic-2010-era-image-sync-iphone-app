@@ -23,7 +23,7 @@ Retro LUMIX Sync is not affiliated with or endorsed by Panasonic. Panasonic, LUM
 - **Remote shooting with live view:** take photos and videos, tap to focus or shoot, and adjust settings the camera exposes. Power zoom and manual-focus controls depend on the lens and camera.
 - **Receive photos as you shoot:** use **Send Images While Recording** to save incoming JPEGs to Apple Photos while the receiving screen is open.
 - **Write locations to the camera's photos and set its clock:** send a recorded track to supported cameras, check written JPEG GPS data, and align the camera's time with your iPhone.
-- **Custom app icons:** eleven alternate icons, including nine classic-camera designs, in one optional purchase. Blue Camera and every camera feature remain free.
+- **Custom app icons:** Black Camera is the default. One optional purchase unlocks all camera models and colors on iPhone.
 
 These features are in the 1.1.0 source; the App Store download may be an earlier version while the update is being prepared or reviewed.
 
@@ -45,7 +45,7 @@ AVCHD items can appear in the gallery when advertised by the camera. The tested 
 
 ## The home screen
 
-The iPhone app opens on a home screen organized by what you want to do. The app icon you chose sits in front of the title; tap it to choose another. The camera names in the description ("GM1, GX7, and LX100 and more") open **Cameras that work with this app**, the camera list by era. A camera with a matching custom app icon shows it in its row (the GM1 shows both of its icons); tapping an icon offers it as the app icon, with the custom icons purchase if they're still locked.
+The iPhone app opens on a home screen organized by what you want to do. The app icon you chose sits in front of the title; tap it to choose another. The camera names in the description ("GM1, GX7, and LX100 and more") open **Cameras that work with this app**, the camera list by era. Search by camera model or regional name. Tap any camera icon to use it or see the unlock offer.
 
 - **Geotagging:** a short explanation and the location log's status with **Start** and **Stop**. **Geotagging settings** holds the widget setup, automatic start, Google Timeline import, clearing the track, and the camera clock adjustment.
 - **With your camera:**
@@ -59,7 +59,7 @@ Once connected, the camera screen switches between **Photos** and **Live view** 
 
 ## Custom app icons
 
-Blue Camera is the free app icon. An optional, non-consumable purchase unlocks **Lens**, **Black Camera**, and the camera model icons. The US price is **$0.99**. The app displays the local App Store price. All camera features are free. Users who were using Lens or Black Camera when they updated keep both icons. **App Icon** offers **Restore purchase**, and compatible camera entries with artwork show their icons. See [the icon catalog and testing notes](docs/custom-app-icons.md).
+Black Camera is the default on iPhone and Mac. On iPhone, **Custom App Icon** lets you search by model, regional name or color. A single non-consumable purchase unlocks all camera models and colors. The app displays the local App Store price and offers **Restore purchase**. Every camera feature is free. See [the catalog and testing notes](docs/custom-app-icons.md).
 
 ## Connect a GM1S
 
@@ -128,7 +128,7 @@ If logging was not enabled when the photos were taken, iPhone users can export `
 
 For a direct override, select one or more images in the camera gallery and choose **Set location**. Search Apple Maps, confirm a result, and Retro LUMIX Sync stores that location locally for each selected camera item. The override is reused after reconnecting to the same camera and is applied when the image is imported to Apple Photos; selected videos are not affected.
 
-Matches more than 15 minutes from a usable track point are rejected. The original camera file remains unchanged; on iPhone the matched `CLLocation` is supplied separately when the asset is created in Apple Photos. On Mac the match is shown for review while the original is copied unchanged to Downloads.
+Matches more than 15 minutes from a usable track point are rejected. The original camera file remains unchanged; on iPhone the matched `CLLocation` is supplied separately when the asset is created in Apple Photos. On Mac the single-JPEG diagnostic preview shows a match for review. Gallery downloads preserve the original files without adding location data.
 
 ### Write the track to photos on the camera
 
@@ -168,7 +168,9 @@ The generated project also contains a native `GM1SyncMac` target. Build it with:
 xcodebuild -project LumixProbe.xcodeproj -scheme GM1SyncMac -sdk macosx build
 ```
 
-On Mac, join the camera Wi-Fi from the macOS menu bar before launching Retro LUMIX Sync. The Mac app uses the same camera address and protocol probe as iPhone, but does not use iPhone-only QR scanning or hotspot configuration. The **Download first original JPEG** action copies the camera bytes to the Mac user's Downloads folder instead of importing them into Apple Photos. Location logging works while the Mac app is open; iPhone continues to support visible background location logging and direct Photos import.
+On the camera, choose **Remote Shooting & View**. Join the camera Wi-Fi from the Mac menu bar and click **Check connection**. The camera roll loads the newest items first. Click a thumbnail to preview it, choose JPEG, JPEG + RAW or RAW for stills, and check individual files or use **Select loaded**. Use **Load older items** for the next page. Supported videos can be selected alongside stills. **Download** copies originals to Downloads and preserves existing files with the same name. A pair is two separate files. The **Open Downloads** button shows the destination in Finder.
+
+The native Mac target shares the iPhone gallery client, media policy and transfer logic. Settings includes camera diagnostics, connection details and location logging while the app is open. QR joining, direct Photos library import, remote shooting, receiving new JPEGs, camera clock setting, GPS writing and alternate icons are available through the iPhone interface only. Mac gallery tests use a simulated card. Physical camera validation is still needed.
 
 ## Protocol notes
 

@@ -162,6 +162,7 @@ final class LumixProbeUITests: XCTestCase {
         XCTAssertTrue(app.buttons["camera-icon-GM1Orange"].exists && app.buttons["camera-icon-GM1White"].exists,
                       "The GM1 row also shows the orange and white factory colors")
         XCTAssertTrue(app.buttons["camera-icon-GM1ColetteBlue"].exists, "The GM1 shows its fifth factory finish")
+        XCTAssertGreaterThanOrEqual(gm1sIcon.frame.width, 44)
         gm1sIcon.tap()
         XCTAssertTrue(app.staticTexts["GM1S Orange app icon"].waitForExistence(timeout: 5))
         app.buttons["offer-not-now"].tap()
@@ -170,7 +171,7 @@ final class LumixProbeUITests: XCTestCase {
         let headerIcon = app.buttons["home-app-icon"]
         XCTAssertTrue(headerIcon.waitForExistence(timeout: 5), "The chosen app icon is shown before the title")
         headerIcon.tap()
-        XCTAssertTrue(app.navigationBars["App Icon"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Custom App Icon"].waitForExistence(timeout: 5))
         app.navigationBars.buttons.firstMatch.tap()
 
         let developerNote = app.descendants(matching: .any)["about-developer-note"].firstMatch
@@ -205,15 +206,15 @@ final class LumixProbeUITests: XCTestCase {
         let iconLink = app.buttons["app-icon-link"]
         scrollToElement(iconLink, towardTop: true)
         iconLink.tap()
-        XCTAssertTrue(app.navigationBars["App Icon"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Blue Camera"].exists)
-        XCTAssertTrue(app.staticTexts["Lens"].exists)
+        XCTAssertTrue(app.navigationBars["Custom App Icon"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Blue Camera"].exists)
+        XCTAssertFalse(app.staticTexts["Lens"].exists)
         XCTAssertTrue(app.staticTexts["Black Camera"].exists)
 
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let blueIcon = app.buttons["app-icon-primary"]
-        if blueIcon.isEnabled {
-            blueIcon.tap()
+        let defaultIcon = app.buttons["app-icon-primary"]
+        if defaultIcon.isEnabled {
+            defaultIcon.tap()
             let confirmation = springboard.alerts.firstMatch
             XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
             XCTAssertTrue(confirmation.staticTexts["You have changed the icon for “Retro LUMIX Sync”."].exists)
@@ -222,11 +223,27 @@ final class LumixProbeUITests: XCTestCase {
         let selected = NSPredicate(format: "value CONTAINS %@", "Selected")
         XCTAssertEqual(
             XCTWaiter.wait(
-                for: [XCTNSPredicateExpectation(predicate: selected, object: blueIcon)],
+                for: [XCTNSPredicateExpectation(predicate: selected, object: defaultIcon)],
                 timeout: 8
             ),
             .completed
         )
+    }
+
+    func testFindCameraIconByRegionalModel() throws {
+        app.launchArguments += ["-UITestIconPurchase"]
+        app.launch()
+        let header = app.buttons["home-app-icon"]
+        XCTAssertTrue(header.waitForExistence(timeout: 8))
+        header.tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("zs50 red")
+        let result = app.buttons["app-icon-TZ70Red"]
+        XCTAssertTrue(result.waitForExistence(timeout: 5))
+        XCTAssertEqual(result.value as? String, "Locked")
+        XCTAssertFalse(app.buttons["app-icon-GM1SOrange"].exists)
     }
 
     func testCustomIconsUnlockWithAPurchase() throws {
@@ -240,19 +257,17 @@ final class LumixProbeUITests: XCTestCase {
         XCTAssertTrue(element(labelContaining: "paying $0.99 to unlock custom app icons").exists,
                       "The About note names the price")
         iconLink.tap()
-        XCTAssertTrue(app.navigationBars["App Icon"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Custom App Icon"].waitForExistence(timeout: 5))
         let unlock = app.buttons["unlock-custom-icons"]
         XCTAssertTrue(unlock.waitForExistence(timeout: 5))
         XCTAssertTrue(unlock.label.contains("$0.99"))
         XCTAssertTrue(app.buttons["restore-custom-icons"].exists, "Apple requires a way to restore the purchase")
-        XCTAssertEqual(app.buttons["app-icon-BlackCamera"].value as? String, "Locked")
         XCTAssertEqual(app.buttons["app-icon-GM1SOrange"].value as? String, "Locked", "The camera model icons are paid too")
-        XCTAssertNotEqual(app.buttons["app-icon-primary"].value as? String, "Locked", "Blue Camera is free")
+        XCTAssertNotEqual(app.buttons["app-icon-primary"].value as? String, "Locked", "Black Camera is free")
 
         unlock.tap()
         let unlocked = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: unlock)
         XCTAssertEqual(XCTWaiter.wait(for: [unlocked], timeout: 5), .completed, "The purchase unlocks the icons")
-        XCTAssertNotEqual(app.buttons["app-icon-BlackCamera"].value as? String, "Locked")
         XCTAssertNotEqual(app.buttons["app-icon-GM1SOrange"].value as? String, "Locked")
         let coletteIcon = app.buttons["app-icon-GM1ColetteBlue"]
         scrollToElement(coletteIcon)
@@ -283,15 +298,15 @@ final class LumixProbeUITests: XCTestCase {
         let closed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: unlock)
         XCTAssertEqual(XCTWaiter.wait(for: [closed], timeout: 5), .completed, "The offer closes once the icon is set")
 
-        // Back to Blue Camera, so other tests start from the default icon.
+        // Back to Black Camera, so other tests start from the default icon.
         app.navigationBars.buttons.firstMatch.tap()
         let iconLink = app.buttons["app-icon-link"]
         scrollToElement(iconLink)
         iconLink.tap()
-        let blue = app.buttons["app-icon-primary"]
-        XCTAssertTrue(blue.waitForExistence(timeout: 5))
+        let defaultIcon = app.buttons["app-icon-primary"]
+        XCTAssertTrue(defaultIcon.waitForExistence(timeout: 5))
         XCTAssertEqual(app.buttons["app-icon-GM1SOrange"].value as? String, "Selected")
-        blue.tap()
+        defaultIcon.tap()
         if confirmation.waitForExistence(timeout: 5) { confirmation.buttons["OK"].tap() }
     }
 

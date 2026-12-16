@@ -7,13 +7,11 @@ import UIKit
 final class AppIconChoiceTests: XCTestCase {
     func testAlternateIconNamesMatchAssetCatalogNames() {
         XCTAssertNil(AppIconChoice.primary.alternateIconName)
-        XCTAssertEqual(AppIconChoice.lens.alternateIconName, "AppIcon")
-        XCTAssertEqual(AppIconChoice.blackCamera.alternateIconName, "BlackCamera")
         XCTAssertEqual(AppIconChoice.gm1sOrange.alternateIconName, "GM1SOrange")
         XCTAssertEqual(AppIconChoice.fz1000.alternateIconName, "FZ1000")
-        XCTAssertEqual(AppIconChoice.primary.title, "Blue Camera")
+        XCTAssertEqual(AppIconChoice.primary.title, "Black Camera")
         XCTAssertEqual(AppIconChoice.g85.title, "G85 / G80")
-        XCTAssertEqual(AppIconChoice.primary.previewAssetName, "BlueCameraIconPreview")
+        XCTAssertEqual(AppIconChoice.primary.previewAssetName, "BlackCameraIconPreview")
         XCTAssertEqual(AppIconChoice.gx85.previewAssetName, "GX85IconPreview")
     }
 
@@ -23,8 +21,12 @@ final class AppIconChoiceTests: XCTestCase {
         XCTAssertEqual(Set(previewNames).count, AppIconChoice.allCases.count)
     }
 
-    func testOnlyLensAndBlackCameraWereFreeBefore() {
-        XCTAssertEqual(AppIconChoice.allCases.filter(\.wasFreeBefore), [.lens, .blackCamera])
+    func testSearchByRegionalModelNameAndColor() {
+        XCTAssertEqual(AppIconChoice.matching("dmc-zs50 red"), [.tz70Red])
+        XCTAssertEqual(AppIconChoice.matching("FZ330"), [.fz300])
+        XCTAssertEqual(AppIconChoice.matching("  "), AppIconChoice.allCases)
+        XCTAssertTrue(AppIconChoice.matching("Lens").isEmpty)
+        XCTAssertTrue(AppIconChoice.matching("no-such-model").isEmpty)
     }
 
     func testCameraModelIconsCoverTheEntireCameraList() {
@@ -32,8 +34,6 @@ final class AppIconChoiceTests: XCTestCase {
         let iconRows = AppIconChoice.allCases.compactMap(\.cameraModels)
         XCTAssertEqual(Set(iconRows), listed)
         XCTAssertNil(AppIconChoice.primary.cameraModels)
-        XCTAssertNil(AppIconChoice.lens.cameraModels)
-        XCTAssertNil(AppIconChoice.blackCamera.cameraModels)
     }
 
     func testCamerasGetTheirIconsInPickerOrder() {
@@ -76,11 +76,15 @@ final class AppIconChoiceTests: XCTestCase {
     }
 
 #if os(iOS)
-    /// Every choice has its preview image and, except Blue Camera, an alternate icon the
+    /// Every choice has its preview image and, except Black Camera, an alternate icon the
     /// build registered (from `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES`).
     func testEveryChoiceIsInTheAppBundle() throws {
         let icons = try XCTUnwrap(Bundle.main.object(forInfoDictionaryKey: "CFBundleIcons") as? [String: Any])
         let alternates = try XCTUnwrap(icons["CFBundleAlternateIcons"] as? [String: Any])
+        let primary = try XCTUnwrap(icons["CFBundlePrimaryIcon"] as? [String: Any])
+        XCTAssertEqual(primary["CFBundleIconName"] as? String, "BlackCamera")
+        XCTAssertEqual(Set(alternates.keys), Set(AppIconChoice.allCases.compactMap(\.alternateIconName)))
+        XCTAssertNotNil(UIImage(named: "BlueCameraIconPreview"))
         for icon in AppIconChoice.allCases {
             XCTAssertNotNil(UIImage(named: icon.previewAssetName), "Missing preview for \(icon.title)")
             if let name = icon.alternateIconName {

@@ -297,6 +297,7 @@ final class CameraGalleryStore: ObservableObject {
         loadManualLocationOverrides()
     }
 
+#if os(iOS)
     init(
         previewPhase: CameraGalleryPhase,
         photos: [LumixPhoto] = [],
@@ -320,6 +321,7 @@ final class CameraGalleryStore: ObservableObject {
         self.photos = photos
         self.totalCount = max(totalCount, photos.count)
     }
+#endif
 
     var canLoadMore: Bool { nextPageRequest != nil }
 
@@ -1172,7 +1174,7 @@ final class CameraGalleryStore: ObservableObject {
                 selectedPhotoIDs.remove(photo.id)
                 print(
                     "[GM1Sync] Imported camera item \(photo.itemID ?? "unknown") " +
-                        "to Photos as \(plan.variant.title)."
+                        "as \(plan.variant.title)."
                 )
             } catch is CancellationError {
                 importStates[photo.id] = .failed(
