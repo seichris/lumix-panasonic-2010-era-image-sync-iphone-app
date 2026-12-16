@@ -168,7 +168,7 @@ struct ContentView: View {
             guard model.handleLocationTrackingURL(url) else { return }
             presentedSheet = nil
             // Show the location log's new state on the home screen, unless an import is running.
-            if !galleryStore.isImporting { path = NavigationPath() }
+            if !galleryStore.isImporting, !galleryStore.isDeleting { path = NavigationPath() }
         }
         .onChange(of: model.isCameraConnected) { _, isConnected in
             guard !isConnected else { return }
@@ -183,9 +183,10 @@ struct ContentView: View {
             guard phase == .active else { return }
             model.startGeotaggingIfEnabled()
             Task {
+                guard !galleryStore.isDeleting else { return }
                 if !model.isCameraConnected { await galleryStore.resetForReconnect() }
                 await model.refreshConnectionStatus(waitingForRememberedCamera: true)
-                if model.isCameraConnected, !galleryStore.isImporting {
+                if model.isCameraConnected, !galleryStore.isImporting, !galleryStore.isDeleting {
                     await galleryStore.reloadAllMedia()
                 }
             }
@@ -652,12 +653,25 @@ private enum ConnectionSheet: String, Identifiable {
 #else
 struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
-    @StateObject private var model = ProbeViewModel()
+    @StateObject private var model: ProbeViewModel
+    @StateObject private var galleryStore: CameraGalleryStore
     @State private var downloadTask: Task<Void, Never>?
     @State private var checkingConnection = false
 
+    init() {
+        let model = ProbeViewModel()
+        _model = StateObject(wrappedValue: model)
+        _galleryStore = StateObject(wrappedValue: CameraGalleryStore(
+            clientProvider: { model.makeClient() },
+            sourceIdentifierProvider: { String(model.connectionGeneration) },
+            importer: MacDownloadsImporter(),
+            importHistoryStore: InMemoryCameraImportHistoryStore(),
+            locationOverrideStore: InMemoryCameraLocationOverrideStore()
+        ))
+    }
+
     private func checkConnection() async {
-        guard downloadTask == nil, !checkingConnection else { return }
+        guard downloadTask == nil, !galleryStore.isDeleting, !checkingConnection else { return }
         checkingConnection = true
         defer { checkingConnection = false }
         await model.refreshConnectionStatus()
@@ -667,7 +681,7 @@ struct ContentView: View {
         NavigationStack {
             Group {
                 if model.isCameraConnected {
-                    MacCameraGallery(client: model.makeClient(), downloadTask: $downloadTask,
+                    MacCameraGallery(store: galleryStore, downloadTask: $downloadTask,
                                      checkingConnection: checkingConnection)
                         .id(model.connectionGeneration)
                 } else {
@@ -692,7 +706,7 @@ struct ContentView: View {
                     } label: {
                         Label("Settings", systemImage: "gearshape")
                     }
-                    .disabled(downloadTask != nil)
+                    .disabled(downloadTask != nil || galleryStore.isDeleting)
                     .accessibilityIdentifier("app-settings-toolbar")
                 }
             }
@@ -704,7 +718,7 @@ struct ContentView: View {
                 await checkConnection()
             }
             .onChange(of: scenePhase) { _, phase in
-                guard phase == .active, downloadTask == nil else { return }
+                guard phase == .active, downloadTask == nil, !galleryStore.isDeleting else { return }
                 model.startGeotaggingIfEnabled()
                 Task { await checkConnection() }
             }

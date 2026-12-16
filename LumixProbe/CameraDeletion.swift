@@ -33,9 +33,13 @@ extension CameraCapabilities {
 }
 
 enum CameraDeletion {
-    struct Selection: Equatable {
+    struct Selection: Hashable {
         let generation: UUID
         let photos: [LumixPhoto]
+
+        var title: String {
+            photos.count == 1 ? "Delete this camera item?" : "Delete \(photos.count) camera items?"
+        }
 
         var warning: String {
             let names = photos.prefix(3).map(\.displayFilename).joined(separator: ", ")
@@ -136,24 +140,34 @@ enum CameraDeletion {
 
 struct CameraDeletionButton: View {
     @ObservedObject var store: CameraGalleryStore
-    @State private var pending: CameraDeletion.Selection?
 
     var body: some View {
         if let selection = store.removalSelection {
+            // The dialog belongs to this snapshot alone. Losing eligibility or
+            // changing the generation or items discards its presentation state.
+            Confirmation(selection: selection, store: store)
+                .id(selection)
+        }
+    }
+
+    private struct Confirmation: View {
+        let selection: CameraDeletion.Selection
+        let store: CameraGalleryStore
+        @State private var isConfirming = false
+
+        var body: some View {
             Button(role: .destructive) {
-                pending = selection
+                isConfirming = true
             } label: {
                 Label("Delete from Camera…", systemImage: "trash")
             }
             .accessibilityIdentifier("camera-delete")
-            .alert(selection.photos.count == 1 ? "Delete this camera item?" : "Delete \(selection.photos.count) camera items?",
-                   isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
-                   presenting: pending) { confirmed in
+            .alert(selection.title, isPresented: $isConfirming) {
                 Button("Delete from Camera", role: .destructive) {
-                    Task { await store.deleteConfirmed(confirmed) }
+                    Task { await store.deleteConfirmed(selection) }
                 }
                 Button("Cancel", role: .cancel) {}
-            } message: { Text($0.warning) }
+            } message: { Text(selection.warning) }
         }
     }
 }

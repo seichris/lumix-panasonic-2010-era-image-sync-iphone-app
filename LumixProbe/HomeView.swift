@@ -615,7 +615,7 @@ struct CameraScreen: View {
                 .frame(maxWidth: 200)
                 // Live view needs the camera to itself: not while importing or while
                 // another activity, such as writing locations, holds it.
-                .disabled(store.isImporting || (mode == .photos && modeCoordinator.exclusiveActivity != nil))
+                .disabled(store.isImporting || store.isDeleting || (mode == .photos && modeCoordinator.exclusiveActivity != nil))
                 .accessibilityIdentifier("camera-view-picker")
             }
         }

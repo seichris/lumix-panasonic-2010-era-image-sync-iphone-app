@@ -26,24 +26,12 @@ struct MacDownloadsImporter: CameraMediaImporting {
 }
 
 struct MacCameraGallery: View {
-    @StateObject private var store: CameraGalleryStore
+    @ObservedObject var store: CameraGalleryStore
     @Binding var downloadTask: Task<Void, Never>?
     let checkingConnection: Bool
     private var downloading: Bool { downloadTask != nil || store.isImporting }
     @State private var mode = CameraPhotoImportMode.jpeg
     @State private var preview: LumixPhoto?
-
-    init(client: @autoclosure @escaping @MainActor () -> any CameraGalleryClient,
-         downloadTask: Binding<Task<Void, Never>?>, checkingConnection: Bool) {
-        _downloadTask = downloadTask
-        self.checkingConnection = checkingConnection
-        _store = StateObject(wrappedValue: CameraGalleryStore(
-            client: client(),
-            importer: MacDownloadsImporter(),
-            importHistoryStore: InMemoryCameraImportHistoryStore(),
-            locationOverrideStore: InMemoryCameraLocationOverrideStore()
-        ))
-    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -78,7 +66,7 @@ struct MacCameraGallery: View {
             }
         }
         .cameraDeletionStatus(store)
-        .task { if store.phase == .idle || store.consumeReloadRequest() { await store.loadInitial() } }
+        .task { await store.loadInitial() }
         .onDisappear {
             store.cancelLoading()
             downloadTask?.cancel()
