@@ -1,5 +1,6 @@
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { cameras } from './cameras.js'
+import { iconFeature, iconGallery } from './icons.js'
 import { guides } from './guides.js'
 import { posts, renderBlog } from './blog.js'
 
@@ -25,7 +26,7 @@ const header = `<a class="skip" href="#content">Skip to content</a>
 <nav aria-label="Main"><a href="/cameras/">Cameras</a><a href="/guides/">Guides</a>${blogLink}<a href="/#faq">FAQ</a></nav>
 <a class="download" href="${store}">Download <span aria-hidden="true">↗</span></a></div></header>`
 const footer = `<footer><div class="wrap"><div class="bar">${logo}
-<nav aria-label="Footer"><a href="/cameras/">Cameras</a><a href="/guides/">Guides</a>${blogLink}
+<nav aria-label="Footer"><a href="/app-icons/">App icons</a><a href="/cameras/">Cameras</a><a href="/guides/">Guides</a>${blogLink}
 <a href="${repo}/blob/main/PRIVACY.md">Privacy</a><a href="${repo}/issues">Support</a><a href="${repo}">GitHub</a></nav>
 </div><p>Retro LUMIX Sync is an independent app. Panasonic and LUMIX are trademarks of their respective owners. Panasonic does not sponsor or endorse this project.</p></div></footer>`
 const esc = s => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
@@ -123,7 +124,12 @@ page('/', 'Transfer LUMIX photos to iPhone & Mac',
         return `<a href="${guidePath(g)}"><img src="/images/screen-${n}.webp" loading="lazy" width="660" height="1434" alt="${g.label} guide"></a>`
       }).join('')}</div>
     </section>
+    ${iconFeature()}
     <section id="faq" class="wrap block split"><h2>Common questions</h2><div>${faq.map(([q,a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section>`)
+
+page('/app-icons/', 'LUMIX camera app icons for iPhone',
+  'Preview custom Retro LUMIX Sync icons by Panasonic camera model and color. Match the camera on your iPhone Home Screen to your GM1, GX85, LX100 or other LUMIX.',
+  iconGallery(badge), { type:'CollectionPage', image:'/images/GM1.webp', crumbs:[['App icons','/app-icons/']] })
 
 page('/cameras/', 'Panasonic LUMIX camera compatibility & Wi-Fi setup',
   'Find your LUMIX model and regional names, check Retro LUMIX Sync test results, and get iPhone connection tips and Panasonic references.',
@@ -187,6 +193,7 @@ for (const c of cameras) {
       ${link(manufacturer,'Image App remote controls')}
       ${c.bluetooth ? link(panasonic + 'dsc/ios/ios11.html','Pairing options') : ''}
       ${link(panasonic,'Image App model list')}</aside></div></article>
+      ${iconFeature(c)}
       <section class="wrap block related"><h2>Photo guides</h2>${guideList(guides.slice(0,3))}</section>`,
     { image, crumbs:[['Cameras','/cameras/'],[name,path]] })
 }

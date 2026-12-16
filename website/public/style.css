@@ -184,3 +184,43 @@ li::marker { color: var(--green); font-weight: 650 }
   header nav { width: 100%; justify-content: center; gap: 22px }
   header nav a:last-child { display: inline }
 }
+
+/* Camera artwork and the iPhone icon collection */
+.icon-feature, .icon-gallery { display: grid; grid-template-columns: 4fr 5fr; gap: 8%; align-items: center }
+.icon-feature p, .icon-intro p { margin-block: 18px 24px; color: var(--muted); max-width: 32em }
+.icon-strip { display: flex; gap: 3%; justify-content: center }
+.icon-strip img { width: 17.5%; border-radius: 22%; box-shadow: 0 8px 20px #09201920 }
+.icon-strip img:only-child { width: min(45%,200px) }
+.icon-strip img:nth-child(even) { transform: translateY(12%) }
+.icon-gallery { align-items: start }
+.icon-intro { position: sticky; top: 32px }
+.icon-intro em { font: italic 1.04em/1 Georgia, serif; color: var(--green) }
+.icon-preview { margin: 0 0 24px; overflow: hidden; border-radius: 22px; background: #175867 }
+.icon-preview div { display: grid; justify-items: center; padding: 32px 0 22px; background: linear-gradient(#00172138,#071f25a1), url(/images/coast.webp) center / cover; color: white }
+.icon-preview img { width: 106px; border-radius: 22%; box-shadow: 0 5px 20px #08131952 }
+.icon-preview strong { margin-top: 8px; font-size: 14px; font-weight: 580; text-shadow: 0 1px 3px #001c27 }
+.icon-preview figcaption { background: var(--ink); color: white; text-align: center; font-size: 15px; padding: 10px }
+.catalog-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; border-bottom: 1px solid var(--line); padding-block: 8px 20px; background: var(--paper); position: sticky; top: 0; z-index: 1 }
+.catalog-head h2 { font-size: 28px }
+.catalog-head .search { max-width: 100%; width: min(100%, 300px) }
+#icon-results:not(:empty) { margin-top: 12px; color: var(--muted) }
+.finishes { padding-block: 22px 26px; border-bottom: 1px solid var(--line); scroll-margin-top: 140px }
+.finishes h3 { margin: 0 0 16px; font-size: 16px; color: var(--green) }
+.finishes ul { padding: 0; list-style: none; display: grid; gap: 16px; grid-template-columns: repeat(5,minmax(0,1fr)) }
+.finishes button { padding: 0; width: 100%; border: none; background: none; color: inherit; cursor: pointer; font: 550 14px/1.3 "DM Sans",sans-serif }
+.finishes img { width: 100%; border-radius: 22%; margin-bottom: 10px }
+.finishes button:hover img, .finishes button:focus-visible img, .finishes [aria-pressed=true] img { outline: 3px solid var(--accent); outline-offset: 3px }
+footer nav { flex-wrap: wrap }
+@media(max-width:1020px) {
+  .finishes ul { grid-template-columns: repeat(4,minmax(0,1fr)) }
+  .icon-gallery { gap: 5% }
+}
+@media(max-width:760px), (max-height:680px) {
+  .icon-feature, .icon-gallery { grid-template-columns: minmax(0,1fr); gap: 32px }
+  .icon-feature h2 { max-width: 19em }
+  .icon-strip { padding-bottom: 12px }
+  .finishes ul { grid-template-columns: repeat(3,minmax(0,1fr)) }
+  .icon-intro { position: static }
+  .icon-preview div { padding: 22px 0 16px }
+  .catalog-head { padding: 14px 0 }
+}
