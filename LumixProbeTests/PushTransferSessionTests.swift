@@ -260,6 +260,19 @@ final class PushTransferSessionTests: XCTestCase {
         XCTAssertEqual(harness.servers.count, 1)
     }
 
+    func testCancellingJoinDirectlyIsSilentAndLeavesJoinAvailable() async throws {
+        network.address = nil
+        session = makeSession { $0.cameraNetworkName = { "GM1S-TEST" } }
+        await session.start()
+        let join = Task { await session.joinCameraNetwork() }
+        try await waitUntil { self.session.networkJoin == .joining }
+        join.cancel()
+        await join.value
+        XCTAssertEqual(session.networkJoin, .idle)
+        XCTAssertEqual(session.joinableCameraNetwork, "GM1S-TEST")
+        XCTAssertTrue(harness.servers.isEmpty)
+    }
+
     func testStopInvalidatesPendingJoinVerification() async throws {
         network.address = nil
         session = makeSession { $0.cameraNetworkName = { "GM1S-TEST" } }

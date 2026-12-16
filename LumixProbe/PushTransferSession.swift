@@ -254,7 +254,9 @@ final class PushTransferSession: ObservableObject {
         networkJoin = .joining
         let outcome: NetworkJoin
         do {
+            try Task.checkCancellation()
             try await dependencies.joinCameraNetwork()
+            try Task.checkCancellation()
             // iOS may accept a Wi-Fi configuration before the camera is reachable.
             // The existing network watcher can also bring up the session during this wait.
             let deadline = ContinuousClock.now + dependencies.joinVerificationTimeout
@@ -265,12 +267,15 @@ final class PushTransferSession: ObservableObject {
             outcome = dependencies.localAddress(dependencies.cameraHost) == nil
                 ? .failed("Still waiting for \(network). Check that the camera shows its Wi-Fi network, then tap Join again.")
                 : .idle
+        } catch is CancellationError {
+            if generation == bringUpGeneration { networkJoin = .idle }
+            return
         } catch {
             outcome = .failed("Could not join \(network): \(error.localizedDescription)")
         }
         // Receiving may have stopped, or found the network by itself, in the meantime.
         guard generation == bringUpGeneration else { return }
-        guard phase == .waitingForCameraNetwork else {
+        guard !Task.isCancelled, phase == .waitingForCameraNetwork else {
             networkJoin = .idle
             return
         }
