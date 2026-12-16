@@ -1,0 +1,45 @@
+{
+  "title": "Why a LUMIX RAW + JPEG pair appears as one photo on iPhone",
+  "description": "Two files on your camera can share one thumbnail in Apple Photos. Here’s how to check which originals you asked Retro LUMIX Sync to save.",
+  "published": "2026-12-16",
+  "image": "/images/screen-02.webp",
+  "alt": "A LUMIX photo in Retro LUMIX Sync with JPEG, JPEG + RAW and RAW import options",
+  "sections": [
+    {
+      "heading": "One shutter press, two files",
+      "paragraphs": [
+        "Imagine you shoot ten frames in RAW + JPEG. On the card you find ten JPEGs with the camera’s colors baked in and ten RAW files you want to edit later. After importing all ten pairs, you see ten new photos on your iPhone. Did half the transfer fail?",
+        "That count is expected for a paired import. Retro LUMIX Sync asks Photos to create one library item per frame. The JPEG is the main photo and the RAW file is an alternate original attached to that same item. A JPEG-only import would also give you ten thumbnails, so counting them can’t tell you which files you saved."
+      ]
+    },
+    {
+      "heading": "Try one new frame before importing the rest",
+      "paragraphs": [
+        "Photograph something easy to spot, like a handwritten note. Choose Get photos from the card in Retro LUMIX Sync and open that frame. Look beside the frame number for the formats the camera offers over Wi-Fi.",
+        "Under Import format, choose JPEG + RAW to keep the pair. The screenshot on this page shows a common trap. Both formats are listed beside the photo number, but JPEG alone is selected below. In that state the app will request only the JPEG.",
+        "If the paired option is missing, check the recording quality you used for that frame. Changing the camera setting now only affects future shots. If both files are on the card and only one is available over Wi-Fi, use a card reader to copy the originals."
+      ]
+    },
+    {
+      "heading": "Check the pair before clearing the card",
+      "paragraphs": [
+        "If you also use Photos on a Mac and the same library is available there, open the test frame, click Edit and look in the Image menu for Use RAW as Original. Apple documents this command for switching to the RAW version of a pair. You can leave the selection alone if you prefer the camera’s JPEG.",
+        "If you can’t confirm both originals, keep the card intact. For an independent backup, copy both files from the card to a computer and open each in a compatible viewer. Match the frame numbers before you repeat the import with the rest of the shoot."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Transfer LUMIX originals to your iPhone",
+      "href": "/guides/transfer-lumix-photos-to-iphone/"
+    },
+    {
+      "label": "How Apple Photos on Mac handles RAW and JPEG pairs",
+      "href": "https://support.apple.com/guide/photos/phtbb0eb4eb1/mac"
+    },
+    {
+      "label": "How Retro LUMIX Sync saves paired originals",
+      "href": "https://github.com/seichris/lumix-panasonic-2010-era-image-sync-iphone-app/blob/173a06c8832bb23cb815fcecba4d2f5c7d54c476/LumixProbe/CameraImport.swift#L134-L160"
+    }
+  ]
+}
