@@ -1,6 +1,7 @@
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { cameras } from './cameras.js'
 import { guides } from './guides.js'
+import { posts, renderBlog } from './blog.js'
 
 const store = 'https://apps.apple.com/app/id6801485290'
 const repo = 'https://github.com/seichris/lumix-panasonic-2010-era-image-sync-iphone-app'
@@ -18,15 +19,16 @@ const arrow = '<span aria-hidden="true">↗</span>'
 const link = (href, text) => `<a class="textlink" href="${href}">${text} ${arrow}</a>`
 const badge = `<a class="badge" href="${store}"><img src="/images/app-store.svg" width="165" height="55" alt="Download on the App Store"></a>`
 const logo = `<a class="logo" href="/"><img src="/camera.svg" width="37" height="30" alt="">${app}</a>`
+const blogLink = posts.length ? '<a href="/blog/">Blog</a>' : ''
 const header = `<a class="skip" href="#content">Skip to content</a>
 <header><div class="wrap bar">${logo}
-<nav aria-label="Main"><a href="/cameras/">Cameras</a><a href="/guides/">Guides</a><a href="/#faq">FAQ</a></nav>
+<nav aria-label="Main"><a href="/cameras/">Cameras</a><a href="/guides/">Guides</a>${blogLink}<a href="/#faq">FAQ</a></nav>
 <a class="download" href="${store}">Download <span aria-hidden="true">↗</span></a></div></header>`
 const footer = `<footer><div class="wrap"><div class="bar">${logo}
-<nav aria-label="Footer"><a href="/cameras/">Cameras</a><a href="/guides/">Guides</a>
+<nav aria-label="Footer"><a href="/cameras/">Cameras</a><a href="/guides/">Guides</a>${blogLink}
 <a href="${repo}/blob/main/PRIVACY.md">Privacy</a><a href="${repo}/issues">Support</a><a href="${repo}">GitHub</a></nav>
 </div><p>Retro LUMIX Sync is an independent app. Panasonic and LUMIX are trademarks of their respective owners. Panasonic does not sponsor or endorse this project.</p></div></footer>`
-const esc = s => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
+const esc = s => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 const guidePath = guide => '/guides/' + guide.slug + '/'
 
 function page(path, title, description, body, options = {}) {
@@ -35,7 +37,12 @@ function page(path, title, description, body, options = {}) {
   const error = path === '/404.html'
   if (!error) urls.push(url)
   const data = [{ '@type': type, name: title, url, description, image: origin + image }]
-  if (type === 'Article') data[0].headline = title
+  const article = type === 'Article' || type === 'BlogPosting'
+  if (article) data[0].headline = title
+  if (type === 'BlogPosting') Object.assign(data[0], {
+    author: { '@type': 'Organization', name: app, url: origin + '/' },
+    datePublished: options.published, dateModified: options.updated || options.published
+  })
   if (path === '/') data.push({ '@type': 'SoftwareApplication', name: app, operatingSystem: ['iOS','macOS'],
     applicationCategory: 'MultimediaApplication', downloadUrl: store, offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' } })
   if (crumbs.length) data.push({ '@type': 'BreadcrumbList',
@@ -51,7 +58,7 @@ ${!production || error ? '<meta name="robots" content="noindex">' : ''}
 ${error ? '' : `<link rel="canonical" href="${url}">`}
 <meta name="apple-itunes-app" content="app-id=6801485290">
 <meta property="og:title" content="${metaTitle}"><meta property="og:description" content="${esc(description)}">
-<meta property="og:type" content="${type === 'Article' ? 'article' : 'website'}"><meta property="og:url" content="${url}">
+<meta property="og:type" content="${article ? 'article' : 'website'}"><meta property="og:url" content="${url}">
 <meta property="og:image" content="${origin + image}"><meta property="og:site_name" content="${app}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/camera.svg"><link rel="preload" as="font" type="font/woff2" href="/dm-sans.woff2" crossorigin>
@@ -183,6 +190,7 @@ for (const c of cameras) {
       <section class="wrap block related"><h2>Photo guides</h2>${guideList(guides.slice(0,3))}</section>`,
     { image, crumbs:[['Cameras','/cameras/'],[name,path]] })
 }
+renderBlog({ page, esc, badge, app })
 page('/404.html', 'Page not found', 'Search for your camera or browse the guides.',
   `<section class="wrap block"><h1>Page not found</h1>${link('/cameras/','Find your camera')}</section>`)
 writeFileSync('dist/robots.txt', production

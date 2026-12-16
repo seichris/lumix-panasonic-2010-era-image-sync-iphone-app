@@ -1,18 +1,20 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, cpSync, rmSync, existsSync } from 'node:fs'
+import { mkdtempSync, readFileSync, cpSync, rmSync, existsSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { cameras } from './cameras.js'
 import { guides } from './guides.js'
+import { posts, parsePost } from './blog.js'
 
-function build(t, origin) {
+function build(t, origin, fixture) {
   const tmp = mkdtempSync(join(tmpdir(), 'retro-site-'))
   t.after(() => rmSync(tmp, { recursive:true, force:true }))
   const cwd = join(tmp,'site')
   cpSync('../COMPATIBILITY.md', join(tmp,'COMPATIBILITY.md'))
-  for (const file of ['build.js','cameras.js','guides.js','public']) cpSync(file,join(cwd,file),{ recursive:true })
+  for (const file of ['build.js','cameras.js','guides.js','blog.js','posts','public']) cpSync(file,join(cwd,file),{ recursive:true })
+  if (fixture) writeFileSync(join(cwd,'posts/test-fixture.json'),JSON.stringify(fixture))
   execFileSync(process.execPath,['build.js'],{ cwd, env:{...process.env, SITE_URL:origin} })
   return path => readFileSync(join(cwd,'dist',path,path.endsWith('/') ? 'index.html' : ''),'utf8')
 }
@@ -23,7 +25,7 @@ test('published site has unique canonical pages, crawlable links and local asset
   const sitemap = read('/sitemap.xml')
   const urls = Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g), m => m[1])
   const paths = new Set(urls.map(url => new URL(url).pathname))
-  assert.equal(paths.size, 3 + cameras.length + guides.length)
+  assert.equal(paths.size, 3 + cameras.length + guides.length + (posts.length ? posts.length + 1 : 0))
   assert.equal(urls.length, paths.size)
   assert.ok(read('/robots.txt').includes('Sitemap: ' + origin + '/sitemap.xml'))
   assert.match(read('/404.html'), /noindex/)
@@ -38,6 +40,11 @@ test('published site has unique canonical pages, crawlable links and local asset
     descriptions.add(html.match(/name="description" content="([^"]+)"/)[1])
     const graph = JSON.parse(html.match(/application\/ld\+json">(.+?)<\/script>/)[1])['@graph']
     assert.equal(graph[0].url,origin + path)
+    if (path.startsWith('/blog/') && path !== '/blog/') {
+      assert.equal(graph[0]['@type'], 'BlogPosting')
+      assert.equal(graph[0].datePublished,posts.find(p=>p.path===path).published)
+      assert.ok(read('/blog/').includes('href="' + path + '"'))
+    }
     assert.ok(read(new URL(graph[0].image).pathname).length)
     for (const [,href] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
       const url = new URL(href,origin+path)
@@ -69,4 +76,26 @@ test('preview stays out of search results', t => {
   const read = build(t,'')
   assert.match(read('/robots.txt'), /Disallow: \//)
   for (const path of ['/','/cameras/gm1s/','/guides/']) assert.match(read(path), /name="robots" content="noindex"/)
+})
+
+test('post data cannot introduce markup, unsafe links or invalid dates into metadata', t => {
+  const valid = {
+    title: 'Test title', description: 'Test summary', published: '2026-12-16',
+    image: '/images/GM1S.webp', alt: 'Illustration',
+    sections: ['One','Two'].map(heading => ({ heading, paragraphs: ['Paragraph'] })),
+    links: [{label:'Camera',href:'/cameras/gm1s/'}]
+  }
+  assert.equal(parsePost('field-notes.json',valid).path, '/blog/field-notes/')
+  const read = build(t,'https://camera.example',{ ...valid, title: '<script>Probe</script>' })
+  const path = '/blog/test-fixture/'
+  assert.ok(read('/').includes('href="/blog/"'))
+  assert.ok(read('/blog/').includes('href="' + path + '"'))
+  assert.ok(read('/sitemap.xml').includes('https://camera.example' + path))
+  assert.ok(read(path).includes('<h1>&lt;script&gt;Probe&lt;/script&gt;</h1>'))
+  assert.ok(!read(path).includes('<script>Probe'))
+  for (const change of [
+    {updated:'2026-12-15'}, {published:'2026-02-30'}, {image:'../private.webp'},
+    {sections:[]}, {links:[...valid.links, {label:'Link',href:'javascript:alert(1)'}]}
+  ]) assert.throws(()=>parsePost('field-notes.json',{...valid,...change}))
+  assert.throws(()=>parsePost('../index.json',valid))
 })
