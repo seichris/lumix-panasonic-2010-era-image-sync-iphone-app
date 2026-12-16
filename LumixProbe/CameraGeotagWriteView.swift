@@ -384,7 +384,7 @@ struct CameraGeotagWriteView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close") { dismiss() }
-                        .disabled(writer.phase.isActive)
+                        .disabled(writer.phase.isActive || verifier.isRunning)
                 }
             }
             .interactiveDismissDisabled(writer.phase.isActive || verifier.isRunning)
@@ -671,6 +671,10 @@ struct CameraGeotagWriteView: View {
                             .foregroundStyle(result.status.isProblem ? .orange : .secondary)
                     }
                 }
+            }
+            if !writer.phase.isActive && !verifier.isRunning {
+                Button("Return to gallery") { dismiss() }
+                    .accessibilityIdentifier("geotag-return-to-gallery")
             }
         } header: {
             Text("Verify on the card")

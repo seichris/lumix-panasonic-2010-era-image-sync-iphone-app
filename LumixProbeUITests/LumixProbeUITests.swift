@@ -93,6 +93,30 @@ final class LumixProbeUITests: XCTestCase {
         XCTAssertTrue(app.buttons["import-google-timeline"].exists)
     }
 
+    func testCameraDeletionRequiresConfirmationAndRefreshesTheCard() throws {
+        app.launchArguments = ["-UITestConnectedGallery"]
+        app.launch()
+        XCTAssertTrue(app.buttons["open-camera-photos"].waitForExistence(timeout: 12))
+        app.buttons["open-camera-photos"].tap()
+        let count = app.staticTexts["camera-gallery-count"]
+        XCTAssertTrue(count.waitForExistence(timeout: 8))
+        XCTAssertFalse(app.buttons["camera-delete"].exists)
+        app.buttons["toggle-photo-selection"].tap()
+        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "select-camera-photo-")).firstMatch.tap()
+        let delete = app.buttons["camera-delete"]
+        XCTAssertTrue(delete.waitForExistence(timeout: 6))
+        delete.tap()
+        XCTAssertTrue(element(labelContaining: "both files").waitForExistence(timeout: 4))
+        app.alerts.buttons["Cancel"].tap()
+        XCTAssertEqual(count.label, "25 images · 0 videos")
+        delete.tap()
+        app.alerts.buttons["Delete from Camera"].tap()
+        XCTAssertTrue(element(labelContaining: "Confirmed removal of 1").waitForExistence(timeout: 8))
+        app.alerts.buttons["OK"].tap()
+        XCTAssertEqual(count.label, "24 images · 0 videos")
+        XCTAssertFalse(delete.exists)
+    }
+
     func testConnectedGalleryPaginationSelectionAndDetail() throws {
         app.launchArguments = ["-UITestConnectedGallery"]
         app.launch()
@@ -393,6 +417,44 @@ final class LumixProbeUITests: XCTestCase {
 #endif
     }
 
+    func testRemoteMeteringPhotoStyleAndFocusAssist() throws {
+        app.launchArguments = ["-UITestConnectedGallery"]
+        app.launch()
+        let shoot = app.buttons["open-live-view"]
+        XCTAssertTrue(shoot.waitForExistence(timeout: 10))
+        shoot.tap()
+        let preview = app.descendants(matching: .any)["remote-shooting-viewfinder"]
+        XCTAssertTrue(preview.waitForExistence(timeout: 8))
+        let meter = app.segmentedControls["remote-touch-mode"].buttons["AE"]
+        XCTAssertTrue(meter.waitForExistence(timeout: 8))
+        meter.tap()
+        preview.tap()
+        XCTAssertTrue(element(labelContaining: "512 photos remaining").exists)
+        let settings = app.scrollViews["remote-settings"]
+        func chooseSetting(_ identifier: String) {
+            let button = app.buttons[identifier]
+            let strip = settings.frame
+            for _ in 0..<4 {
+                if strip.contains(CGPoint(x: button.frame.midX, y: button.frame.midY)) { break }
+                let from = settings.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.5))
+                let to = settings.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.5))
+                from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.25)
+            }
+            button.tap()
+        }
+        chooseSetting("remote-setting-photoStyle")
+        app.buttons["Vivid"].tap()
+        XCTAssertTrue(element(labelContaining: "Photo Style: Vivid").waitForExistence(timeout: 8))
+        chooseSetting("remote-setting-focusMode")
+        app.buttons["MF"].tap()
+        let assist = app.buttons["remote-mf-assist"]
+        XCTAssertTrue(assist.waitForExistence(timeout: 8))
+        assist.tap()
+        XCTAssertTrue(element(labelContaining: "3× preview").waitForExistence(timeout: 5))
+        assist.tap()
+        XCTAssertFalse(element(labelContaining: "3× preview").exists)
+    }
+
     func testRemoteShootingLiveViewShutterSettingsAndReturnToGallery() throws {
         app.launchArguments = ["-UITestConnectedGallery"]
         app.launch()
@@ -441,7 +503,7 @@ final class LumixProbeUITests: XCTestCase {
         openWriter.tap()
         XCTAssertTrue(app.navigationBars["Write locations"].waitForExistence(timeout: 5))
         XCTAssertTrue(element(labelContaining: "Can write locations from the app").waitForExistence(timeout: 8))
-        XCTAssertTrue(element(labelContaining: "The camera decides which photos receive a location").exists)
+        scrollToElement(element(labelContaining: "The camera decides which photos receive a location"))
 
         let write = app.buttons["geotag-write-start"]
         scrollToElement(write)
@@ -453,7 +515,10 @@ final class LumixProbeUITests: XCTestCase {
         let verify = app.buttons["geotag-verify"]
         scrollToElement(verify)
         XCTAssertTrue(verify.exists, "Verification is offered after the camera's finish")
-        app.navigationBars["Write locations"].buttons["Close"].tap()
+        let back = app.buttons["geotag-return-to-gallery"]
+        scrollToElement(back)
+        back.tap()
+        XCTAssertTrue(app.navigationBars["Write locations"].waitForNonExistence(timeout: 5))
 
         app.buttons["gallery-actions"].tap()
         let openClock = app.buttons["open-camera-clock"]
