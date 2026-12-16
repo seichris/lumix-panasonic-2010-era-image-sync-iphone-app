@@ -7,25 +7,38 @@ struct MacDownloadsImporter: CameraMediaImporting {
     var directory: URL? = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first
 
     func save(_ media: DownloadedCameraMedia, geotag: GeotagMatch?) async throws {
-        for resource in media.resources {
+        var copies: [URL] = []
+        do {
+            for resource in media.resources {
+                try Task.checkCancellation()
+                let url = try await MacOriginalExporter.copy(
+                    fileURL: resource.fileURL, originalFilename: resource.originalFilename, to: directory
+                )
+                copies.append(url)
+            }
             try Task.checkCancellation()
-            _ = try await MacOriginalExporter.copy(
-                fileURL: resource.fileURL, originalFilename: resource.originalFilename, to: directory
-            )
+        } catch {
+            // Roll back just this item, preserving earlier downloads and pre-existing files.
+            for url in copies { try? FileManager.default.removeItem(at: url) }
+            throw error
         }
     }
 }
 
 struct MacCameraGallery: View {
     @StateObject private var store: CameraGalleryStore
-    @Binding var downloading: Bool
+    @Binding var downloadTask: Task<Void, Never>?
+    let checkingConnection: Bool
+    private var downloading: Bool { downloadTask != nil || store.isImporting }
     @State private var mode = CameraPhotoImportMode.jpeg
     @State private var preview: LumixPhoto?
 
-    init(client: any CameraGalleryClient, downloading: Binding<Bool>) {
-        _downloading = downloading
+    init(client: @autoclosure @escaping @MainActor () -> any CameraGalleryClient,
+         downloadTask: Binding<Task<Void, Never>?>, checkingConnection: Bool) {
+        _downloadTask = downloadTask
+        self.checkingConnection = checkingConnection
         _store = StateObject(wrappedValue: CameraGalleryStore(
-            client: client,
+            client: client(),
             importer: MacDownloadsImporter(),
             importHistoryStore: InMemoryCameraImportHistoryStore(),
             locationOverrideStore: InMemoryCameraLocationOverrideStore()
@@ -65,7 +78,11 @@ struct MacCameraGallery: View {
             }
         }
         .task { if store.phase == .idle { await store.loadInitial() } }
-        .onDisappear { store.cancelLoading() }
+        .onDisappear {
+            store.cancelLoading()
+            downloadTask?.cancel()
+            downloadTask = nil
+        }
         .sheet(item: $preview) { photo in
             VStack {
                 MacCameraImage(store: store, resource: photo.previewResource)
@@ -88,7 +105,7 @@ struct MacCameraGallery: View {
                     let available = store.canImport(photo, using: mode)
                     VStack(alignment: .leading, spacing: 6) {
                         Button { preview = photo } label: {
-                            MacCameraImage(store: store, resource: photo.previewResource)
+                            MacCameraImage(store: store, resource: photo.thumbnailResource)
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 118)
                                 .background(.quaternary, in: RoundedRectangle(cornerRadius: 9))
@@ -159,7 +176,12 @@ struct MacCameraGallery: View {
     private var downloadBar: some View {
         VStack(spacing: 10) {
             if let progress = store.batchProgress {
-                if downloading { ProgressView(value: progress.fractionCompleted) }
+                if downloading {
+                    HStack {
+                        ProgressView(value: progress.fractionCompleted)
+                        Button("Cancel") { store.cancelImport() }
+                    }
+                }
                 Text("\(progress.saved) of \(progress.total) downloaded · \(progress.failed) failed")
                     .font(.callout)
             }
@@ -179,14 +201,15 @@ struct MacCameraGallery: View {
                 Button("Clear") { store.clearSelection() }.disabled(store.selectedPhotoIDs.isEmpty)
                 Spacer()
                 Button("Download (\(store.selectedPhotoIDs.count))") {
-                    downloading = true
-                    Task {
-                        defer { downloading = false }
+                    downloadTask = Task {
+                        guard !Task.isCancelled else { return }
                         await store.importSelected(photoMode: mode, samples: [], cameraClockOffset: 0)
+                        // A dismissed gallery no longer owns the window's download task.
+                        if !Task.isCancelled { downloadTask = nil }
                     }
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(!store.canImportSelected(using: mode) || store.isLoadingNextPage)
+                .disabled(checkingConnection || !store.canImportSelected(using: mode) || store.isLoadingNextPage)
             }
             .disabled(downloading)
             HStack {

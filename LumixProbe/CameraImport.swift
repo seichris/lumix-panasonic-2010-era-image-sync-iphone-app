@@ -1,7 +1,9 @@
 import CoreLocation
 import Foundation
+#if os(iOS)
 import Photos
 import UniformTypeIdentifiers
+#endif
 
 enum CameraPhotoImportMode: String, CaseIterable, Codable, Hashable, Identifiable, Sendable {
     case jpeg
@@ -192,6 +194,9 @@ protocol CameraMediaImporting: Sendable {
     func save(_ media: DownloadedCameraMedia, geotag: GeotagMatch?) async throws
 }
 
+#if os(macOS)
+typealias SystemCameraMediaImporter = MacDownloadsImporter
+#else
 struct SystemCameraMediaImporter: CameraMediaImporting {
     func save(_ media: DownloadedCameraMedia, geotag: GeotagMatch?) async throws {
         let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
@@ -268,6 +273,8 @@ enum CameraMediaImportError: LocalizedError {
     }
 }
 
+#endif
+
 enum CameraImportFilename {
     static func normalized(_ filename: String) -> String {
         filename.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
@@ -289,6 +296,7 @@ struct NoopCameraImportReconciler: CameraImportReconciling {
     }
 }
 
+#if os(iOS)
 struct SystemCameraImportReconciler: CameraImportReconciling {
     func importedFilenames(matching filenames: Set<String>) async throws -> CameraImportReconciliationResult {
         let targets = Set(filenames.map(CameraImportFilename.normalized).filter { !$0.isEmpty })
@@ -334,6 +342,8 @@ enum CameraImportReconciliationError: LocalizedError {
         "Full Photos access is required to identify camera media that is already in your library."
     }
 }
+
+#endif
 
 enum CameraImportEvidence: String, Codable, Equatable, Sendable {
     case appImport

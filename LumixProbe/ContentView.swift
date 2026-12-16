@@ -623,13 +623,22 @@ private enum ConnectionSheet: String, Identifiable {
 struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var model = ProbeViewModel()
-    @State private var downloading = false
+    @State private var downloadTask: Task<Void, Never>?
+    @State private var checkingConnection = false
+
+    private func checkConnection() async {
+        guard downloadTask == nil, !checkingConnection else { return }
+        checkingConnection = true
+        defer { checkingConnection = false }
+        await model.refreshConnectionStatus()
+    }
 
     var body: some View {
         NavigationStack {
             Group {
                 if model.isCameraConnected {
-                    MacCameraGallery(client: model.makeClient(), downloading: $downloading)
+                    MacCameraGallery(client: model.makeClient(), downloadTask: $downloadTask,
+                                     checkingConnection: checkingConnection)
                         .id(model.connectionGeneration)
                 } else {
                     ContentUnavailableView {
@@ -639,7 +648,7 @@ struct ContentView: View {
                         Text(model.connectionStatusMessage)
                             .font(.callout)
                     } actions: {
-                        Button("Check connection") { Task { await model.refreshConnectionStatus() } }
+                        Button("Check connection") { Task { await checkConnection() } }
                             .buttonStyle(.borderedProminent)
                         NavigationLink("Settings") { MacSettingsView(model: model) }
                     }
@@ -653,7 +662,7 @@ struct ContentView: View {
                     } label: {
                         Label("Settings", systemImage: "gearshape")
                     }
-                    .disabled(downloading)
+                    .disabled(downloadTask != nil)
                     .accessibilityIdentifier("app-settings-toolbar")
                 }
             }
@@ -662,12 +671,12 @@ struct ContentView: View {
             }
             .task {
                 model.startGeotaggingIfEnabled()
-                await model.refreshConnectionStatus()
+                await checkConnection()
             }
             .onChange(of: scenePhase) { _, phase in
-                guard phase == .active, !downloading else { return }
+                guard phase == .active, downloadTask == nil else { return }
                 model.startGeotaggingIfEnabled()
-                Task { await model.refreshConnectionStatus() }
+                Task { await checkConnection() }
             }
         }
         .frame(minWidth: 680, minHeight: 480)

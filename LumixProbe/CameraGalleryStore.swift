@@ -1011,6 +1011,10 @@ final class CameraGalleryStore: ObservableObject {
         selectedPhotoIDs = []
     }
 
+    func cancelImport() {
+        importTask?.cancel()
+    }
+
     func importSelected(
         photoMode: CameraPhotoImportMode = .jpeg,
         allowFormatFallback: Bool = false,
@@ -1071,7 +1075,11 @@ final class CameraGalleryStore: ObservableObject {
         }
         importTaskID = taskID
         importTask = task
-        await task.value
+        await withTaskCancellationHandler {
+            await task.value
+        } onCancel: {
+            task.cancel()
+        }
         if importTaskID == taskID {
             importTask = nil
             importTaskID = nil
@@ -1102,6 +1110,7 @@ final class CameraGalleryStore: ObservableObject {
                 var originalMetadata: PhotoOriginalMetadata?
 
                 for plannedResource in plan.resources {
+                    try Task.checkCancellation()
                     failingFilename = plannedResource.cameraResource.downloadURL.lastPathComponent.nonEmpty
                         ?? photo.displayFilename
                     let fileURL = try await client.download(plannedResource.cameraResource)

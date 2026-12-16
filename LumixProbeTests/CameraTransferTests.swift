@@ -132,6 +132,55 @@ final class CameraTransferTests: XCTestCase {
         XCTAssertEqual(store.failedPhotos, store.selectedPhotos)
     }
 
+    func testMacPairRetryPreservesExistingFilesAndRollsBackPartialCopy() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let downloads = folder.appendingPathComponent("Downloads")
+        try FileManager.default.createDirectory(at: downloads, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let existing = downloads.appendingPathComponent("test.JPG")
+        let jpeg = folder.appendingPathComponent("test.JPG")
+        let raw = folder.appendingPathComponent("test.RW2")
+        try Data("existing".utf8).write(to: existing)
+        try Data("jpeg".utf8).write(to: jpeg)
+        let pair = DownloadedCameraMedia(variant: .jpegAndRAW, resources: [
+            .init(fileURL: jpeg, originalFilename: "test.JPG", role: .photo),
+            .init(fileURL: raw, originalFilename: "test.RW2", role: .alternatePhoto)
+        ], captureDate: nil)
+        let importer = MacDownloadsImporter(directory: downloads)
+        do {
+            try await importer.save(pair, geotag: nil)
+            XCTFail("A missing RAW file should fail the pair")
+        } catch {
+            XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: downloads.path), ["test.JPG"])
+        }
+        try Data("raw".utf8).write(to: raw)
+        try await importer.save(pair, geotag: nil)
+        XCTAssertEqual(try Data(contentsOf: existing), Data("existing".utf8))
+        XCTAssertEqual(try Data(contentsOf: downloads.appendingPathComponent("test-1.JPG")), Data("jpeg".utf8))
+        XCTAssertEqual(try Data(contentsOf: downloads.appendingPathComponent("test.RW2")), Data("raw".utf8))
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: downloads.path).count, 3)
+    }
+
+    @MainActor
+    func testMacGalleryTeardownCancelsImportAndLeavesSelectionForRetry() async throws {
+        let started = expectation(description: "Saving a file")
+        let store = CameraGalleryStore(
+            client: MacTestCard(), importer: SuspendedSave(started: started),
+            importHistoryStore: InMemoryCameraImportHistoryStore(),
+            locationOverrideStore: InMemoryCameraLocationOverrideStore()
+        )
+        await store.loadInitial()
+        store.selectAll()
+        let download = Task { await store.importSelected(samples: [], cameraClockOffset: 0) }
+        await fulfillment(of: [started], timeout: 5)
+        download.cancel()
+        await download.value
+        XCTAssertFalse(store.isImporting)
+        XCTAssertEqual(store.batchProgress?.saved, 0)
+        XCTAssertEqual(store.selectedPhotos.count, 2)
+        XCTAssertEqual(store.failedPhotos.count, 1)
+    }
+
     func testMacCopiesPreserveOriginalBytesAndHandleConcurrentNameCollisions() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -171,6 +220,15 @@ private actor DelayedCameraProbe {
 }
 
 #if os(macOS)
+private struct SuspendedSave: CameraMediaImporting {
+    let started: XCTestExpectation
+
+    func save(_ media: DownloadedCameraMedia, geotag: GeotagMatch?) async throws {
+        started.fulfill()
+        try await Task.sleep(for: .seconds(10))
+    }
+}
+
 private struct MacTestCard: CameraGalleryClient {
     func prepareForBrowsing() async throws -> Int { 2 }
 
