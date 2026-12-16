@@ -2,6 +2,8 @@ import Foundation
 
 protocol CameraGalleryClient: Sendable {
     func prepareForBrowsing() async throws -> Int
+    func supportsObjectRemoval() async -> Bool
+    func removeFromCard(_ photo: LumixPhoto) async throws
     func fetchCapabilities() async throws -> CameraCapabilities
     func browsePhotos(start: Int, count: Int) async throws -> LumixPhotoPage
     func browseMetadata(itemID: String) async throws -> LumixPhoto
@@ -26,6 +28,12 @@ struct CoordinatedCameraGalleryClient: CameraGalleryClient {
     func prepareForBrowsing() async throws -> Int {
         let base = self.base
         return try await coordinator.performSharedOperation { try await base.prepareForBrowsing() }
+    }
+
+    func supportsObjectRemoval() async -> Bool { await base.supportsObjectRemoval() }
+
+    func removeFromCard(_ photo: LumixPhoto) async throws {
+        try await coordinator.performSharedOperation(waitForAccess: false) { try await base.removeFromCard(photo) }
     }
 
     func fetchCapabilities() async throws -> CameraCapabilities {
@@ -61,6 +69,9 @@ struct CoordinatedCameraGalleryClient: CameraGalleryClient {
 }
 
 extension CameraGalleryClient {
+    func supportsObjectRemoval() async -> Bool { false }
+    func removeFromCard(_ photo: LumixPhoto) async throws { throw CameraDeletion.Failure.unavailable }
+
     func fetchCapabilities() async throws -> CameraCapabilities {
         CameraCapabilities(model: nil, version: nil, date: nil, entries: [])
     }
@@ -188,6 +199,9 @@ final class CameraGalleryStore: ObservableObject {
     @Published private(set) var isReconcilingImportHistory = false
     @Published private(set) var importHistoryReconciliationError: String?
     @Published private(set) var hasCompletePhotoLibraryImportHistory = false
+    @Published private(set) var isDeleting = false
+    @Published private(set) var supportsRemoval = false
+    @Published var removalMessage: String?
     @Published private(set) var capabilities: CameraCapabilities?
     @Published private(set) var metadataInspectionStates: [LumixPhoto.ID: CameraPhotoMetadataInspectionState] = [:]
     /// Set when another activity (such as remote shooting) changed the camera's
@@ -219,6 +233,7 @@ final class CameraGalleryStore: ObservableObject {
     private(set) var loadGeneration = UUID()
     private var initialLoadTask: Task<Void, Never>?
     private var initialLoadTaskID: UUID?
+    private var removalTask: Task<Void, Never>?
     private var paginationTask: Task<Void, Never>?
     private var paginationTaskID: UUID?
     private var importTask: Task<Void, Never>?
@@ -396,9 +411,93 @@ final class CameraGalleryStore: ObservableObject {
         mediaPolicy.supportsImport(of: photo, photoMode: mode)
     }
 
+    var removalSelection: CameraDeletion.Selection? {
+        guard supportsRemoval, phase == .loaded, !needsReloadAfterCameraModeChange,
+              !isDeleting, !isImporting, !isLoadingNextPage, sessionResetTask == nil,
+              sourceIdentifier == sourceIdentifierProvider(), let capabilities,
+              !selectedPhotoIDs.isEmpty else { return nil }
+        let selection = selectedPhotos
+        guard selection.count == selectedPhotoIDs.count,
+              selection.allSatisfy({ capabilities.allowsRemoval(of: $0) }) else { return nil }
+        return CameraDeletion.Selection(generation: loadGeneration, photos: selection)
+    }
+
+    /// Only the confirmation dialog supplies this snapshot. A reconnect, refresh or
+    /// selection change while it is open invalidates the entire request.
+    func deleteConfirmed(_ selection: CameraDeletion.Selection) async {
+        guard !isDeleting else { return }
+        guard removalSelection == selection else {
+            removalMessage = "The selection or camera changed. Select the items again."
+            return
+        }
+        isDeleting = true
+        let task = Task { @MainActor in
+            defer {
+                removalTask = nil
+                isDeleting = false
+            }
+            await performDeletion(selection)
+        }
+        removalTask = task
+        await withTaskCancellationHandler {
+            await task.value
+        } onCancel: {
+            task.cancel()
+        }
+    }
+
+    private func performDeletion(_ selection: CameraDeletion.Selection) async {
+        let client = self.client
+        var verified = 0
+        var failure: String?
+        for photo in selection.photos {
+            guard loadGeneration == selection.generation, sourceIdentifier == sourceIdentifierProvider(),
+                  !needsReloadAfterCameraModeChange, !Task.isCancelled else {
+                failure = "The camera connection changed."
+                break
+            }
+            do {
+                try await client.removeFromCard(photo)
+                verified += 1
+            } catch {
+                failure = (error as? CameraDeletion.Failure)?.errorDescription
+                    ?? "Could not verify the last item. Check the card before trying again."
+                break
+            }
+        }
+        let total = selection.photos.count
+        let summary = "Confirmed removal of \(verified) of \(total) selected."
+        selectedPhotoIDs.removeAll()
+        importStates.removeAll()
+        batchProgress = nil
+        // Report an uncertain result immediately, even when the camera is offline.
+        let message = [summary, failure].compactMap { $0 }.joined(separator: " ")
+        if failure != nil { removalMessage = message }
+        await mediaCache.removeAll()
+        guard !Task.isCancelled, loadGeneration == selection.generation,
+              sourceIdentifier == sourceIdentifierProvider(), sessionResetTask == nil else {
+            needsReloadAfterCameraModeChange = true
+            if failure == nil { removalMessage = message }
+            return
+        }
+        // This reload belongs to the batch. Never await the batch or a reset
+        // from here, since a reconnect waits for the batch to finish.
+        await loadFirstPage()
+        #if os(iOS)
+        if phase == .loaded && !Task.isCancelled { await loadRemainingPages() }
+        #endif
+        if failure == nil { removalMessage = message }
+    }
+
     func loadInitial() async {
+        if let removalTask { await removalTask.value }
         if let sessionResetTask { await sessionResetTask.value }
         if sourceIdentifier != sourceIdentifierProvider() { await resetForReconnect() }
+        guard !Task.isCancelled, !isDeleting else { return }
+        await loadFirstPage()
+    }
+
+    private func loadFirstPage() async {
         resetImportReconciliation()
         cancelMetadataInspections(
             failureMessage: "The metadata check was interrupted when the camera gallery refreshed. Try again."
@@ -413,6 +512,7 @@ final class CameraGalleryStore: ObservableObject {
         client = clientProvider()
         sourceIdentifier = sourceIdentifierProvider()
         phase = .loading
+        supportsRemoval = false
         isLoadingNextPage = false
         paginationError = nil
         nextPageRequest = nil
@@ -456,6 +556,12 @@ final class CameraGalleryStore: ObservableObject {
                 try Task.checkCancellation()
                 guard loadGeneration == generation else { return }
 
+                if fetchedCapabilities?.entries.contains(where: \.allowsObjectRemoval) == true {
+                    let supported = await client.supportsObjectRemoval()
+                    try Task.checkCancellation()
+                    guard loadGeneration == generation else { return }
+                    supportsRemoval = supported
+                }
                 totalCount = max(reportedTotal, page.totalMatches)
                 merge(page.photos.reversed())
                 nextPageRequest = previousPage(before: start)
@@ -483,6 +589,11 @@ final class CameraGalleryStore: ObservableObject {
     }
 
     func loadNextPage() async {
+        guard !isDeleting else { return }
+        await loadPage()
+    }
+
+    private func loadPage() async {
         if let paginationTask {
             let taskID = paginationTaskID
             await paginationTask.value
@@ -531,10 +642,15 @@ final class CameraGalleryStore: ObservableObject {
     }
 
     func loadAllPages() async {
+        guard !isDeleting else { return }
+        await loadRemainingPages()
+    }
+
+    private func loadRemainingPages() async {
         let generation = loadGeneration
         while nextPageRequest != nil, !Task.isCancelled {
             let requestBeforeLoad = nextPageRequest
-            await loadNextPage()
+            await loadPage()
             if loadGeneration != generation || paginationError != nil || nextPageRequest == requestBeforeLoad { return }
         }
         if !Task.isCancelled, hasCompleteMediaCounts { await reconcileImportHistoryWithPhotos() }
@@ -595,6 +711,7 @@ final class CameraGalleryStore: ObservableObject {
     }
 
     func markNeedsReloadAfterCameraModeChange() {
+        removalTask?.cancel()
         needsReloadAfterCameraModeChange = true
     }
 
@@ -607,6 +724,14 @@ final class CameraGalleryStore: ObservableObject {
     }
 
     func cancelLoading() {
+        if let removalTask {
+            // Invalidate immediately so a quick return to the gallery waits for
+            // cancellation instead of showing the old selection and card.
+            needsReloadAfterCameraModeChange = true
+            supportsRemoval = false
+            phase = .idle
+            removalTask.cancel()
+        }
         loadGeneration = UUID()
         initialLoadTask?.cancel()
         initialLoadTask = nil
@@ -639,6 +764,8 @@ final class CameraGalleryStore: ObservableObject {
 
     private func performReconnectReset() async {
         cancelLoading()
+        await removalTask?.value
+        supportsRemoval = false
         resetImportReconciliation()
         let activeImport = importTask
         importTask?.cancel()
@@ -1052,7 +1179,7 @@ final class CameraGalleryStore: ObservableObject {
         samples: [LocationSample],
         cameraClockOffset: TimeInterval
     ) async {
-        guard !isImporting, !photosToImport.isEmpty else { return }
+        guard !isImporting, !isDeleting, !photosToImport.isEmpty else { return }
         let taskID = UUID()
         let client = self.client
         let source = sourceIdentifier

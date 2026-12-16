@@ -240,6 +240,51 @@ final class PushTransferSessionTests: XCTestCase {
         XCTAssertEqual(coordinator.exclusiveActivity, .pushTransfer)
     }
 
+    func testAcceptedJoinWithoutAnAddressOffersRetryAndRecovers() async throws {
+        network.address = nil
+        session = makeSession {
+            $0.cameraNetworkName = { "GM1S-TEST" }
+            $0.joinVerificationTimeout = .milliseconds(35)
+        }
+        await session.start()
+        await session.joinCameraNetwork()
+        guard case let .failed(message) = session.networkJoin else { return XCTFail("Expected join guidance") }
+        XCTAssertTrue(message.contains("GM1S-TEST"))
+        XCTAssertTrue(message.contains("Join again"))
+        XCTAssertEqual(session.phase, .waitingForCameraNetwork)
+        XCTAssertTrue(harness.servers.isEmpty)
+        network.address = "192.168.54.10"
+        await session.joinCameraNetwork()
+        try await waitUntil { self.session.phase == .advertising }
+        XCTAssertEqual(session.networkJoin, .idle)
+        XCTAssertEqual(harness.servers.count, 1)
+    }
+
+    func testCancellingJoinDirectlyIsSilentAndLeavesJoinAvailable() async throws {
+        network.address = nil
+        session = makeSession { $0.cameraNetworkName = { "GM1S-TEST" } }
+        await session.start()
+        let join = Task { await session.joinCameraNetwork() }
+        try await waitUntil { self.session.networkJoin == .joining }
+        join.cancel()
+        await join.value
+        XCTAssertEqual(session.networkJoin, .idle)
+        XCTAssertEqual(session.joinableCameraNetwork, "GM1S-TEST")
+        XCTAssertTrue(harness.servers.isEmpty)
+    }
+
+    func testStopInvalidatesPendingJoinVerification() async throws {
+        network.address = nil
+        session = makeSession { $0.cameraNetworkName = { "GM1S-TEST" } }
+        await session.start()
+        let join = Task { await session.joinCameraNetwork() }
+        try await waitUntil { self.session.networkJoin == .joining }
+        await session.stop()
+        await join.value
+        XCTAssertEqual(session.phase, .stopped)
+        XCTAssertEqual(session.networkJoin, .idle)
+    }
+
     func testAFailedJoinIsShownAndJoiningInSettingsStillWorks() async throws {
         network.address = nil
         session = makeSession {

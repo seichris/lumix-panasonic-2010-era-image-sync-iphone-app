@@ -32,6 +32,50 @@ final class CameraGeotagVerificationTests: XCTestCase {
         CameraGeotagVerifier.classify(photo("1"), state: state, period: period, trackSamples: track, baseline: baseline).status
     }
 
+    func testCancellationDuringReloadDoesNotReportEmptyCard() async throws {
+        let card = ScriptedCard()
+        card.pausePreparation = true
+        let store = CameraGalleryStore(client: card)
+        let verifier = CameraGeotagVerifier()
+        let task = Task {
+            await verifier.verify(store: store, period: period, samples: track, baseline: [:], limit: 10)
+        }
+        try await card.waitForPause()
+        task.cancel()
+        card.resume()
+        await task.value
+        XCTAssertNil(verifier.stop)
+        XCTAssertEqual(verifier.checkedCount, 0)
+        XCTAssertFalse(verifier.isRunning)
+    }
+
+    func testFirstAndLaterPageFailuresCannotAppearAsCompleteVerification() async {
+        for start in [2, 1] {
+            let card = ScriptedCard()
+            card.failBrowseAtStart = start
+            let store = CameraGalleryStore(client: card, pageSize: 1)
+            let verifier = CameraGeotagVerifier()
+            await verifier.verify(store: store, period: period, samples: track, baseline: [:], limit: 10)
+            guard case .unavailable(let reason) = verifier.stop else { return XCTFail("Expected incomplete read") }
+            XCTAssertTrue(reason.contains(start == 2 ? "Could not read the card" : "entire card"))
+            XCTAssertEqual(verifier.checkedCount, 0)
+        }
+    }
+
+    #if os(iOS)
+    func testNoJPEGsDoesNotImplySuccessfulVerification() async {
+        let store = CameraGalleryStore(client: DemoCameraGalleryClient(total: 0))
+        let verifier = CameraGeotagVerifier()
+        await verifier.verify(store: store, period: period, samples: track, baseline: [:], limit: 10)
+        guard case .unavailable(let message) = verifier.stop else { return XCTFail("No files to compare") }
+        XCTAssertTrue(message.contains("JPEG"))
+        XCTAssertEqual(verifier.checkedCount, 0)
+        XCTAssertFalse(verifier.isRunning)
+        verifier.clearResults()
+        XCTAssertNil(verifier.stop)
+    }
+    #endif
+
     func testPhotosInsideThePeriodAreComparedWithTheTrack() {
         let midway = start.addingTimeInterval(300)
         guard case let .taggedNearTrack(distance) = status(inspected(midway, PhotoGeotagLocation(latitude: 35.005, longitude: 139.0))) else {

@@ -4,6 +4,20 @@ import XCTest
 
 @MainActor
 final class CameraModeCoordinatorTests: XCTestCase {
+    func testImmediateOperationIsRefusedDuringRemoteShooting() async throws {
+        let coordinator = CameraModeCoordinator()
+        let lease = try await coordinator.beginExclusive(.remoteShooting)
+        defer { coordinator.endExclusive(lease) }
+        do {
+            try await coordinator.performSharedOperation(waitForAccess: false) {
+                XCTFail("Must not execute a stale confirmation")
+            }
+            XCTFail("Expected a busy camera")
+        } catch CameraModeCoordinatorError.busy(let activity) {
+            XCTAssertEqual(activity, .remoteShooting)
+        }
+    }
+
     func testSharedPlaybackPreparationWaitsForTheExclusiveActivity() async throws {
         let coordinator = CameraModeCoordinator()
         let lease = try await coordinator.beginExclusive(.remoteShooting)

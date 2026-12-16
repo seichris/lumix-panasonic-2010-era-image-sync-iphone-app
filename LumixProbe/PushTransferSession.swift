@@ -82,6 +82,7 @@ struct PushTransferDependencies {
     /// How often the session checks the iPhone's address on the camera's network. The camera
     /// searches for the receiver soon after the iPhone joins, so this stays short.
     var networkPollInterval: Duration = .seconds(1)
+    var joinVerificationTimeout: Duration = .seconds(8)
     var linkedAnnouncementInterval: TimeInterval = 15
 
     static func standard(
@@ -249,16 +250,32 @@ final class PushTransferSession: ObservableObject {
     /// with "Connection failed"; joining here keeps the app in the foreground.
     func joinCameraNetwork() async {
         guard let network = joinableCameraNetwork, networkJoin != .joining else { return }
+        let generation = bringUpGeneration
         networkJoin = .joining
         let outcome: NetworkJoin
         do {
+            try Task.checkCancellation()
             try await dependencies.joinCameraNetwork()
-            outcome = .idle
+            try Task.checkCancellation()
+            // iOS may accept a Wi-Fi configuration before the camera is reachable.
+            // The existing network watcher can also bring up the session during this wait.
+            let deadline = ContinuousClock.now + dependencies.joinVerificationTimeout
+            while generation == bringUpGeneration, phase == .waitingForCameraNetwork,
+                  dependencies.localAddress(dependencies.cameraHost) == nil, ContinuousClock.now < deadline {
+                try await Task.sleep(for: dependencies.networkPollInterval)
+            }
+            outcome = dependencies.localAddress(dependencies.cameraHost) == nil
+                ? .failed("Still waiting for \(network). Check that the camera shows its Wi-Fi network, then tap Join again.")
+                : .idle
+        } catch is CancellationError {
+            if generation == bringUpGeneration { networkJoin = .idle }
+            return
         } catch {
             outcome = .failed("Could not join \(network): \(error.localizedDescription)")
         }
         // Receiving may have stopped, or found the network by itself, in the meantime.
-        guard phase == .waitingForCameraNetwork else {
+        guard generation == bringUpGeneration else { return }
+        guard !Task.isCancelled, phase == .waitingForCameraNetwork else {
             networkJoin = .idle
             return
         }
@@ -288,7 +305,7 @@ final class PushTransferSession: ObservableObject {
             return
         }
         phase = .starting
-        if case .failed = networkJoin { networkJoin = .idle }
+        networkJoin = .idle
         let relay = receiverEvents
         let receiver = PushTransferReceiver(
             configuration: .init(
@@ -344,6 +361,7 @@ final class PushTransferSession: ObservableObject {
 
     private func tearDown(sayGoodbye: Bool) {
         bringUpGeneration += 1
+        networkJoin = .idle
         networkWatchTask?.cancel()
         networkWatchTask = nil
         announcer?.stop(sayGoodbye: sayGoodbye)

@@ -74,10 +74,17 @@ enum RemoteShootingPhase: Equatable, Sendable {
 
 enum RemoteTouchMode: String, CaseIterable, Identifiable, Sendable {
     case focus
+    case exposure
     case shutter
 
     var id: String { rawValue }
-    var title: String { self == .focus ? "Touch AF" : "Touch shutter" }
+    var title: String {
+        switch self {
+        case .focus: "AF"
+        case .exposure: "AE"
+        case .shutter: "Shutter"
+        }
+    }
 }
 
 enum RemoteZoomDirection: Sendable {
@@ -127,6 +134,25 @@ final class RemoteShootingSession: ObservableObject {
     @Published private(set) var cameraState: LumixCameraState?
     @Published private(set) var controls = RemoteShootingControls()
     @Published private(set) var focusPosition: LumixFocusPosition?
+    @Published private(set) var focusAssistCenter: CGPoint?
+
+    /// Preview magnification is local. Neither the lens nor the recorded frame changes.
+    static let focusAssistScale: CGFloat = 3
+    func toggleFocusAssist() {
+        guard controls.isManualFocus, phase == .live else { return }
+        focusAssistCenter = focusAssistCenter == nil ? CGPoint(x: 0.5, y: 0.5) : nil
+        lastTouchPoint = nil
+    }
+
+    static func assistCenter(for point: CGPoint, in current: CGPoint?) -> CGPoint {
+        let scale = focusAssistScale
+        let edge = 0.5 / scale
+        func clamped(_ value: CGFloat, _ center: CGFloat?) -> CGFloat {
+            let normalized = center.map { $0 + (value - 0.5) / scale } ?? value
+            return min(1 - edge, max(edge, normalized))
+        }
+        return CGPoint(x: clamped(point.x, current?.x), y: clamped(point.y, current?.y))
+    }
     @Published private(set) var isShutterPressed = false
     @Published private(set) var isConfirmingCapture = false
     @Published private(set) var notice: RemoteShootingNotice?
@@ -134,6 +160,15 @@ final class RemoteShootingSession: ObservableObject {
     @Published private(set) var lastTouchPoint: CGPoint?
     @Published private(set) var zoomUnavailableMessage: String?
     @Published var touchMode: RemoteTouchMode = .focus
+
+    private var touchAEActive = false
+    private var processingTouch = false
+    @Published private(set) var touchAERejected = false
+
+    var allowsTouchAE: Bool { controls.supportsTouchAE && !touchAERejected }
+    var availableTouchModes: [RemoteTouchMode] {
+        allowsTouchAE ? [.focus, .exposure, .shutter] : [.focus, .shutter]
+    }
 
     private let camera: any RemoteCameraControlling
     private let coordinator: CameraModeCoordinator
@@ -222,6 +257,7 @@ final class RemoteShootingSession: ObservableObject {
     /// Ends the visit: stops the stream, stops any video recording this screen
     /// started controlling, and returns the camera to the rest of the app.
     func stop() async {
+        defer { touchAEActive = false }
         pollTask?.cancel()
         pollTask = nil
         stopContinuousActions()
@@ -244,6 +280,7 @@ final class RemoteShootingSession: ObservableObject {
             if hadStream {
                 _ = try? await gate.run { try await camera.send(.stopStream, busyRetries: 0, timeoutInterval: 3) }
             }
+            await releaseTouchAE()
         }
         coordinator.endExclusive(lease)
         self.lease = nil
@@ -275,6 +312,7 @@ final class RemoteShootingSession: ObservableObject {
                 let camera = self.camera
                 _ = try? await gate.run { try await camera.send(.stopStream, busyRetries: 0, timeoutInterval: 2) }
             }
+            if isInBackground { await releaseTouchAE() }
         }
     }
 
@@ -363,11 +401,27 @@ final class RemoteShootingSession: ObservableObject {
 
     /// Handles a tap on the live view at a point normalized to the image (0…1).
     func touch(at point: CGPoint) async {
-        guard canOperate else { return }
+        let mode = touchMode
+        guard canOperate, !processingTouch, point.x.isFinite, point.y.isFinite,
+              mode != .exposure || allowsTouchAE else { return }
+        processingTouch = true
+        defer { processingTouch = false }
+        if controls.isManualFocus, mode == .focus, phase == .live {
+            await releaseTouchAE()
+            guard canOperate, mode == touchMode, controls.isManualFocus else { return }
+            focusAssistCenter = Self.assistCenter(for: point, in: focusAssistCenter)
+            lastTouchPoint = nil
+            return
+        }
+        guard await setTouchAE(mode == .exposure) else { return }
+        guard mode == touchMode, canOperate else {
+            if mode == .exposure { await releaseTouchAE() }
+            return
+        }
         let x = Int((min(max(point.x, 0), 1) * 1000).rounded())
         let y = Int((min(max(point.y, 0), 1) * 1000).rounded())
         lastTouchPoint = CGPoint(x: Double(x) / 1000, y: Double(y) / 1000)
-        if controls.isManualFocus {
+        if controls.isManualFocus && mode != .exposure {
             // Manual focus needs no AF point: touch shutter simply releases the shutter.
             if touchMode == .shutter {
                 await capturePhoto()
@@ -383,9 +437,55 @@ final class RemoteShootingSession: ObservableObject {
                 show(LumixResultCode.message(for: reply.result), style: .warning)
                 return
             }
-            if touchMode == .shutter { await capturePhoto() }
+            if mode == .shutter, touchMode == mode, canOperate { await capturePhoto() }
         } catch {
             await handleCommandError(error)
+        }
+    }
+
+    func selectTouchMode(_ mode: RemoteTouchMode) async {
+        guard availableTouchModes.contains(mode) else { return }
+        touchMode = mode
+        focusAssistCenter = nil
+        lastTouchPoint = nil
+        if mode != .exposure { _ = await setTouchAE(false) }
+    }
+
+    /// Cleanup must not delay stream shutdown or replace a meaningful session
+    /// error. If it fails, the next AF tap must still confirm AE is off.
+    private func releaseTouchAE() async {
+        guard touchAEActive, let lease, coordinator.isValid(lease), camera.belongsToCurrentConnection else { return }
+        let camera = self.camera
+        let reply = try? await gate.run {
+            try await camera.send(.camctrl("touchae_ctrl", value: "off"), busyRetries: 0, timeoutInterval: 2)
+        }
+        if reply?.isOK == true { touchAEActive = false }
+    }
+
+    /// AE uses the normal touch grid after the camera accepts the AE selector.
+    /// A rejected selector must never fall through to an AF or shutter command.
+    private func setTouchAE(_ enabled: Bool) async -> Bool {
+        // A reconnected camera may have forgotten the selector. Reassert it
+        // before metering rather than sending an ambiguous AF point.
+        if !enabled && !touchAEActive { return true }
+        let camera = self.camera
+        do {
+            let reply = try await run {
+                try await camera.send(.camctrl("touchae_ctrl", value: enabled ? "on" : "off"), busyRetries: 1)
+            }
+            guard reply.isOK else {
+                if enabled, ["err_param", "err_non_support"].contains(reply.result) {
+                    touchAERejected = true
+                    touchMode = .focus
+                }
+                show(LumixResultCode.message(for: reply.result), style: .warning)
+                return false
+            }
+            touchAEActive = enabled
+            return true
+        } catch {
+            await handleCommandError(error)
+            return false
         }
     }
 
@@ -464,7 +564,9 @@ final class RemoteShootingSession: ObservableObject {
     }
 
     func apply(_ option: RemoteShootingSetting.Option, to setting: RemoteShootingSetting) async {
-        guard canOperate, option.isEnabled else { return }
+        guard canOperate, option.isEnabled,
+              let active = controls.settings.first(where: { $0.kind == setting.kind }),
+              active.isEnabled, active.options.contains(option) else { return }
         let kind = setting.kind
         await applySettingCommand(option.command(for: kind), description: "\(setting.title): \(option.label)") { controls in
             guard let current = controls.settings.first(where: { $0.kind == kind }), current.currentValue != nil else { return nil }
@@ -723,6 +825,7 @@ final class RemoteShootingSession: ObservableObject {
         let camera = self.camera
         var values: [RemoteShootingSetting.Kind: LumixSettingValue] = [:]
         for kind in RemoteShootingSetting.Kind.allCases {
+            if kind == .photoStyle, !kind.menuItemIDs.contains(where: { schema?.item($0) != nil }) { continue }
             if let value = try? await run({ try await camera.setting(kind.settingType) }) {
                 values[kind] = value
             }
@@ -733,7 +836,7 @@ final class RemoteShootingSession: ObservableObject {
         if let reply = try? await run({ try await camera.perform(.getInfo("lens"), timeoutInterval: 5) }) {
             lensInfo = LumixLensInfo(reply: reply) ?? lensInfo
         }
-        recomputeControls()
+        await recomputeControls()
     }
 
     private func refreshMenus(force: Bool) async {
@@ -750,10 +853,10 @@ final class RemoteShootingSession: ObservableObject {
             let parsed = LumixCurrentMenu.parse(reply.raw)
             if !parsed.entries.isEmpty { currentMenu = parsed }
         }
-        recomputeControls()
+        await recomputeControls()
     }
 
-    private func recomputeControls() {
+    private func recomputeControls() async {
         let derived = RemoteShootingControls.derive(
             schema: schema,
             currentMenu: currentMenu,
@@ -764,6 +867,12 @@ final class RemoteShootingSession: ObservableObject {
             capabilities: capabilities
         )
         if derived != controls { controls = derived }
+        if !controls.isManualFocus, focusAssistCenter != nil { focusAssistCenter = nil }
+        if !allowsTouchAE, touchMode == .exposure {
+            touchMode = .focus
+            lastTouchPoint = nil
+            await releaseTouchAE()
+        }
         if !controls.isManualFocus, focusPosition != nil { focusPosition = nil }
     }
 
@@ -783,6 +892,8 @@ final class RemoteShootingSession: ObservableObject {
             await refreshSettings(force: true)
             if !reply.isOK {
                 show(LumixResultCode.message(for: reply.result), style: .error)
+            } else if command.type == "colormode", settingValues[.photoStyle] == nil {
+                show("The camera did not confirm the Photo Style.", style: .warning)
             } else if let reported = stillReported(controls) {
                 show("The camera accepted \(description) but still reports \(reported).", style: .warning)
             } else {
@@ -839,6 +950,7 @@ final class RemoteShootingSession: ObservableObject {
     }
 
     private func stopLiveViewSource() {
+        focusAssistCenter = nil
         liveViewSource?.stop()
         liveViewSource = nil
         streamPort = nil
@@ -887,6 +999,7 @@ final class RemoteShootingSession: ObservableObject {
     }
 
     private func handleRevokedLease() {
+        touchAEActive = false
         pollTask?.cancel()
         pollTask = nil
         stopContinuousActions()
@@ -897,6 +1010,7 @@ final class RemoteShootingSession: ObservableObject {
     }
 
     private func finish(failure error: Error) async {
+        touchAEActive = false
         pollTask?.cancel()
         pollTask = nil
         stopContinuousActions()

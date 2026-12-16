@@ -113,7 +113,25 @@ struct RemoteShootingView: View {
                 Color.black
                 // Only this layer observes the per-frame feed, so a new frame
                 // redraws the picture without rebuilding menus elsewhere on screen.
-                RemoteLiveFrameLayer(feed: session.feed, imageRect: imageRect, isLive: session.phase == .live)
+                let center = session.phase == .live ? session.focusAssistCenter : nil
+                let scale = center == nil ? CGFloat(1) : RemoteShootingSession.focusAssistScale
+                RemoteLiveFrameLayer(feed: session.feed,
+                                     imageRect: CGRect(origin: .zero, size: imageRect.size),
+                                     isLive: session.phase == .live)
+                    .frame(width: imageRect.width, height: imageRect.height, alignment: .topLeading)
+                    .scaleEffect(scale)
+                    .offset(x: (0.5 - (center?.x ?? 0.5)) * scale * imageRect.width,
+                            y: (0.5 - (center?.y ?? 0.5)) * scale * imageRect.height)
+                    .frame(width: imageRect.width, height: imageRect.height)
+                    .clipped()
+                    .offset(x: imageRect.minX, y: imageRect.minY)
+                if center != nil {
+                    Label("3× preview", systemImage: "plus.magnifyingglass")
+                        .font(.caption.bold()).padding(6)
+                        .background(.black.opacity(0.7), in: Capsule())
+                        .padding(8)
+                        .allowsHitTesting(false)
+                }
                 if let point = session.lastTouchPoint, session.phase == .live {
                     Circle()
                         .stroke(Color.yellow, lineWidth: 2)
@@ -223,6 +241,7 @@ struct RemoteShootingView: View {
                 }
                 .padding(.horizontal)
             }
+            .accessibilityIdentifier("remote-settings")
             if !session.controls.hasCameraMenus, !session.controls.settings.isEmpty {
                 Text("This camera did not provide its settings menu, so settings are shown read-only.")
                     .font(.caption2)
@@ -342,20 +361,23 @@ struct RemoteShootingView: View {
             if let message = session.zoomUnavailableMessage {
                 Text(message).font(.caption2).foregroundStyle(.white.opacity(0.7))
             }
-            HStack(alignment: .center) {
-                Picker("Touch", selection: $session.touchMode) {
-                    ForEach(RemoteTouchMode.allCases) { mode in
-                        Text(mode == .focus ? "AF" : "Shutter").tag(mode)
+            HStack(alignment: .center, spacing: 6) {
+                Picker("Touch", selection: Binding(
+                    get: { session.touchMode },
+                    set: { mode in Task { await session.selectTouchMode(mode) } }
+                )) {
+                    ForEach(session.availableTouchModes) { mode in
+                        Text(mode == .focus && session.controls.isManualFocus ? "Assist" : mode.title).tag(mode)
                     }
                 }
                 .pickerStyle(.segmented)
-                .frame(width: 130)
+                .frame(width: session.allowsTouchAE ? 168 : 130)
                 .accessibilityLabel("Touch action")
                 .accessibilityIdentifier("remote-touch-mode")
 
-                Spacer()
+                Spacer(minLength: 0)
                 shutterButton
-                Spacer()
+                Spacer(minLength: 0)
 
                 Button {
                     Task { await session.toggleVideoRecording() }
@@ -365,7 +387,7 @@ struct RemoteShootingView: View {
                         .foregroundStyle(.red, .white.opacity(0.9))
                 }
                 .disabled(!session.canOperate)
-                .frame(width: 130, alignment: .trailing)
+                .frame(minWidth: 44, maxWidth: session.allowsTouchAE ? 168 : 130, alignment: .trailing)
                 .accessibilityLabel(session.isRecordingVideo ? "Stop video" : "Record video")
                 .accessibilityIdentifier("remote-video-button")
             }
@@ -418,7 +440,19 @@ struct RemoteShootingView: View {
                            press: { session.startFocusRepeat(.near, fast: true) }, release: { session.stopFocusRepeat() })
                 holdButton("Near", systemImage: "chevron.backward", identifier: "remote-focus-near",
                            press: { session.startFocusRepeat(.near, fast: false) }, release: { session.stopFocusRepeat() })
-                Text("MF").font(.caption.bold()).foregroundStyle(.white)
+                Button {
+                    Task {
+                        if session.touchMode != .focus { await session.selectTouchMode(.focus) }
+                        session.toggleFocusAssist()
+                    }
+                } label: {
+                    Label(session.focusAssistCenter == nil ? "3×" : "1×", systemImage: "magnifyingglass")
+                        .font(.caption.bold()).frame(minWidth: 48, minHeight: 44)
+                }
+                .foregroundStyle(session.focusAssistCenter == nil ? Color.white : .yellow)
+                .accessibilityLabel(session.focusAssistCenter == nil ? "Magnify preview" : "Show full preview")
+                .accessibilityIdentifier("remote-mf-assist")
+                .disabled(session.phase != .live)
                 holdButton("Far", systemImage: "chevron.forward", identifier: "remote-focus-far",
                            press: { session.startFocusRepeat(.far, fast: false) }, release: { session.stopFocusRepeat() })
                 holdButton("Far", systemImage: "chevron.forward.2", identifier: "remote-focus-far-fast",
@@ -482,23 +516,25 @@ private struct RemoteLiveFrameLayer: View {
 
     var body: some View {
         if let frame = feed.frame {
-            Image(decorative: frame.image, scale: 1)
-                .resizable()
-                .frame(width: imageRect.width, height: imageRect.height)
-                .offset(x: imageRect.minX, y: imageRect.minY)
-                .opacity(isLive ? 1 : 0.45)
-                .allowsHitTesting(false)
-            ForEach(Array(frame.metadata.afFrames.enumerated()), id: \.offset) { _, af in
-                let x0 = imageRect.minX + CGFloat(af.x0) / 1000 * imageRect.width
-                let y0 = imageRect.minY + CGFloat(af.y0) / 1000 * imageRect.height
-                let width = max(4, CGFloat(af.x1 - af.x0) / 1000 * imageRect.width)
-                let height = max(4, CGFloat(af.y1 - af.y0) / 1000 * imageRect.height)
-                Rectangle()
-                    .stroke(Color(red: Double(af.red) / 255, green: Double(af.green) / 255, blue: Double(af.blue) / 255),
-                            lineWidth: 2)
-                    .frame(width: width, height: height)
-                    .position(x: x0 + width / 2, y: y0 + height / 2)
+            ZStack(alignment: .topLeading) {
+                Image(decorative: frame.image, scale: 1)
+                    .resizable()
+                    .frame(width: imageRect.width, height: imageRect.height)
+                    .offset(x: imageRect.minX, y: imageRect.minY)
+                    .opacity(isLive ? 1 : 0.45)
                     .allowsHitTesting(false)
+                ForEach(Array(frame.metadata.afFrames.enumerated()), id: \.offset) { _, af in
+                    let x0 = imageRect.minX + CGFloat(af.x0) / 1000 * imageRect.width
+                    let y0 = imageRect.minY + CGFloat(af.y0) / 1000 * imageRect.height
+                    let width = max(4, CGFloat(af.x1 - af.x0) / 1000 * imageRect.width)
+                    let height = max(4, CGFloat(af.y1 - af.y0) / 1000 * imageRect.height)
+                    Rectangle()
+                        .stroke(Color(red: Double(af.red) / 255, green: Double(af.green) / 255, blue: Double(af.blue) / 255),
+                                lineWidth: 2)
+                        .frame(width: width, height: height)
+                        .position(x: x0 + width / 2, y: y0 + height / 2)
+                        .allowsHitTesting(false)
+                }
             }
         }
     }

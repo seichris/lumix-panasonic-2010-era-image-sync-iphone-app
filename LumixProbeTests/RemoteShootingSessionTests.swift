@@ -291,6 +291,111 @@ final class RemoteShootingSessionTests: XCTestCase {
         XCTAssertEqual(session.notice?.style, .warning)
     }
 
+    func testPhotoStyleUsesPresetOnlyAndChecksReadback() async throws {
+        await camera.setSetting("colormode", "standard")
+        await session.start()
+        source.emitFrame()
+        try await waitUntil { self.session.phase == .live }
+        let style = try XCTUnwrap(session.controls.settings.first { $0.kind == .photoStyle })
+        let vivid = try XCTUnwrap(style.options.first { $0.value == "vivid" })
+        await session.apply(vivid, to: style)
+        let commands = await camera.commands
+        XCTAssertTrue(commands.contains("mode=setsetting&type=colormode&value=vivid"))
+        XCTAssertFalse(commands.contains { $0.contains("__value__") })
+        XCTAssertEqual(session.controls.settings.first { $0.kind == .photoStyle }?.currentLabel, "Vivid")
+        XCTAssertEqual(session.notice?.style, .success)
+        await camera.ignoreSetting("colormode")
+        let bw = try XCTUnwrap(style.options.first { $0.value == "bw" })
+        await session.apply(bw, to: style)
+        XCTAssertEqual(session.notice?.style, .warning)
+    }
+
+    func testTouchAEMetersWithoutReleasingShutterThenResetsForAF() async throws {
+        await session.start()
+        source.emitFrame()
+        try await waitUntil { self.session.phase == .live }
+        await session.selectTouchMode(.exposure)
+        await session.touch(at: CGPoint(x: 0.4, y: 0.6))
+        await session.selectTouchMode(.focus)
+        let commands = await camera.commands
+        XCTAssertEqual(commands.filter { $0.contains("mode=camctrl&type=touch") }, [
+            "mode=camctrl&type=touchae_ctrl&value=on",
+            "mode=camctrl&type=touch&value=400/600&value2=on",
+            "mode=camctrl&type=touchae_ctrl&value=off"
+        ])
+        XCTAssertFalse(commands.contains("mode=camcmd&value=capture"))
+    }
+
+    func testDisablingTouchAEInMenuReleasesMeteringBeforeManualAssist() async throws {
+        await camera.setSetting("focusmode", "mf")
+        await session.start()
+        source.emitFrame()
+        try await waitUntil { self.session.phase == .live }
+        await session.selectTouchMode(.exposure)
+        await session.touch(at: .zero)
+        let disabled = """
+        <camrply><result>ok</result><menuinfo><item id="menu_item_id_tch_ae" enable="no" /></menuinfo></camrply>
+        """
+        await camera.enqueue("mode=getinfo&type=curmenu", Array(repeating: disabled, count: 10))
+        try await waitUntil { await self.camera.commands.contains("mode=camctrl&type=touchae_ctrl&value=off") }
+        XCTAssertFalse(session.allowsTouchAE)
+        XCTAssertEqual(session.touchMode, .focus)
+        XCTAssertNil(session.lastTouchPoint)
+        source.emitFrame()
+        try await waitUntil { self.session.phase == .live }
+        await session.touch(at: .zero)
+        XCTAssertNotNil(session.focusAssistCenter)
+    }
+
+    func testBackgroundStopsStreamBeforeSingleBoundedAERelease() async throws {
+        let release = "mode=camctrl&type=touchae_ctrl&value=off"
+        await session.start()
+        source.emitFrame()
+        try await waitUntil { self.session.phase == .live }
+        await session.selectTouchMode(.exposure)
+        await session.touch(at: .zero)
+        await camera.enqueue(release, ["<camrply><result>err_busy</result></camrply>"])
+        await session.setAppActive(false)
+        let commands = await camera.commands
+        let streamIndex = try XCTUnwrap(commands.lastIndex(of: LumixCommand.stopStream.description))
+        XCTAssertLessThan(streamIndex, try XCTUnwrap(commands.firstIndex(of: release)))
+        XCTAssertEqual(commands.filter { $0 == release }.count, 1)
+        let timeout = await camera.releaseTimeout
+        XCTAssertEqual(timeout, 2)
+        XCTAssertEqual(session.phase, .paused(.appInBackground))
+    }
+
+    func testUnsupportedTouchAEStopsBeforeSendingAPoint() async throws {
+        await camera.enqueue("mode=camctrl&type=touchae_ctrl&value=on", ["<camrply><result>err_non_support</result></camrply>"])
+        await session.start()
+        source.emitFrame()
+        try await waitUntil { self.session.phase == .live }
+        await session.selectTouchMode(.exposure)
+        await session.touch(at: .zero)
+        let commands = await camera.commands
+        XCTAssertFalse(commands.contains { $0.contains("type=touch&") })
+        XCTAssertFalse(session.allowsTouchAE)
+        XCTAssertEqual(session.touchMode, .focus)
+    }
+
+    func testManualFocusAssistClampsThePreviewAndLeavesTheCameraAlone() async throws {
+        await camera.setSetting("focusmode", "mf")
+        await session.start()
+        source.emitFrame()
+        try await waitUntil { self.session.phase == .live }
+        await session.touch(at: CGPoint(x: 0, y: 1))
+        let center = try XCTUnwrap(session.focusAssistCenter)
+        XCTAssertEqual(center.x, 1.0 / 6, accuracy: 0.001)
+        XCTAssertEqual(center.y, 5.0 / 6, accuracy: 0.001)
+        await session.touch(at: CGPoint(x: 1, y: 0))
+        let moved = try XCTUnwrap(session.focusAssistCenter)
+        XCTAssertEqual(moved.x, 1.0 / 3, accuracy: 0.001)
+        session.toggleFocusAssist()
+        XCTAssertNil(session.focusAssistCenter)
+        let commands = await camera.commands
+        XCTAssertFalse(commands.contains { $0.contains("mode=camctrl&type=touch") || $0.contains("value=capture") })
+    }
+
     func testUnsupportedZoomIsReportedOnce() async throws {
         await camera.enqueue("mode=camcmd&value=tele-normal", ["<camrply><result>err_non_support</result></camrply>"])
         await session.start()
@@ -398,6 +503,7 @@ actor ScriptedRemoteCamera: RemoteCameraControlling {
     private nonisolated let token: CameraConnectionToken
 
     private(set) var commands: [String] = []
+    private(set) var releaseTimeout: TimeInterval?
     private var overrides: [String: [String]] = [:]
     private var mode = "play"
     private var remaining = 100
@@ -438,6 +544,7 @@ actor ScriptedRemoteCamera: RemoteCameraControlling {
             throw LumixError.http(503, "<HTML><HEAD><TITLE>503 Service Temporarily Overloaded</TITLE></HEAD></HTML>")
         }
         let key = command.description
+        if command == .camctrl("touchae_ctrl", value: "off") { releaseTimeout = timeoutInterval }
         commands.append(key)
         if var queued = overrides[key], !queued.isEmpty {
             let reply = queued.removeFirst()
@@ -483,7 +590,8 @@ actor ScriptedRemoteCamera: RemoteCameraControlling {
             with: "<item id=\"menu_item_id_sensitivity_800\" title_id=\"t_iso_400\" cmd_mode=\"setsetting\" cmd_type=\"iso\" cmd_value=\"800\" />\n<item id=\"menu_item_id_sensitivity_400\""
         )
         case ("getinfo", "curmenu"?, _):
-            return "<camrply><result>ok</result><menuinfo><item id=\"menu_item_id_f_and_ss\" enable=\"yes\" />" +
+            return "<camrply><result>ok</result><menuinfo><item id=\"menu_item_id_tch_ae\" enable=\"yes\" />" +
+                "<item id=\"menu_item_id_f_and_ss\" enable=\"yes\" />" +
                 "<item id=\"menu_item_id_sensitivity\" enable=\"yes\" value=\"\(settings["iso"] ?? "")\" /></menuinfo></camrply>"
         case ("getinfo", "lens"?, _): return "ok,2304/256,768/256,3584/256,-1536/256,0,on,32,12,on,128/1024,on"
         default:

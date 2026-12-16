@@ -109,6 +109,13 @@ Remote shooting is built from the Image App protocol as documented by libgphoto2
 | Aperture and shutter in A/S/M | Work on GM1S: each mode is recognized from `curmenu`, and aperture (`focal`) and shutter (`shtrspeed`) values are accepted and read back. In M, `getinfo&type=lens` reports `16384/256` (Bulb) as the slowest shutter speed; the app keeps the timed speeds down to 60 s and does not offer Bulb |
 | Reconnect after the camera's Wi‑Fi drops | Needs GM1S validation |
 | Power zoom | Needs validation with a power-zoom lens |
+| Photo Style | Simulated only. Select an advertised preset on each camera, compare the body display and readback, and check that custom adjustments survive. |
+| Touch AE | Simulated only. Check that tapping bright and dark areas changes metering, takes no photo and leaves AF usable when switching back. |
+| MF assist | The phone magnifies the live preview locally. Check near/far movement and the preview crop on a live GM1 and GM1S. |
+
+## Deletion from the card
+
+Hardware support is unverified. Use a spare or backed-up card. Check the camera's service description for `DestroyObject`, per-format delete permissions and the selected item's restriction flag. If any of these checks fail, the delete button should stay hidden. Check cancellation first, then delete a disposable JPEG and a JPEG + RAW pair separately. Compare the refreshed gallery with the files on the card, including a protected item and neighboring photos. Confirm that existing imports remain intact.
 
 ## Location writing and clock validation
 

@@ -80,6 +80,7 @@ final class CameraGeotagWriterTests: XCTestCase {
         await camera.override("startsenddata", with: ["<camrply><result>ok</result></camrply>"])
         let writer = makeWriter()
         await writer.run(try selection())
+        XCTAssertNil(writer.verificationPeriod)
         guard case let .failed(message) = writer.phase else { return XCTFail("Expected failure, got \(writer.phase)") }
         XCTAssertTrue(message.contains("refused"))
         let requests = await camera.requests
@@ -96,6 +97,25 @@ final class CameraGeotagWriterTests: XCTestCase {
         XCTAssertTrue(message.contains("rejected the uploaded track"))
         let requests = await camera.requests
         XCTAssertFalse(requests.contains { $0.contains("add_location_data") })
+    }
+
+    func testAmbiguousStartReplyPreservesVerificationButExplicitRejectionDoesNot() async throws {
+        let start = "mode=camctrl&type=add_location_data&value=start"
+        let period = try selection()
+        for reply in ["", "<camrply>", "unexpected"] {
+            await camera.override(start, with: [reply])
+            let writer = makeWriter()
+            await writer.run(period)
+            guard case let .failed(message) = writer.phase else { return XCTFail("Expected an uncertain write") }
+            XCTAssertTrue(message.contains("did not confirm"))
+            XCTAssertEqual(writer.verificationPeriod, period.period)
+        }
+        await camera.override(start, with: ["<camrply><result>err_param</result></camrply>"])
+        let writer = makeWriter()
+        await writer.run(period)
+        XCTAssertNil(writer.verificationPeriod)
+        let commands = await camera.requests
+        XCTAssertEqual(commands.filter { $0 == start }.count, 4)
     }
 
     func testCameraErrorStateIsReportedAsAFailure() async throws {
@@ -116,6 +136,7 @@ final class CameraGeotagWriterTests: XCTestCase {
         await run.value
 
         guard case let .cancelled(message) = writer.phase else { return XCTFail("Expected cancelled, got \(writer.phase)") }
+        XCTAssertEqual(writer.verificationPeriod, selection.period)
         XCTAssertTrue(message.contains("Some photos may already contain locations"))
         let requests = await camera.requests
         XCTAssertTrue(requests.contains("mode=camctrl&type=add_location_data&value=abort"))
@@ -131,6 +152,7 @@ final class CameraGeotagWriterTests: XCTestCase {
         writer.cancel()
         await run.value
         guard case let .cancelled(message) = writer.phase else { return XCTFail("Expected cancelled, got \(writer.phase)") }
+        XCTAssertNil(writer.verificationPeriod)
         XCTAssertTrue(message.contains("No photos were changed"))
         let requests = await camera.requests
         XCTAssertFalse(requests.contains { $0.contains("add_location_data") })
@@ -186,7 +208,9 @@ final class CameraGeotagWriterTests: XCTestCase {
     func testUnansweredProgressFailsHonestly() async throws {
         await camera.setProgressFailures(true)
         let writer = makeWriter()
-        await writer.run(try selection())
+        let track = try selection()
+        await writer.run(track)
+        XCTAssertEqual(writer.verificationPeriod, track.period)
         guard case let .failed(message) = writer.phase else { return XCTFail("Expected failure, got \(writer.phase)") }
         XCTAssertTrue(message.contains("check the photos"))
     }

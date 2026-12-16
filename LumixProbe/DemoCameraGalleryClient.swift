@@ -2,17 +2,34 @@ import Foundation
 import UIKit
 
 actor DemoCameraGalleryClient: CameraGalleryClient {
-    private let total: Int
+    private var items: [LumixPhoto]
 
     init(total: Int = 25) {
-        self.total = total
+        items = (0..<max(total, 0)).map(Self.photo)
     }
 
-    func prepareForBrowsing() async throws -> Int { total }
+    func prepareForBrowsing() async throws -> Int { items.count }
+
+    func supportsObjectRemoval() async -> Bool { true }
+
+    func fetchCapabilities() async throws -> CameraCapabilities {
+        let action = CameraContentAction(type: "delete", enabled: true, operatingSystem: nil,
+                                         player: nil, playerFunctions: [])
+        return CameraCapabilities(model: "Demo", version: nil, date: nil, entries: [
+            CameraCapabilityEntry(mimeType: "image/jpeg", panasonicProfiles: ["CAM_ORG"], actions: [action]),
+            CameraCapabilityEntry(mimeType: "application/octet-stream", panasonicProfiles: ["CAM_RAW"], actions: [action])
+        ])
+    }
+
+    func removeFromCard(_ photo: LumixPhoto) async throws {
+        guard let index = items.firstIndex(of: photo) else { throw CameraDeletion.Failure.changed }
+        items.remove(at: index)
+    }
 
     func browsePhotos(start: Int, count: Int) async throws -> LumixPhotoPage {
+        let total = items.count
         let upperBound = min(total, start + count)
-        let photos = start < upperBound ? (start..<upperBound).map(Self.photo) : []
+        let photos = start < upperBound ? Array(items[start..<upperBound]) : []
         return LumixPhotoPage(
             startIndex: start,
             numberReturned: photos.count,
@@ -60,7 +77,11 @@ actor DemoCameraGalleryClient: CameraGalleryClient {
         return LumixPhoto(
             itemID: itemID,
             title: "Demo scene \(sequence)",
-            resources: [thumbnail, original, raw]
+            resources: [thumbnail, original, raw].map { resource in
+                var copy = resource
+                copy.allowsObjectRemoval = true
+                return copy
+            }
         )
     }
 

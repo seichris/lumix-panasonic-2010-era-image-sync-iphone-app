@@ -152,6 +152,8 @@ struct LumixResource: Identifiable, Hashable, Sendable {
     let bitrate: Int?
     let chapterList: String?
     let captureDate: Date?
+    /// Only an explicitly unrestricted DIDL item can be removed by a control point.
+    var allowsObjectRemoval = false
 
     init(
         itemID: String?,
@@ -165,7 +167,8 @@ struct LumixResource: Identifiable, Hashable, Sendable {
         size: Int64? = nil,
         bitrate: Int? = nil,
         chapterList: String? = nil,
-        captureDate: Date? = nil
+        captureDate: Date? = nil,
+        allowsObjectRemoval: Bool = false
     ) {
         self.itemID = itemID
         self.title = title
@@ -179,6 +182,7 @@ struct LumixResource: Identifiable, Hashable, Sendable {
         self.bitrate = bitrate
         self.chapterList = chapterList
         self.captureDate = captureDate
+        self.allowsObjectRemoval = allowsObjectRemoval
     }
 
     var id: String {
@@ -570,7 +574,9 @@ actor LumixClient {
     /// Sends one `cam.cgi` command and parses the camera's reply. Camera result
     /// codes (such as `err_busy`) are returned to the caller, not thrown.
     func perform(_ command: LumixCommand, timeoutInterval: TimeInterval? = nil) async throws -> LumixCommandReply {
-        let response = try await cameraGET(command.queryItems, timeoutInterval: timeoutInterval)
+        // An AE release during suspension must not enter the HTTP 503 retry loop.
+        let releaseAE = command == .camctrl("touchae_ctrl", value: "off")
+        let response = try await cameraGET(command.queryItems, timeoutInterval: timeoutInterval, singleAttempt: releaseAE)
         return LumixCommandReply.parse(response.data)
     }
 
@@ -663,6 +669,24 @@ actor LumixClient {
             throw LumixError.missingBrowseResult
         }
         return photo
+    }
+
+    func supportsObjectRemoval() async -> Bool {
+        guard let request = try? CameraDeletion.serviceRequest(host: host),
+              let reply = try? await send(request, singleAttempt: true) else { return false }
+        return CameraDeletion.advertisesRemoval(reply.data)
+    }
+
+    func removeFromCard(_ photo: LumixPhoto) async throws {
+        let capabilities = try await fetchCapabilities()
+        guard capabilities.allowsRemoval(of: photo), await supportsObjectRemoval() else {
+            throw CameraDeletion.Failure.unavailable
+        }
+        try await CameraDeletion.remove(photo, host: host, read: { id in
+            try await self.performBrowse(objectID: id, flag: .metadata, start: 0, count: 1)
+        }, sendOnce: { request in
+            try await self.send(request, singleAttempt: true)
+        })
     }
 
     func makeAVCHDPlaybackSession(
@@ -807,7 +831,8 @@ actor LumixClient {
 
     private func cameraGET(
         _ queryItems: [URLQueryItem],
-        timeoutInterval: TimeInterval? = nil
+        timeoutInterval: TimeInterval? = nil,
+        singleAttempt: Bool = false
     ) async throws -> LumixHTTPResponse {
         var components = URLComponents()
         components.scheme = "http"
@@ -819,17 +844,19 @@ actor LumixClient {
         if let timeoutInterval {
             request.timeoutInterval = timeoutInterval
         }
-        return try await send(request)
+        return try await send(request, singleAttempt: singleAttempt)
     }
 
-    private func send(_ request: URLRequest) async throws -> LumixHTTPResponse {
-        let maximumAttempts = 5
+    private func send(_ request: URLRequest, singleAttempt: Bool = false) async throws -> LumixHTTPResponse {
+        let maximumAttempts = singleAttempt ? 1 : 5
 
         for attempt in 0..<maximumAttempts {
             // Check before every attempt, including 503 retries, and again after the
             // reply: neither a request nor its result may cross into a newer connection.
             try ensureCurrentConnection()
-            let (data, response) = try await session.data(for: request, delegate: CameraControlRedirects.shared)
+            try Task.checkCancellation()
+            let (data, response) = try await session.data(for: request, delegate: singleAttempt
+                ? CameraControlRedirects.denied : CameraControlRedirects.shared)
             try ensureCurrentConnection()
             guard let http = response as? HTTPURLResponse else { throw LumixError.nonHTTPResponse }
             let headers = http.allHeaderFields.reduce(into: [String: String]()) { result, header in
@@ -859,6 +886,7 @@ actor LumixClient {
 
 final class CameraControlRedirects: NSObject, URLSessionTaskDelegate {
     static let shared = CameraControlRedirects()
+    static let denied = CameraControlRedirects()
 
     static func allows(_ destination: URL, from source: URL) -> Bool {
         destination.scheme?.lowercased() == "http" && destination.user == nil && destination.password == nil &&
@@ -867,7 +895,7 @@ final class CameraControlRedirects: NSObject, URLSessionTaskDelegate {
 
     func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
                     newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
-        guard let source = task.originalRequest?.url, let destination = request.url,
+        guard self !== Self.denied, let source = task.originalRequest?.url, let destination = request.url,
               Self.allows(destination, from: source) else {
             completionHandler(nil)
             return
@@ -1880,6 +1908,7 @@ final class DIDLParser: NSObject, XMLParserDelegate {
     }
 
     private var itemID: String?
+    private var allowsObjectRemoval = false
     private var title: String?
     private var itemClass: String?
     private var captureDate: Date?
@@ -1905,6 +1934,8 @@ final class DIDLParser: NSObject, XMLParserDelegate {
         currentText = ""
         if elementName == "item" {
             itemID = attributeDict["id"]
+            allowsObjectRemoval = ["0", "false"].contains(attributeDict["restricted"]?.lowercased() ?? "")
+                && attributeDict["refID"] == nil
             title = nil
             itemClass = nil
             captureDate = nil
@@ -1952,7 +1983,8 @@ final class DIDLParser: NSObject, XMLParserDelegate {
                     size: pending.attributes["size"].flatMap(Int64.init),
                     bitrate: pending.attributes["bitrate"].flatMap(Int.init),
                     chapterList: chapterList,
-                    captureDate: captureDate
+                    captureDate: captureDate,
+                    allowsObjectRemoval: allowsObjectRemoval
                 )
             })
             pendingResources = []
@@ -2007,6 +2039,9 @@ private extension String {
             .replacingOccurrences(of: "&amp;", with: "&")
     }
 
+}
+
+extension String {
     var xmlEscaped: String {
         replacingOccurrences(of: "&", with: "&amp;")
             .replacingOccurrences(of: "<", with: "&lt;")

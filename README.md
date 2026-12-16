@@ -88,16 +88,22 @@ The protocol is unofficial and can vary by camera model and firmware. Real GM1S 
 
 Remaining physical checks are tracked separately: [remote shooting (#30)](https://github.com/seichris/lumix-panasonic-2010-era-image-sync-iphone-app/issues/30), [location writing and clock (#31)](https://github.com/seichris/lumix-panasonic-2010-era-image-sync-iphone-app/issues/31), and [receiving photos (#32)](https://github.com/seichris/lumix-panasonic-2010-era-image-sync-iphone-app/issues/32). Burst, manual-focus movement, power zoom, interruption cases, daylight saving, and distribution-build receiving are not all qualified yet.
 
+## Delete selected camera items
+
+On iPhone or Mac, select items in the gallery. The trash button appears only if the camera advertises deletion and permits removal of every selected original. Review the filenames before confirming **Delete from Camera**. A JPEG and its paired RAW are one camera item. This permanently deletes both originals from the card. Imported copies stay on your device. Importing never triggers deletion.
+
+The app rechecks each item before sending the request, checks the card afterward and reloads the gallery. If the camera stops responding, the app stops the batch. Check the card before trying again. Camera support still needs testing with a spare or backed-up card.
+
 ## Remote shooting
 
 On the home screen tap **Shoot from your iPhone**, or switch the connected camera screen to **Live view**. Retro LUMIX Sync asks the camera for remote control (accept the request on the camera if it asks), switches it to recording mode, and shows the camera's UDP live view.
 
 - **Shutter:** tap to take one photo, or touch and hold for burst shooting when the camera's drive mode is set to burst. A photo is reported as saved only after the camera shows card activity or a lower remaining-shot count; an accepted shutter command alone is not treated as proof.
 - **Video:** start and stop recording on the camera's card.
-- **Touch:** in **AF** mode a tap moves the camera's AF area; in **Shutter** mode a tap focuses at that point and takes a photo.
+- In **AF** mode, tap to move the focus area. In **Shutter** mode, tap to focus and take a photo. When the camera offers **AE**, tap to meter exposure without taking a photo.
 - **Zoom:** shown only when the camera lists its power-zoom commands and the lens reports a focal-length range.
-- **Manual focus:** near/far buttons appear in MF focus mode and show the position the camera reports.
-- **Settings:** shutter speed and aperture follow the mode dial (A, S, or M). ISO, exposure compensation, white balance, drive mode, focus mode, AF area, and focus peaking list only the values the camera's own menu offers, with values the current mode disables shown as unavailable. If a camera does not provide its menu, current values are shown read-only.
+- In **manual focus**, the Near and Far buttons adjust focus and the phone shows the position the camera reports. In **Assist**, tap the live picture to magnify it 3×. Tap again to recenter or tap **1×** to return to the full frame. Magnification only affects the preview on the phone.
+- **Shutter speed and aperture** follow the mode dial (A, S, or M). ISO, exposure compensation, white balance, Photo Style presets, drive mode, focus mode, AF area, and focus peaking list only the values the camera's own menu offers, with values the current mode disables shown as unavailable. If a camera does not provide its menu, current values are shown read-only.
 
 Only one part of the app controls the camera's mode at a time. Opening or refreshing the gallery waits while remote shooting holds the camera in recording mode, and when you return to the gallery it switches the camera back to playback and reloads so new photos appear. Requests that belong to an earlier connection are refused, so a slow command cannot reach a camera that joined afterwards at the same address.
 
@@ -138,6 +144,8 @@ Cameras that support it can write the recorded track into the photos on their ow
 Retro LUMIX Sync uploads the track and asks the camera to write. The camera chooses the photos by comparing each photo's capture time on its own clock with the track. Panasonic excludes photos that already contain location information, AVCHD videos, photos taken after the upload, and photos taken while the clock was not set. The app cannot choose individual photos, and RAW and RAW+JPEG behavior has not been verified.
 
 Writing changes the original files on the card and cannot be undone from the app; use a backed-up or disposable card the first time. A "finished" report comes from the camera itself and is not treated as proof: **Check photos in this period** reads the original JPEGs back from the card and compares their GPS data with the track.
+
+A stopped or interrupted write can leave some photos changed. Wait for the camera to finish writing before checking. If the original connection is still available, the app can check the same period. Use a card reader to check RAW files or to verify photos after a connection change.
 
 ### Set the camera clock
 
