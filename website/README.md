@@ -23,3 +23,7 @@ The build generates the index, navigation, article pages, structured data and si
 - Check [Panasonic’s model and release history](https://av.jpn.support.panasonic.com/support/global/cs/soft/image_app/) and [iOS instructions](https://av.jpn.support.panasonic.com/support/global/cs/soft/image_app/dsc/ios/index.html) separately from the app’s hardware results. The model pages link to the original manuals or support pages.
 - Edit `guides.js` for guides and `build.js` for shared templates. The directory enhances ordinary links with a local search field. The static build adds no analytics scripts. Cloudflare can inject its own Web Analytics beacon in production.
 - `bash artwork.sh` regenerates the optimized WebP files from the app icons and screenshots using cwebp. The coast scene is an AI-generated illustration, separate from the app screenshots. The download badge is [Apple’s US App Store artwork](https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83). DM Sans is self-hosted from @fontsource-variable/dm-sans 5.3.1 with its [OFL license](public/dm-sans-license.txt).
+
+## Camera icon gallery
+
+The gallery at `/app-icons/` uses the checked-in `icons.tsv` catalog and the WebP previews in `public/icons/`. After an icon change, run `./icon-artwork.sh` on macOS with Swift and cwebp installed. It exports the picker’s model names and labels and generates the website images locally. Run `npm test` to check every camera page and the gallery. The static website build itself only needs Node.

@@ -5,6 +5,7 @@ import { mkdtempSync, readFileSync, cpSync, rmSync, existsSync, writeFileSync } 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { cameras } from './cameras.js'
+import { icons } from './icons.js'
 import { guides } from './guides.js'
 import { posts, parsePost } from './blog.js'
 
@@ -13,7 +14,7 @@ function build(t, origin, fixture) {
   t.after(() => rmSync(tmp, { recursive:true, force:true }))
   const cwd = join(tmp,'site')
   cpSync('../COMPATIBILITY.md', join(tmp,'COMPATIBILITY.md'))
-  for (const file of ['build.js','cameras.js','guides.js','blog.js','posts','public']) cpSync(file,join(cwd,file),{ recursive:true })
+  for (const file of ['build.js','icons.js','icons.tsv','cameras.js','guides.js','blog.js','posts','public']) cpSync(file,join(cwd,file),{ recursive:true })
   if (fixture) writeFileSync(join(cwd,'posts/test-fixture.json'),JSON.stringify(fixture))
   execFileSync(process.execPath,['build.js'],{ cwd, env:{...process.env, SITE_URL:origin} })
   return path => readFileSync(join(cwd,'dist',path,path.endsWith('/') ? 'index.html' : ''),'utf8')
@@ -25,7 +26,7 @@ test('published site has unique canonical pages, crawlable links and local asset
   const sitemap = read('/sitemap.xml')
   const urls = Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g), m => m[1])
   const paths = new Set(urls.map(url => new URL(url).pathname))
-  assert.equal(paths.size, 3 + cameras.length + guides.length + (posts.length ? posts.length + 1 : 0))
+  assert.equal(paths.size, 4 + cameras.length + guides.length + (posts.length ? posts.length + 1 : 0))
   assert.equal(urls.length, paths.size)
   assert.ok(read('/robots.txt').includes('Sitemap: ' + origin + '/sitemap.xml'))
   assert.match(read('/404.html'), /noindex/)
@@ -98,4 +99,23 @@ test('post data cannot introduce markup, unsafe links or invalid dates into meta
     {sections:[]}, {links:[...valid.links, {label:'Link',href:'javascript:alert(1)'}]}
   ]) assert.throws(()=>parsePost('field-notes.json',{...valid,...change}))
   assert.throws(()=>parsePost('../index.json',valid))
+})
+
+test('all iPhone icons appear in the catalog and on the right camera pages', t => {
+  const read = build(t, 'https://camera.example')
+  const gallery = read('/app-icons/')
+  assert.equal(icons.length, 121)
+  assert.equal(new Set(icons.map(i => i.id)).size, icons.length)
+  assert.equal(gallery.match(/data-icon="/g).length, icons.length)
+  assert.ok(read('/').includes('href="/app-icons/"'))
+  for (const camera of cameras) {
+    const family = read(camera.path)
+    const options = icons.filter(i => i.camera === camera)
+    assert.ok(options.length, camera.id)
+    assert.equal(family.match(/src="\/icons\//g).length, options.length)
+    for (const { id } of options) {
+      assert.ok(family.includes('/icons/' + id + '.webp'))
+      assert.ok(gallery.includes('/icons/' + id + '.webp'))
+    }
+  }
 })
