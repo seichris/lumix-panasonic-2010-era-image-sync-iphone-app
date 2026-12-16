@@ -1,0 +1,52 @@
+{
+  "title": "Turn a LUMIX GX85 time lapse into an MP4",
+  "description": "If your GX85 card contains hundreds of stills and no movie, use Time Lapse Video in playback. You can work out the running time before making the file.",
+  "published": "2026-12-16",
+  "image": "/images/GX80.webp",
+  "alt": "Panasonic LUMIX DMC-GX80 camera illustration",
+  "sections": [
+    {
+      "heading": "Find the picture group",
+      "paragraphs": [
+        "Time Lapse Shot records photographs at intervals. Time Lapse Video joins a group of those photographs into a movie. You can leave the camera after the last exposure and make the movie later from the playback menu.",
+        "On the GX85, open Playback → Time Lapse Video, then use left or right to choose the group and confirm with MENU/SET. If the group is missing, check whether the frames came from the camera’s Time Lapse Shot feature. A folder of manually shot stills won’t automatically become a selectable group."
+      ]
+    },
+    {
+      "heading": "Choose the speed with a little arithmetic",
+      "paragraphs": [
+        "Divide the number of pictures by the playback frame rate. For example, 300 frames at 30 frames per second give you 10 seconds of finished video. At 15 frames per second the same pictures last 20 seconds. Use a rate offered for your selected recording quality.",
+        "The interval between exposures controls how much real time you captured. The playback rate controls how quickly you see that time pass. For a sunset that feels too quick, try a lower playback rate before going out to shoot it all again."
+      ]
+    },
+    {
+      "heading": "Check direction and copy the movie",
+      "paragraphs": [
+        "Select Normal to keep the shooting order. Reverse runs it backward, which is easy to miss in a slow cloud sequence. Confirm the settings and let the camera finish creating the MP4. Play a few seconds at each end.",
+        "Look for the resulting MP4 separately from the source pictures. If your phone app lists just the stills, copy the movie with a reader. Keep the original group if you might want a different speed or edit."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "GX80 and GX85 camera guide",
+      "href": "/cameras/gx80/"
+    },
+    {
+      "label": "How to save a LUMIX GX85 4K Photo as a JPEG",
+      "href": "/blog/lumix-gx85-4k-photo-save-jpeg/"
+    },
+    {
+      "label": "Transfer LUMIX photos to a Windows PC over USB",
+      "href": "/blog/transfer-lumix-photos-windows-pc/"
+    },
+    {
+      "label": "GX85 Time Lapse Video, page 243",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQW0669_ENG.pdf#page=243"
+    },
+    {
+      "label": "GX85 frame rate and sequence settings, page 142",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQW0669_ENG.pdf#page=142"
+    }
+  ]
+}

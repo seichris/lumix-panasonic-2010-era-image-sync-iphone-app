@@ -1,0 +1,47 @@
+{
+  "title": "iPhone SD card reader not showing LUMIX photos?",
+  "description": "An absent card, an empty import screen and one missing file point to different problems. Start with the last thing you can see in Photos.",
+  "published": "2026-12-16",
+  "image": "/images/GM1.webp",
+  "alt": "Panasonic LUMIX DMC-GM1 camera illustration",
+  "sections": [
+    {
+      "heading": "The reader never appears",
+      "paragraphs": [
+        "Unlock the phone and open Photos. Check Collections for a Devices section or look for an Import tab, depending on your iOS version. These controls can appear only while a suitable device is connected.",
+        "Once you’re sure no transfer is running, unplug the adapter, wait 30 seconds and reconnect it. Try the same pause with the card itself. Apple also recommends checking for software updates and testing a second card or camera. Change one thing at a time so you know which change helped."
+      ]
+    },
+    {
+      "heading": "The card appears but the import screen is empty",
+      "paragraphs": [
+        "Think about how the pictures got onto the card. If you dragged edited JPEGs from a laptop back into a folder on the SD card, Photos may ignore them. Apple warns that camera import can skip renamed, edited or copied files.",
+        "Use a spare card with one ordinary JPEG taken and left untouched in the LUMIX. If it appears in the same reader, the previous card or its contents deserve a closer look. Copy the original card to a computer before changing any folders. Decline any request to initialize a card that holds your only copy."
+      ]
+    },
+    {
+      "heading": "Only a few pictures are missing",
+      "paragraphs": [
+        "Compare the filenames against the camera’s playback screen. A burst may be one 4K Photo file, a RAW image may need a compatible viewer, and an AVCHD clip can sit outside the still-photo folders. Check the whole card on a computer before deciding the photos are gone."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Import LUMIX photos over Wi-Fi",
+      "href": "/guides/transfer-lumix-photos-to-iphone/"
+    },
+    {
+      "label": "How to use an SD card reader with LUMIX photos on iPhone",
+      "href": "/blog/lumix-sd-card-reader-iphone/"
+    },
+    {
+      "label": "Transfer LUMIX photos to a Mac with Image Capture",
+      "href": "/blog/transfer-lumix-photos-mac/"
+    },
+    {
+      "label": "Apple’s troubleshooting steps for camera adapters",
+      "href": "https://support.apple.com/en-us/118280"
+    }
+  ]
+}

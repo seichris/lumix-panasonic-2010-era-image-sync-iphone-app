@@ -1,0 +1,52 @@
+{
+  "title": "How to transfer full-size LUMIX JPEGs over Wi-Fi",
+  "description": "If a wireless photo looks sharp on your phone but has fewer pixels than expected, check the camera’s sending size and the saved file’s dimensions.",
+  "published": "2026-12-16",
+  "image": "/images/screen-02.webp",
+  "alt": "Photo details and import format options in Retro LUMIX Sync",
+  "sections": [
+    {
+      "heading": "The camera has two opportunities to choose a size",
+      "paragraphs": [
+        "First the camera records the picture at the selected aspect ratio and picture size. Later, a wireless sending mode may make a smaller copy for the destination. Choosing Original at that second step can preserve the recorded size, but it can’t add pixels to a photo captured at a smaller setting.",
+        "For a clean comparison, take one new JPEG. Write down its dimensions from the card on a computer, or use the picture size listed for that aspect ratio in the camera manual."
+      ]
+    },
+    {
+      "heading": "Find the sending setting",
+      "paragraphs": [
+        "For Send Images While Recording on the GM1S, select the phone receiver, choose Size → Original on the camera and confirm with Set. In the GX85 manual, Panasonic describes pressing DISP. after a sending connection is established to review options. The available choices depend on the destination.",
+        "When browsing the card in Retro LUMIX Sync, open the picture and request the JPEG original. Saving a screenshot of the preview would only capture what the iPhone was displaying."
+      ]
+    },
+    {
+      "heading": "Compare the result in Photos",
+      "paragraphs": [
+        "Swipe up on the saved picture to check its pixel dimensions. In a GM1S development-build test, Size M produced 3232 × 2424 JPEGs. At Original, the received photo measured 4592 × 3448. That’s roughly twice as many pixels, even though the two versions can look similar on a phone.",
+        "Use your own card file as the reference. Matching dimensions establish resolution. To establish that every byte is identical, compare the two original files on a computer. We haven’t verified byte identity for the GM1S receiving test."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Receive JPEGs as you shoot",
+      "href": "/guides/receive-lumix-photos-as-you-shoot/"
+    },
+    {
+      "label": "How to handle duplicate LUMIX photos on iPhone",
+      "href": "/blog/duplicate-lumix-photos-iphone/"
+    },
+    {
+      "label": "Convert RW2 to JPG on a LUMIX GX85",
+      "href": "/blog/lumix-rw2-to-jpg-gx85/"
+    },
+    {
+      "label": "GX85 sending options, page 268",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQW0669_ENG.pdf#page=268"
+    },
+    {
+      "label": "GM1S hardware test results",
+      "href": "https://github.com/seichris/lumix-panasonic-2010-era-image-sync-iphone-app/blob/c3ccc0e4e8e390e58f8fd8a4762fee8ffabfc81b/COMPATIBILITY.md#L133-L150"
+    }
+  ]
+}

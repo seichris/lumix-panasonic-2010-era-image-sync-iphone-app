@@ -1,0 +1,48 @@
+{
+  "title": "How to handle duplicate LUMIX photos on iPhone",
+  "description": "A resized wireless copy, a RAW pair and a second import can look alike in the grid. Check the originals before you merge anything in Photos.",
+  "published": "2026-12-16",
+  "image": "/images/screen-01.webp",
+  "alt": "Camera gallery with photos selected for import",
+  "sections": [
+    {
+      "heading": "Compare two pictures that look identical",
+      "paragraphs": [
+        "Open each image and swipe up. Compare the capture time, filename, dimensions and file type. If one is a small JPEG received while shooting and the other is a larger file copied from the card later, the two versions may serve different purposes.",
+        "Look closely at hands, eyes or anything moving in the scene. Two consecutive frames from a burst can share a timestamp down to the second. You may prefer one expression, even if the pictures look identical as thumbnails."
+      ]
+    },
+    {
+      "heading": "Why the app may still offer an original",
+      "paragraphs": [
+        "In Receive photos as you shoot, Retro LUMIX Sync skips repeated deliveries of the same bytes. To count a received JPEG as the card original, the gallery needs to compare it with the file on the camera. Choosing a reduced sending size gives you a different file.",
+        "There’s another case that looks confusing in the opposite direction. A JPEG + RAW import keeps two resources together in one Photos item. Seeing one tile after importing a pair is expected."
+      ]
+    },
+    {
+      "heading": "Review the Duplicates collection",
+      "paragraphs": [
+        "If you’ve backed up the originals, open Photos and look under Collections → Utilities → Duplicates. Review one set and use Merge only when you’re comfortable combining those items. Confirm the number Photos shows.",
+        "If that collection is absent, Photos has no identified duplicates to show you. This doesn’t tell you whether two different-sized exports depict the same moment. Keep both until you’ve checked which one holds the detail or edits you need."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Receive JPEGs as you shoot",
+      "href": "/guides/receive-lumix-photos-as-you-shoot/"
+    },
+    {
+      "label": "How to transfer full-size LUMIX JPEGs over Wi-Fi",
+      "href": "/blog/lumix-wifi-transfer-original-size/"
+    },
+    {
+      "label": "Why a RAW and JPEG pair can appear as one photo",
+      "href": "/blog/lumix-raw-jpeg-one-photo-iphone/"
+    },
+    {
+      "label": "How Apple Photos merges duplicates",
+      "href": "https://support.apple.com/en-euro/guide/iphone/iph1978d9c23/ios"
+    }
+  ]
+}

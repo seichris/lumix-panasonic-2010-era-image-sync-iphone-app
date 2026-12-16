@@ -1,0 +1,56 @@
+{
+  "title": "Using a remote shutter on the original LUMIX LX100",
+  "description": "The DMC-LX100 can leave exposure controls off the phone screen. Set the ring and dials on the camera before you step into the picture.",
+  "published": "2026-12-16",
+  "image": "/images/LX100.webp",
+  "alt": "Panasonic LUMIX DMC-LX100 camera illustration",
+  "sections": [
+    {
+      "heading": "Why the phone can show a scene without exposure controls",
+      "paragraphs": [
+        "Panasonic’s iPhone Image App guide lists the original LX100 among the cameras that exclude remote aperture, shutter speed and exposure compensation adjustments. If the live image follows your movements, repeating the Wi-Fi setup won’t add those controls.",
+        "Check the label underneath the camera. The DC-LX100M2 has its own entry in Panasonic’s guide. The dial examples here are for the earlier DMC-LX100."
+      ]
+    },
+    {
+      "heading": "Set up a group portrait from the camera",
+      "paragraphs": [
+        "For aperture priority, move the shutter speed dial to A and turn the aperture ring to a numbered setting. For a group in two rows, try f/5.6 in good light. Check the shutter speed the camera selects. People can move even when the tripod is perfectly still.",
+        "If movement matters more, turn the aperture ring to A and pick a shutter speed on the top dial. Setting both to A gives you Program AE. Make any brightness correction with the exposure compensation dial before you leave the camera."
+      ]
+    },
+    {
+      "heading": "Rehearse the release",
+      "paragraphs": [
+        "Connect using the camera’s smartphone remote function. Put an object where you’ll stand, check the framing on the phone and take a test shot. Review the saved frame at the faces’ distance. If you can see the remote preview but the shutter won’t fire, try the physical shutter and check focus and card space.",
+        "Panasonic documents this workflow for Image App. We haven’t verified the original LX100 on hardware with Retro LUMIX Sync."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Original LX100 camera guide",
+      "href": "/cameras/lx100/"
+    },
+    {
+      "label": "Use your iPhone as a remote shutter",
+      "href": "/guides/lumix-remote-shutter-live-view/"
+    },
+    {
+      "label": "Why your LUMIX remote app has no zoom buttons",
+      "href": "/blog/lumix-power-zoom-lens-remote/"
+    },
+    {
+      "label": "Panasonic Image App vs LUMIX Sync for older cameras",
+      "href": "/blog/panasonic-image-app-vs-lumix-sync/"
+    },
+    {
+      "label": "Panasonic Image App remote controls and exceptions",
+      "href": "https://av.jpn.support.panasonic.com/support/global/cs/soft/image_app/dsc/ios/ios02.html"
+    },
+    {
+      "label": "LX100 exposure settings, page 80",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCLX100_SQW0021_ENG.pdf#page=80"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "title": "Can an iPhone open Panasonic LUMIX RW2 files?",
+  "description": "RW2 is Panasonic’s RAW file extension. Check the exact camera model against Apple’s list for your iOS version before troubleshooting a blank preview.",
+  "published": "2026-12-16",
+  "image": "/images/screen-02.webp",
+  "alt": "Photo details and import format options in Retro LUMIX Sync",
+  "sections": [
+    {
+      "heading": "Start with the camera name and iOS version",
+      "paragraphs": [
+        "Find the full model on the camera body. On the iPhone, open Settings → General → About and note the iOS version. Use the matching Apple list below and search within the page for the model number, including its final letters.",
+        "For example, Apple’s iOS 18 list includes the DMC-GM1S and DMC-GX85. Even within a camera family it’s worth checking the specific entry. A GX850 search can lead to the wrong line if you stop reading at GX85."
+      ]
+    },
+    {
+      "heading": "Separate a download problem from a viewing problem",
+      "paragraphs": [
+        "Start with one frame that has both a JPEG and an RW2 on the card. If you’re using Retro LUMIX Sync, look at the formats beside the image number. When the camera offers RAW, choose RAW alone for a new test frame. A combined import can display the JPEG for the pair and leave you wondering which original you’re seeing.",
+        "If you can copy the RW2 using a card reader but the app never offers RAW over Wi-Fi, the camera’s wireless file list is the first place to investigate. If the original reaches the phone but won’t open, check RAW decoding support in the viewer you’re using."
+      ]
+    },
+    {
+      "heading": "When you need a picture right now",
+      "paragraphs": [
+        "Send the accompanying JPEG, or use the camera’s RAW Processing menu if your model offers it. Keep the RW2 for later editing. Changing the filename extension to .jpg won’t turn the sensor data into a finished photograph."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Import LUMIX photos over Wi-Fi",
+      "href": "/guides/transfer-lumix-photos-to-iphone/"
+    },
+    {
+      "label": "Convert RW2 to JPG on a LUMIX GX85",
+      "href": "/blog/lumix-rw2-to-jpg-gx85/"
+    },
+    {
+      "label": "Why a RAW and JPEG pair can appear as one photo",
+      "href": "/blog/lumix-raw-jpeg-one-photo-iphone/"
+    },
+    {
+      "label": "Apple RAW camera list for iOS 27",
+      "href": "https://support.apple.com/en-us/127493"
+    },
+    {
+      "label": "Apple RAW camera list for iOS 26",
+      "href": "https://support.apple.com/en-hk/122870"
+    },
+    {
+      "label": "Apple RAW camera list for iOS 18",
+      "href": "https://support.apple.com/en-gb/120534"
+    }
+  ]
+}

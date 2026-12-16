@@ -1,0 +1,52 @@
+{
+  "title": "Convert RW2 to JPG on a LUMIX GX85",
+  "description": "Shot RAW only and need a JPEG for your phone? The GX85 can develop a photo on the card, with control over brightness, white balance and output size.",
+  "published": "2026-12-16",
+  "image": "/images/GX80.webp",
+  "alt": "Panasonic LUMIX DMC-GX80 camera illustration",
+  "sections": [
+    {
+      "heading": "Open RAW Processing on the camera",
+      "paragraphs": [
+        "Use the original card with the RW2 still on it and make sure there’s room for another image. On the GX85, open Playback → RAW Processing. Use the left and right controls to find the frame and press MENU/SET.",
+        "The starting values come from the shot. If the picture already looked right on the rear screen, you can keep most of them. For a quick conversion, pay particular attention to Picture Size in Setup. Choose L if you want the largest JPEG the menu offers for this frame."
+      ]
+    },
+    {
+      "heading": "Correct one problem at a time",
+      "paragraphs": [
+        "Suppose you photographed a white ceramic bowl under warm kitchen lights. Start with White Balance and watch the unpainted part of the bowl while you adjust it. If you change brightness, contrast and color together, it becomes much harder to tell which setting fixed the problem.",
+        "Use MENU/SET to accept an adjustment and return to the processing choices. When you’re happy with the preview, choose Begin Processing and confirm. The camera saves the rendered result in JPEG format."
+      ]
+    },
+    {
+      "heading": "Find the new JPEG on your phone",
+      "paragraphs": [
+        "Check the result in camera playback. If you already had a transfer session open, refresh the card listing or reconnect the reader. Look for the matching scene and confirm the file type before importing.",
+        "Keep the RW2. The white balance and picture style you just chose are baked into the JPEG, and another RAW conversion can give you a different version without starting from that finished copy."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "GX80 and GX85 camera guide",
+      "href": "/cameras/gx80/"
+    },
+    {
+      "label": "Can an iPhone open Panasonic LUMIX RW2 files?",
+      "href": "/blog/open-lumix-rw2-iphone/"
+    },
+    {
+      "label": "How to transfer full-size LUMIX JPEGs over Wi-Fi",
+      "href": "/blog/lumix-wifi-transfer-original-size/"
+    },
+    {
+      "label": "GX85 RAW Processing options, page 234",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQW0669_ENG.pdf#page=234"
+    },
+    {
+      "label": "GX85 conversion steps, page 235",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQW0669_ENG.pdf#page=235"
+    }
+  ]
+}

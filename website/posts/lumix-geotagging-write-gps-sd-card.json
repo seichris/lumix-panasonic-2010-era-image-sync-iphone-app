@@ -1,0 +1,52 @@
+{
+  "title": "LUMIX geotagging on iPhone or on the SD card?",
+  "description": "Putting a photo on the map in Apple Photos and writing GPS into the camera’s JPEG are separate choices. Pick the one that suits where you’ll use the file.",
+  "published": "2026-12-16",
+  "image": "/images/GM1S.webp",
+  "alt": "Panasonic LUMIX DMC-GM1S camera illustration",
+  "sections": [
+    {
+      "heading": "For a map on your phone",
+      "paragraphs": [
+        "Suppose you want to browse a weekend walk in Photos and keep your camera files untouched. Record a track on the iPhone, then import the pictures with Retro LUMIX Sync. The app can supply the matched location to Photos when it creates the library item. The card remains unchanged.",
+        "For a single landmark you can also select the relevant frames in the camera gallery and choose Set location. That gives you control over exactly which photos get the place when you import them."
+      ]
+    },
+    {
+      "heading": "For a JPEG that carries GPS to another computer",
+      "paragraphs": [
+        "If you plan to hand a card to an editor who needs embedded coordinates, back up the original card before trying a write. Use a test card first. Write locations to camera photos changes originals and Retro LUMIX Sync can’t undo it.",
+        "Select the track period carefully. The camera chooses which pictures to update using capture times. You can’t pick three individual frames out of a crowded hour. Check for sensitive stops in the track before you confirm."
+      ]
+    },
+    {
+      "heading": "Check the files independently",
+      "paragraphs": [
+        "Use Check photos in this period after the camera finishes. For an independent check, copy a JPEG from the card and inspect its GPS metadata on a computer. Compare a shot inside the recorded period with one just outside it.",
+        "On our GM1S running firmware 2.70, JPEGs inside the period gained GPS, those outside stayed untagged and existing coordinates survived a second write. We haven’t verified RAW or RAW + JPEG behavior. Keep a backup even if the camera reports that it finished."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Geotag LUMIX photos with your iPhone",
+      "href": "/guides/geotag-lumix-photos/"
+    },
+    {
+      "label": "Export Google Maps Timeline on iPhone to geotag LUMIX photos",
+      "href": "/blog/google-maps-timeline-export-iphone-geotag/"
+    },
+    {
+      "label": "Remove location from a LUMIX photo before sharing on iPhone",
+      "href": "/blog/remove-location-iphone-lumix-photo/"
+    },
+    {
+      "label": "How Panasonic adds GPS to camera images",
+      "href": "https://av.jpn.support.panasonic.com/support/spn/global/dsc/help/image_app/en/camera/shared/function.html?no=1"
+    },
+    {
+      "label": "GM1S hardware test results",
+      "href": "https://github.com/seichris/lumix-panasonic-2010-era-image-sync-iphone-app/blob/c3ccc0e4e8e390e58f8fd8a4762fee8ffabfc81b/COMPATIBILITY.md#L113-L131"
+    }
+  ]
+}

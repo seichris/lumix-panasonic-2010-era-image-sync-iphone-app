@@ -1,0 +1,47 @@
+{
+  "title": "Transfer LUMIX photos to a Windows PC over USB",
+  "description": "Use a USB data cable or an SD card reader to copy a shoot into a Windows folder. Here’s where to find the JPEGs and RAW files when the camera appears.",
+  "published": "2026-12-16",
+  "image": "/images/G7.webp",
+  "alt": "Panasonic LUMIX DMC-G7 camera illustration",
+  "sections": [
+    {
+      "heading": "Get the camera into File Explorer",
+      "paragraphs": [
+        "Start with a charged battery and the USB data cable for your particular LUMIX. With the computer and camera switched on, connect the cable directly to the PC. If the camera asks what the USB connection is for, choose the PC or storage option shown in your manual. A printer connection won’t give you the folder view you need.",
+        "Open File Explorer and look under This PC for the camera or a removable drive. If the camera charges but no storage appears, try a known data cable. A reader lets you check the card independently of the camera’s USB settings."
+      ]
+    },
+    {
+      "heading": "Follow the folders past DCIM",
+      "paragraphs": [
+        "Open DCIM. Panasonic cameras often use a folder name such as 100_PANA. Check the neighboring numbered folders too. A weekend’s pictures can span more than one, even if playback on the camera showed one continuous roll.",
+        "Make a destination folder named for the date and camera. Copy the numbered folders into it, keeping their names. That preserves same-numbered files from separate folders and keeps a JPG beside its matching RW2. For a shoot with AVCHD video, back up the complete card including folders outside DCIM."
+      ]
+    },
+    {
+      "heading": "Prove the copy works without the camera",
+      "paragraphs": [
+        "Wait for copying to finish and eject the device in Windows. Open the destination folder with the camera disconnected. Check the first and last photo from each folder and compare file counts with your notes. A missing RAW thumbnail can mean the viewer lacks support, so check whether the RW2 file exists before repeating the transfer."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "G7 and G70 camera guide",
+      "href": "/cameras/g7/"
+    },
+    {
+      "label": "Transfer LUMIX photos to a Mac with Image Capture",
+      "href": "/blog/transfer-lumix-photos-mac/"
+    },
+    {
+      "label": "Can an iPhone open Panasonic LUMIX RW2 files?",
+      "href": "/blog/open-lumix-rw2-iphone/"
+    },
+    {
+      "label": "Panasonic’s PC connection guide",
+      "href": "https://help.na.panasonic.com/answers/how-to-connect-to-a-pc-lumix-cameras/"
+    }
+  ]
+}
