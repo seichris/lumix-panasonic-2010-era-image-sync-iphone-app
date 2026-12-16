@@ -73,6 +73,7 @@ struct CameraGalleryView: View {
                 .padding(.vertical, 10)
             }
         }
+        .cameraDeletionStatus(store)
         .task {
             if store.phase == .idle || store.consumeReloadRequest() {
                 await store.reloadAllMedia()
@@ -445,6 +446,11 @@ struct CameraGalleryView: View {
                 Text(store.isImporting ? "Importing originals…" : "\(store.selectedPhotoIDs.count) selected")
                     .font(.subheadline.weight(.medium))
                 Spacer()
+                if !isDownloadingAllNew && modeCoordinator.exclusiveActivity == nil {
+                    CameraDeletionButton(store: store)
+                        .labelStyle(.iconOnly)
+                        .buttonStyle(.bordered)
+                }
                 Button("Import to Photos") {
                     Task {
                         await store.importSelected(

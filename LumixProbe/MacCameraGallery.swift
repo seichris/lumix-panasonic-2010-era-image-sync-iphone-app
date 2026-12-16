@@ -77,7 +77,8 @@ struct MacCameraGallery: View {
                 downloadBar
             }
         }
-        .task { if store.phase == .idle { await store.loadInitial() } }
+        .cameraDeletionStatus(store)
+        .task { if store.phase == .idle || store.consumeReloadRequest() { await store.loadInitial() } }
         .onDisappear {
             store.cancelLoading()
             downloadTask?.cancel()
@@ -197,6 +198,10 @@ struct MacCameraGallery: View {
                 }
                 Button("Select loaded") {
                     store.selectedPhotoIDs = Set(store.photos.filter { store.canImport($0, using: mode) }.map(\.id))
+                }
+                if !checkingConnection {
+                    CameraDeletionButton(store: store).labelStyle(.iconOnly)
+                        .help("Delete the selected items from the camera card")
                 }
                 Button("Clear") { store.clearSelection() }.disabled(store.selectedPhotoIDs.isEmpty)
                 Spacer()

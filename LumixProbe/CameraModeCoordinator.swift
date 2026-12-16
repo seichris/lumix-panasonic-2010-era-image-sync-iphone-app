@@ -74,9 +74,16 @@ final class CameraModeCoordinator: ObservableObject {
 
     /// Runs a playback-mode preparation, waiting while an exclusive activity owns the camera.
     func performSharedOperation<Value: Sendable>(
+        waitForAccess: Bool = true,
         _ operation: @Sendable () async throws -> Value
     ) async throws -> Value {
-        try await waitForSharedAccess()
+        if waitForAccess {
+            try await waitForSharedAccess()
+        } else if let activity = exclusiveActivity {
+            // A confirmed destructive command must never queue across a mode change.
+            throw CameraModeCoordinatorError.busy(activity)
+        }
+        try Task.checkCancellation()
         sharedOperations += 1
         defer {
             sharedOperations -= 1
