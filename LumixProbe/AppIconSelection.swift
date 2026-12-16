@@ -5,8 +5,6 @@ import UIKit
 
 enum AppIconChoice: String, CaseIterable, Identifiable {
     case primary
-    case lens = "AppIcon"
-    case blackCamera = "BlackCamera"
     case gm1sOrange = "GM1SOrange"
     case gm1sBlue = "GM1SBlue"
     case gm1sBrown = "GM1SBrown"
@@ -134,10 +132,6 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .primary:
-            "Blue Camera"
-        case .lens:
-            "Lens"
-        case .blackCamera:
             "Black Camera"
         case .gm1sOrange:
             "GM1S Orange"
@@ -327,28 +321,13 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
     }
 
     var previewAssetName: String {
-        switch self {
-        case .primary:
-            "BlueCameraIconPreview"
-        case .lens:
-            "DefaultIconPreview"
-        case .blackCamera:
-            "BlackCameraIconPreview"
-        default:
-            rawValue + "IconPreview"
-        }
-    }
-
-    /// Lens and Black Camera were free before the custom icons purchase; someone already
-    /// using one of them when it arrived keeps both. The camera model icons always need it.
-    var wasFreeBefore: Bool {
-        self == .lens || self == .blackCamera
+        self == .primary ? "BlackCameraIconPreview" : rawValue + "IconPreview"
     }
 
     /// The camera this icon shows, as `CameraCandidate.models` names it in the camera list.
     var cameraModels: String? {
         switch self {
-        case .primary, .lens, .blackCamera: nil
+        case .primary: nil
         case .gm1sOrange, .gm1sBlue, .gm1sBrown: "Panasonic DMC-GM1S"
         case .gm1Silver, .gm1AllBlack, .gm1Orange, .gm1White, .gm1ColetteBlue: "Panasonic DMC-GM1"
         case .gx85, .gx85Silver, .gx80Brown: "Panasonic DMC-GX80 / GX85"
@@ -370,7 +349,7 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
         case .gh5: "Panasonic DC-GH5"
         case .g9: "Panasonic DC-G9"
         case .gh5s: "Panasonic DC-GH5S"
-        case .gf10, .gf10Orange, .gf10White, .gx880SilverBlack: "Panasonic DC-GF10"
+        case .gf10, .gf10Orange, .gf10White, .gx880SilverBlack: "Panasonic DC-GF10 / GX880"
         case .g90: "Panasonic DC-G90 / G91 / G95 / G95D"
         case .ft5, .ft5Silver, .ft5Blue, .ft5Orange: "Panasonic DMC-FT5 / TS5"
         case .tz40, .tz40Silver, .tz40Red, .tz40White: "Panasonic DMC-TZ40 / TZ41 / TZ37 / ZS30 / ZS27"
@@ -385,7 +364,7 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
         case .sz10, .sz10Silver, .sz10White, .sz10Pink: "Panasonic DMC-SZ10"
         case .ft6, .ft6Blue, .ft6Red, .ft6Orange, .ft6Camouflage: "Panasonic DMC-FT6 / TS6"
         case .tz100, .tz100Silver, .tz100Red: "Panasonic DMC-TZ100 / TZ101 / TZ110 / ZS100 / ZS110"
-        case .tz80, .tz80Silver, .tz85White: "Panasonic DMC-TZ80 / TZ81 / ZS60"
+        case .tz80, .tz80Silver, .tz85White: "Panasonic DMC-TZ80 / TZ81 / TZ85 / ZS60"
         case .fz2000: "Panasonic DMC-FZ2000 / FZ2500"
         case .lx9: "Panasonic DMC-LX9 / LX10 / LX15"
         case .tz90, .tz90Silver: "Panasonic DC-TZ90 / TZ91 / TZ92 / TZ93 / ZS70"
@@ -397,6 +376,11 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
         case .tz99, .tz99White, .tz99Silver: "Panasonic DC-TZ99 / ZS99"
         case .tz300, .tz300Gray: "Panasonic DC-TZ300 / ZS300"
         }
+    }
+
+    static func matching(_ text: String) -> [AppIconChoice] {
+        let query = CameraSearch(text)
+        return allCases.filter { query.matches(models: $0.cameraModels ?? "", title: $0.title) }
     }
 
     /// The icons that show a camera from the camera list, in picker order.
@@ -412,208 +396,47 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
     }
 #endif
 
+    // A retired alternate may still be reported after an update. Keep the default
+    // selectable so the user can explicitly reset the system icon in that case.
+    static func selection(for alternateName: String?) -> AppIconChoice? {
+        guard let alternateName else { return .primary }
+        return AppIconChoice(rawValue: alternateName)
+    }
+
     @MainActor
-    static var current: AppIconChoice {
+    static var current: AppIconChoice? {
 #if os(iOS)
-        guard let iconName = UIApplication.shared.alternateIconName else {
-            return .primary
-        }
-        return AppIconChoice(rawValue: iconName) ?? .primary
+        selection(for: UIApplication.shared.alternateIconName)
 #else
-        return .primary
+        .primary
 #endif
     }
 }
 
-struct AppIconPickerView: View {
-#if os(iOS)
-    @ObservedObject var store: AppIconStore
-#endif
-    @State private var selectedIcon: AppIconChoice = .primary
-    @State private var pendingIcon: AppIconChoice?
-    @State private var errorMessage: String?
+extension AppIconChoice {
+    static let paidCount = allCases.filter { $0 != .primary }.count
 
-    var body: some View {
-#if os(iOS)
-        List {
-            Section {
-                Text("Choose how Retro LUMIX Sync appears on your Home Screen. Your selection can be changed again at any time.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-
-            if !store.ownsPurchase {
-                unlockSection
-            }
-
-            Section {
-                ForEach(AppIconChoice.allCases) { icon in
-                    Button {
-                        if store.isAvailable(icon) {
-                            select(icon)
-                        } else {
-                            // A locked icon starts the purchase, then becomes the icon.
-                            Task {
-                                await store.purchase()
-                                if store.isAvailable(icon) { select(icon) }
-                            }
-                        }
-                    } label: {
-                        HStack(spacing: 14) {
-                            Image(icon.previewAssetName)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 58, height: 58)
-                                .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
-                                .overlay {
-                                    RoundedRectangle(cornerRadius: 13, style: .continuous)
-                                        .stroke(.quaternary, lineWidth: 0.5)
-                                }
-
-                            Text(icon.title)
-                                .foregroundStyle(.primary)
-
-                            Spacer()
-
-                            if pendingIcon == icon {
-                                ProgressView()
-                            } else if icon == selectedIcon {
-                                Image(systemName: "checkmark")
-                                    .fontWeight(.semibold)
-                                    .foregroundStyle(.tint)
-                            } else if !store.isAvailable(icon) {
-                                Image(systemName: "lock.fill")
-                                    .foregroundStyle(.secondary)
-                                    .accessibilityHidden(true)
-                            }
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(pendingIcon != nil || icon == selectedIcon || store.purchaseState == .purchasing)
-                    .accessibilityIdentifier("app-icon-\(icon.rawValue)")
-                    .accessibilityValue(iconAccessibilityValue(icon))
-                }
-            } header: {
-                Text("App icon")
-            } footer: {
-                Text(store.ownsPurchase
-                     ? "Thank you for supporting Retro LUMIX Sync. iOS confirms each icon change with a system message."
-                     : "iOS confirms each icon change with a system message.")
+    private static let cameraFamilies: [String: String] = {
+        var families = [String: String]()
+        for camera in CameraCompatibilityCatalog.allCameras {
+            for model in camera.models.components(separatedBy: " / ") {
+                families[String(model.split(separator: "-").last ?? "")] = camera.models
             }
         }
-        .navigationTitle("App Icon")
-        .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            selectedIcon = AppIconChoice.current
+        return families
+    }()
+
+    // Exact matching keeps GM1 and GM1S separate, including regional EXIF names.
+    static func knownCamera(_ raw: String) -> String? {
+        var name = raw.uppercased().trimmingCharacters(in: .whitespacesAndNewlines)
+        for prefix in ["PANASONIC ", "LUMIX ", "DMC-", "DC-"] where name.hasPrefix(prefix) {
+            name.removeFirst(prefix.count)
         }
-        .task { await store.refresh() }
-        .alert("Couldn’t change app icon", isPresented: errorIsPresented) {
-            Button("OK") { errorMessage = nil }
-        } message: {
-            Text(errorMessage ?? "Please try again.")
-        }
-        .alert("Purchase didn’t go through", isPresented: purchaseErrorIsPresented) {
-            Button("OK") { store.dismissError() }
-        } message: {
-            if case let .failed(message) = store.purchaseState { Text(message) }
-        }
-#else
-        ContentUnavailableView(
-            "Blue Camera icon",
-            systemImage: "app.fill",
-            description: Text("Retro LUMIX Sync uses the Blue Camera logo on Mac. Alternate icon choices are available on iPhone.")
-        )
-        .navigationTitle("App Icon")
-#endif
+        return cameraFamilies[name] == nil ? nil : name
     }
 
-#if os(iOS)
-    /// Lens and Black Camera are a one-time purchase that supports development.
-    private var unlockSection: some View {
-        Section {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Custom app icons")
-                    .font(.headline)
-                Text(store.isGrandfathered
-                     ? "Lens and Black Camera stay free for you. The camera model icons are a one-time purchase that supports development."
-                     : "Lens, Black Camera, and the camera model icons are a one-time purchase that supports development. Blue Camera is always free.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-            .padding(.vertical, 4)
-
-            Button {
-                Task { await store.purchase() }
-            } label: {
-                HStack {
-                    Text(store.price.map { "Unlock for \($0)" } ?? "Unlock custom icons")
-                    Spacer()
-                    if store.purchaseState == .purchasing { ProgressView() }
-                }
-            }
-            .disabled(store.price == nil || store.purchaseState == .purchasing || store.purchaseState == .restoring)
-            .accessibilityIdentifier("unlock-custom-icons")
-
-            Button {
-                Task { await store.restore() }
-            } label: {
-                HStack {
-                    Text("Restore purchase")
-                    Spacer()
-                    if store.purchaseState == .restoring { ProgressView() }
-                }
-            }
-            .disabled(store.purchaseState == .purchasing || store.purchaseState == .restoring)
-            .accessibilityIdentifier("restore-custom-icons")
-        } footer: {
-            if store.purchaseState == .pending {
-                Text("Waiting for approval. The icons unlock when the purchase goes through.")
-            } else if store.price == nil {
-                Text("The App Store isn't offering the custom icons right now.")
-            }
-        }
-    }
-
-    private func iconAccessibilityValue(_ icon: AppIconChoice) -> String {
-        if icon == selectedIcon { return "Selected" }
-        return store.isAvailable(icon) ? "Not selected" : "Locked"
-    }
-
-    private var purchaseErrorIsPresented: Binding<Bool> {
-        Binding(
-            get: { if case .failed = store.purchaseState { return true } else { return false } },
-            set: { isPresented in if !isPresented { store.dismissError() } }
-        )
-    }
-#endif
-
-    private var errorIsPresented: Binding<Bool> {
-        Binding(
-            get: { errorMessage != nil },
-            set: { isPresented in
-                if !isPresented { errorMessage = nil }
-            }
-        )
-    }
-
-    private func select(_ icon: AppIconChoice) {
-#if os(iOS)
-        guard icon != selectedIcon else { return }
-        pendingIcon = icon
-
-        UIApplication.shared.setAlternateIconName(icon.alternateIconName) { error in
-            Task { @MainActor in
-                if let error {
-                    errorMessage = error.localizedDescription
-                } else {
-                    selectedIcon = AppIconChoice.current
-                }
-                pendingIcon = nil
-            }
-        }
-#else
-        errorMessage = "App icon choices are only available on iPhone."
-#endif
+    static func finishOptions(for name: String) -> [Self] {
+        guard let family = cameraFamilies[name] else { return [] }
+        return icons(forCamera: family)
     }
 }

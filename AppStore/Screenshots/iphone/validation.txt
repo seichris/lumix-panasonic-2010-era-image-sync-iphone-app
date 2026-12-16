@@ -2,3 +2,4 @@ PASS 1320x2868 png opaque 69854ad69fc9a7b78b574873f563ae2556557df655c94c29b4f4d0
 PASS 1320x2868 png opaque 968ac77787e8c431b3443c081f98e5ff26a9f1caae2246b4d8b74d4b1feecb05 en-US/iphone-6.9/02-image-details-en-us-iphone-6.9-1320x2868.png
 PASS 1320x2868 png opaque 7dc135dfcee7530a510c6f1b345fb6451deae53494ce2d351d2bc45b8155900c en-US/iphone-6.9/03-geo-locations-en-us-iphone-6.9-1320x2868.png
 PASS 1320x2868 png opaque 9846f350bcf529dd68e78b62613b1b2375f8258da30dcbc14449be22cf664a1d en-US/iphone-6.9/04-live-view-en-us-iphone-6.9-1320x2868.png
+PASS 1320x2868 png opaque 337be91f060c0819b2b0364c681f67921b87aafcb96260a13a7bc84855d92022 en-US/iphone-6.9/05-custom-camera-icons-en-us-iphone-6.9-1320x2868.png

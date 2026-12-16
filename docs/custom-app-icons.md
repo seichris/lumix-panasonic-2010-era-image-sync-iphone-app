@@ -1,6 +1,6 @@
 # Custom app icons (In-App Purchase)
 
-Blue Camera is the free app icon. One optional, one-time In-App Purchase unlocks **Lens**, **Black Camera**, and the app icons for the camera catalog, including factory color variants.
+Black Camera is the free default on iPhone and Mac. One optional purchase unlocks all camera models and colors on iPhone. Blue Camera appears only as the About menu illustration. Lens is retired.
 
 - GM1S Orange
 - GM1S Blue
@@ -143,11 +143,11 @@ See the [factory-color audit](factory-color-icon-audit.md) for factory reference
 ## How the app handles it
 
 - `AppIconStore` (`LumixProbe/AppIconStore.swift`) loads the price, checks `Transaction.currentEntitlements`, buys with `Product.purchase()`, and listens to `Transaction.updates` for Ask to Buy approvals, purchases on other devices, and refunds. A refund locks the icons again.
-- **App Icon** shows the price, **Unlock for $0.99**, and **Restore purchase**, which App Review requires for non-consumables. Tapping a locked icon also starts the purchase, then switches to that icon.
-- **Already using a custom icon:** someone with Lens or Black Camera set when this version first runs keeps Lens and Black Camera free (`AppIconChoice.wasFreeBefore`). The app decides this once and stores it in `UserDefaults` (`customIconsGrandfathered.v1`). The camera model icons were never free, so everyone needs the purchase for them.
-- **Camera list:** in **Cameras that work with this app** (the camera names on the home screen), each camera shows its icons at the left of its row. A row with multiple colors shows a two-column grid. Tapping an icon opens a short offer. **Unlock for $0.99** buys the custom icons and switches to that icon, and someone who already owns them gets **Use as app icon**. `AppIconChoice.cameraModels` names the camera list row for each icon.
-- The About note on the home screen ends with the price ("If you like it, you can support development by paying $0.99 to unlock custom app icons :)") and thanks people who bought it. It shows the App Store's localized price, and "$1" only until the App Store has answered.
-- Without the product in App Store Connect the price is missing, the unlock button is disabled, and the screen says the App Store isn't offering the icons right now.
+- The **Make it yours** carousel opens a free Home Screen preview. The picker supports model, alias and finish searches such as “ZS50 red”. Tapping a tile previews it. Only the explicit **Unlock all 121 icons** action starts a purchase. Purchasers can change their icon with **Use as app icon**. Black Camera is always free.
+- The price comes from StoreKit. **Restore purchase** uses the same non-consumable. When no price is available, the user can reconnect to the App Store and keep browsing.
+- Tapping a color in **Cameras that work with this app** opens a preview of that finish. An explicit unlock applies the chosen icon on success.
+- After a photo is saved, the iPhone matches the image’s TIFF model to a camera family. Only a known model code and the offer’s display flag are retained for icon suggestions. The carousel prioritizes the last recognized model. An unpaid user returning to the main menu can preview their camera’s finishes in a single dismissible offer. The app waits for a StoreKit price and suppresses this offer during imports, while other screens are presented and after the user has seen it.
+- To preview the GM1 offer in Simulator, launch with both `-UITestIconPurchase` and `-UITestImportedGM1`. These fixtures use separate defaults and a simulated purchase.
 
 ## Icon artwork
 
@@ -160,7 +160,7 @@ See the [factory-color audit](factory-color-icon-audit.md) for factory reference
 ## App Store Connect setup (Account Holder or Admin)
 
 1. **Agreements, Tax, and Banking:** accept the Paid Applications agreement and add bank and tax details. Without it, no In-App Purchase can be sold.
-2. **Apps → Retro LUMIX Sync → Monetization → In-App Purchases → +:** create the product with the values above, add the localization, set the price, and add a review screenshot of the **App Icon** screen.
+2. **Apps → Retro LUMIX Sync → Monetization → In-App Purchases → +:** create the product with the values above, add the localization, set the price, and add a review screenshot of the **Custom App Icon** screen.
 3. **Submission:** a first In-App Purchase must be submitted together with an app version. Add it under **In-App Purchases and Subscriptions** on the 1.1.0 version page before **Add for Review**.
 4. **Optional:** enroll in the App Store Small Business Program, so Apple's commission is 15% instead of 30%.
 
@@ -170,5 +170,5 @@ See the [factory-color audit](factory-color-icon-audit.md) for factory reference
   - `xcodebuild` and `simctl` launches use no StoreKit configuration, so the product is missing and the icons stay locked.
   - **Run** from Xcode uses `StoreKit/RetroLUMIXSync.storekit`, which the `GM1Sync` scheme's run action references, for local purchases without an account.
   - The launch argument `-UITestIconPurchase` uses a demo store with a $0.99 price and an instant purchase. `testCustomIconsUnlockWithAPurchase` uses it.
-- **Unit tests:** `AppIconStoreTests` covers buying, cancelling, Ask to Buy, failures, restoring, refunds, and keeping icons free for people already using them, with a fake App Store. Apple's `SKTestSession` didn't apply the local configuration under `xcodebuild` on the iOS 27.2 simulator (StoreKit still asked the real App Store), so there is no automated test against StoreKit itself.
+- **Unit tests:** `AppIconStoreTests` covers buying, cancelling, Ask to Buy, failures, restoring, refunds, and keeping only Black Camera free, with a fake App Store. Apple's `SKTestSession` didn't apply the local configuration under `xcodebuild` on the iOS 27.2 simulator (StoreKit still asked the real App Store), so there is no automated test against StoreKit itself.
 - **Device:** once the product exists, TestFlight builds buy it in the sandbox for free. Check buying, **Restore purchase** after deleting and reinstalling the app, and a refund (Settings → App Store → Sandbox Account → Manage) before release.

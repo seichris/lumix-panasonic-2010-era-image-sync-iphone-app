@@ -1,6 +1,6 @@
 # Retro LUMIX Sync Privacy Policy
 
-Last updated: November 8, 2026
+Last updated: December 16, 2026
 
 Retro LUMIX Sync does not collect, transmit, sell, or share personal data with WEB3 FZCO or third parties. The app has no advertising, analytics, tracking, accounts, or cloud service.
 
@@ -11,6 +11,8 @@ Retro LUMIX Sync connects directly to a compatible camera over the camera's loca
 ## Photos
 
 When the user chooses to import an image or supported video, Retro LUMIX Sync adds the selected original to Apple Photos. If the user grants Photos read access, the app compares original filenames with camera filenames to mark items that were imported previously. It does not upload the library or send its contents anywhere.
+
+After a photo is saved, the iPhone app can match its camera model to the icon collection. It stores the last recognized model code and whether the icon suggestion has been shown on the device. It does not send the model or image metadata to a server.
 
 ## Location
 

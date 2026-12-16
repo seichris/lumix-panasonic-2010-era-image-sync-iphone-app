@@ -1,33 +1,61 @@
 import SwiftUI
 
+/// Match regional names even when the icon label only shows one of them.
+struct CameraSearch {
+    private let terms: [String]
+
+    init(_ text: String) {
+        terms = text.lowercased()
+            .replacingOccurrences(of: "dmc-", with: "")
+            .replacingOccurrences(of: "dc-", with: "")
+            .split(whereSeparator: { !$0.isLetter && !$0.isNumber })
+            .map(String.init)
+    }
+
+    func matches(models: String, title: String = "") -> Bool {
+        let names = ("LUMIX " + models + " " + title).lowercased()
+        return terms.allSatisfy { names.contains($0) }
+    }
+}
+
 struct CameraCompatibilityView: View {
+    @State private var searchText = ""
     /// On iPhone, the camera icons offer the custom icons purchase; without a store
     /// (the Mac app) the rows show text only.
     var iconStore: AppIconStore?
     @State private var offeredIcon: AppIconChoice?
 
     var body: some View {
+        let query = CameraSearch(searchText)
+        let sections = CameraCompatibilityCatalog.sections.compactMap { section -> CameraCandidateSection? in
+            let results = section.cameras.filter { query.matches(models: $0.models) }
+            return results.isEmpty ? nil : CameraCandidateSection(title: section.title, cameras: results)
+        }
         List {
-            ForEach(CameraCompatibilityCatalog.sections) { section in
+            ForEach(sections) { section in
                 Section {
                     ForEach(section.cameras) { camera in
                         CameraCandidateRow(camera: camera, showsIcons: iconStore != nil) { offeredIcon = $0 }
                     }
                 } header: {
                     Text(section.title)
-                } footer: {
-                    Text(section.detail)
                 }
             }
 
-            Section("About this list") {
-                Text("Dates are approximate model-introduction eras based on Panasonic's Image App support history, not exact manufacturing spans.")
-                Text("Panasonic, LUMIX, and the camera model names belong to their respective owner. Retro LUMIX Sync is independent software and is not affiliated with or endorsed by Panasonic.")
+            if sections.isEmpty {
+                ContentUnavailableView.search(text: searchText)
+            } else if searchText.isEmpty {
+                Section("About this list") {
+                    Text("Dates are approximate model-introduction eras based on Panasonic's Image App support history, not exact manufacturing spans.")
+                    Text("Panasonic, LUMIX, and the camera model names belong to their respective owner. Retro LUMIX Sync is independent software and is not affiliated with or endorsed by Panasonic.")
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
             }
-            .font(.caption)
-            .foregroundStyle(.secondary)
         }
         .navigationTitle("Cameras that work with this app")
+        .searchable(text: $searchText, prompt: "Camera model")
+        .autocorrectionDisabled()
 #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $offeredIcon) { icon in
@@ -68,20 +96,20 @@ private struct CameraCandidateRow: View {
 private struct CameraIconTile: View {
     let icons: [AppIconChoice]
     let offer: (AppIconChoice) -> Void
-    private let size: CGFloat = 52
-    private let spacing: CGFloat = 4
+    private let size: CGFloat = 94
+    private let spacing: CGFloat = 6
 
     private var gridHeight: CGFloat {
         let rows = (icons.count + 1) / 2
         let side = (size - spacing) / 2
-        return max(size, CGFloat(rows) * (side + spacing) - spacing)
+        return icons.count <= 1 ? size : CGFloat(rows) * (side + spacing) - spacing
     }
 
     var body: some View {
         Group {
             switch icons.count {
             case 0:
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
                     .fill(Color.secondary.opacity(0.08))
                     .overlay {
                         Image(systemName: "camera")
@@ -89,13 +117,13 @@ private struct CameraIconTile: View {
                     }
                     .accessibilityHidden(true)
             case 1:
-                iconButton(icons[0], side: size, cornerRadius: 12)
+                iconButton(icons[0], side: size, cornerRadius: 20)
             default:
                 let side = (size - spacing) / 2
                 let columns = Array(repeating: GridItem(.fixed(side), spacing: spacing), count: 2)
                 LazyVGrid(columns: columns, spacing: spacing) {
                     ForEach(icons) { icon in
-                        iconButton(icon, side: side, cornerRadius: 5.5)
+                        iconButton(icon, side: side, cornerRadius: 10)
                     }
                 }
             }
@@ -117,121 +145,6 @@ private struct CameraIconTile: View {
     }
 }
 
-#if os(iOS)
-/// Offers one camera icon: buy the custom icons and switch to it, or switch if unlocked.
-private struct AppIconOfferSheet: View {
-    let icon: AppIconChoice
-    @ObservedObject var store: AppIconStore
-    @Environment(\.dismiss) private var dismiss
-    @State private var errorMessage: String?
-
-    var body: some View {
-        // Scrolls on small iPhones, where the medium sheet is shorter than the offer.
-        ScrollView {
-            offer
-                .padding(.horizontal, 24)
-                .padding(.bottom, 16)
-        }
-        .scrollBounceBehavior(.basedOnSize)
-        .presentationDetents([.medium, .large])
-        .task { await store.refresh() }
-        // A failure shown here shouldn't come back as an alert on the App Icon screen.
-        .onDisappear { store.dismissError() }
-    }
-
-    private var offer: some View {
-        VStack(spacing: 14) {
-            Image(icon.previewAssetName)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 112, height: 112)
-                .clipShape(RoundedRectangle(cornerRadius: 25, style: .continuous))
-                .padding(.top, 24)
-            Text("\(icon.title) app icon")
-                .font(.title2.bold())
-            Text(message)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal)
-
-            if store.isAvailable(icon) {
-                Button {
-                    Task { await apply() }
-                } label: {
-                    Text("Use as app icon").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .accessibilityIdentifier("offer-use-icon")
-            } else {
-                Button {
-                    Task {
-                        await store.purchase()
-                        if store.isAvailable(icon) { await apply() }
-                    }
-                } label: {
-                    HStack {
-                        Text(store.price.map { "Unlock for \($0)" } ?? "Unlock custom icons")
-                        if store.purchaseState == .purchasing { ProgressView() }
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .disabled(store.price == nil || store.purchaseState == .purchasing || store.purchaseState == .restoring)
-                .accessibilityIdentifier("offer-unlock-icons")
-            }
-
-            Button("Not now") { dismiss() }
-                .accessibilityIdentifier("offer-not-now")
-
-            if let status {
-                Text(status.text)
-                    .font(.caption)
-                    .foregroundStyle(status.isProblem ? Color.red : Color.secondary)
-                    .multilineTextAlignment(.center)
-                    .accessibilityIdentifier("offer-status")
-            }
-        }
-    }
-
-    /// Why the icon isn't set yet: a failure, Ask to Buy, or no product in the App Store.
-    /// The App Icon screen says the same in its footer and alert.
-    private var status: (text: String, isProblem: Bool)? {
-        if let errorMessage { return (errorMessage, true) }
-        switch store.purchaseState {
-        case let .failed(message):
-            return (message, true)
-        case .pending:
-            return ("Waiting for approval. The icons unlock when the purchase goes through.", false)
-        default:
-            break
-        }
-        if store.price == nil, !store.isAvailable(icon) {
-            return ("The App Store isn't offering the custom icons right now.", false)
-        }
-        return nil
-    }
-
-    private var message: String {
-        if store.isAvailable(icon) {
-            return "Use it as the Retro LUMIX Sync icon on your Home Screen."
-        }
-        let price = store.price ?? "a small one-time price"
-        return "Set it as your app icon with the custom app icons: a one-time purchase of \(price) that unlocks every icon and supports development."
-    }
-
-    private func apply() async {
-        do {
-            try await icon.makeAppIcon()
-            dismiss()
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-    }
-}
-#endif
 
 struct CameraCandidate: Identifiable, Hashable {
     enum Confidence: String, Hashable {
@@ -251,7 +164,6 @@ struct CameraCandidate: Identifiable, Hashable {
 
 struct CameraCandidateSection: Identifiable, Hashable {
     let title: String
-    let detail: String
     let cameras: [CameraCandidate]
 
     var id: String { title }
@@ -261,7 +173,6 @@ enum CameraCompatibilityCatalog {
     static let sections: [CameraCandidateSection] = [
         CameraCandidateSection(
             title: "GM family · 2013–2014",
-            detail: "The GM1, GM1S, and GM5 are the first hardware targets because they are the closest relatives.",
             cameras: [
                 camera("Panasonic DMC-GM1", "Introduced c. 2013", .closestCandidate),
                 camera("Panasonic DMC-GM1S", "Introduced c. 2014", .primaryTarget),
@@ -270,7 +181,6 @@ enum CameraCompatibilityCatalog {
         ),
         CameraCandidateSection(
             title: "Early system cameras · 2013–2015",
-            detail: "These cameras belong to the early Wi-Fi/Image App generation and are strong protocol candidates.",
             cameras: [
                 camera("Panasonic DMC-GF6", "Introduced c. 2013", .strongCandidate),
                 camera("Panasonic DMC-G6", "Introduced c. 2013", .strongCandidate),
@@ -283,7 +193,6 @@ enum CameraCompatibilityCatalog {
         ),
         CameraCandidateSection(
             title: "Mature system cameras · 2016–2019",
-            detail: "Panasonic retained Image App for these models, but authorization and camera commands may differ.",
             cameras: [
                 camera("Panasonic DMC-GF8", "Introduced c. 2016", .imageAppCandidate),
                 camera("Panasonic DMC-GX80 / GX85", "Introduced c. 2016", .imageAppCandidate),
@@ -292,14 +201,13 @@ enum CameraCompatibilityCatalog {
                 camera("Panasonic DC-GH5", "Introduced c. 2017", .imageAppCandidate),
                 camera("Panasonic DC-G9", "Introduced c. 2017", .imageAppCandidate),
                 camera("Panasonic DC-GH5S", "Introduced c. 2018", .imageAppCandidate),
-                camera("Panasonic DC-GF10", "Introduced c. 2018", .imageAppCandidate),
+                camera("Panasonic DC-GF10 / GX880", "Introduced c. 2018", .imageAppCandidate),
                 camera("Panasonic DC-GX9", "Introduced c. 2018", .imageAppCandidate),
                 camera("Panasonic DC-G90 / G91 / G95 / G95D", "Model era c. 2019+", .laterCandidate)
             ]
         ),
         CameraCandidateSection(
             title: "Early compact cameras · 2013–2015",
-            detail: "These fixed-lens cameras used Panasonic Image App during the same broad protocol era.",
             cameras: [
                 camera("Panasonic DMC-FT5 / TS5", "Introduced c. 2013", .imageAppCandidate),
                 camera("Panasonic DMC-TZ40 / TZ41 / TZ37 / ZS30 / ZS27", "Introduced c. 2013", .imageAppCandidate),
@@ -319,10 +227,9 @@ enum CameraCompatibilityCatalog {
         ),
         CameraCandidateSection(
             title: "Later compact cameras · 2016–2019",
-            detail: "Media browsing may be similar, but these cameras require real-device capability probes.",
             cameras: [
                 camera("Panasonic DMC-TZ100 / TZ101 / TZ110 / ZS100 / ZS110", "Introduced c. 2016", .imageAppCandidate),
-                camera("Panasonic DMC-TZ80 / TZ81 / ZS60", "Introduced c. 2016", .imageAppCandidate),
+                camera("Panasonic DMC-TZ80 / TZ81 / TZ85 / ZS60", "Introduced c. 2016", .imageAppCandidate),
                 camera("Panasonic DMC-FZ2000 / FZ2500", "Introduced c. 2016", .imageAppCandidate),
                 camera("Panasonic DMC-LX9 / LX10 / LX15", "Introduced c. 2016", .imageAppCandidate),
                 camera("Panasonic DC-FZ80 / FZ82", "Introduced c. 2017", .imageAppCandidate),
@@ -336,7 +243,6 @@ enum CameraCompatibilityCatalog {
         ),
         CameraCandidateSection(
             title: "Recent Image App compacts · 2025–2026",
-            detail: "Panasonic still lists these with Image App, but Retro LUMIX Sync does not assume they share the legacy protocol.",
             cameras: [
                 camera("Panasonic DC-TZ99 / ZS99", "Introduced c. 2025", .laterCandidate),
                 camera("Panasonic DC-TZ300 / ZS300", "Introduced c. 2026", .laterCandidate)

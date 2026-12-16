@@ -199,6 +199,7 @@ final class CameraGalleryStore: ObservableObject {
         let count: Int
     }
 
+    var onPhotoSaved: ((String) -> Void)?
     private let clientProvider: @MainActor () -> any CameraGalleryClient
     private let sourceIdentifierProvider: @MainActor () -> String
     private var sourceIdentifier: String
@@ -297,6 +298,7 @@ final class CameraGalleryStore: ObservableObject {
         loadManualLocationOverrides()
     }
 
+#if os(iOS)
     init(
         previewPhase: CameraGalleryPhase,
         photos: [LumixPhoto] = [],
@@ -320,6 +322,7 @@ final class CameraGalleryStore: ObservableObject {
         self.photos = photos
         self.totalCount = max(totalCount, photos.count)
     }
+#endif
 
     var canLoadMore: Bool { nextPageRequest != nil }
 
@@ -1009,6 +1012,10 @@ final class CameraGalleryStore: ObservableObject {
         selectedPhotoIDs = []
     }
 
+    func cancelImport() {
+        importTask?.cancel()
+    }
+
     func importSelected(
         photoMode: CameraPhotoImportMode = .jpeg,
         allowFormatFallback: Bool = false,
@@ -1069,7 +1076,11 @@ final class CameraGalleryStore: ObservableObject {
         }
         importTaskID = taskID
         importTask = task
-        await task.value
+        await withTaskCancellationHandler {
+            await task.value
+        } onCancel: {
+            task.cancel()
+        }
         if importTaskID == taskID {
             importTask = nil
             importTaskID = nil
@@ -1100,6 +1111,7 @@ final class CameraGalleryStore: ObservableObject {
                 var originalMetadata: PhotoOriginalMetadata?
 
                 for plannedResource in plan.resources {
+                    try Task.checkCancellation()
                     failingFilename = plannedResource.cameraResource.downloadURL.lastPathComponent.nonEmpty
                         ?? photo.displayFilename
                     let fileURL = try await client.download(plannedResource.cameraResource)
@@ -1125,6 +1137,13 @@ final class CameraGalleryStore: ObservableObject {
                     .lazy
                     .compactMap { PhotoCaptureDateReader.read(from: $0.fileURL) }
                     .first
+                var savedModel = originalMetadata?.cameraModel
+                if savedModel == nil, onPhotoSaved != nil, plan.variant == .raw,
+                   let rawURL = downloadedResources.first?.fileURL {
+                    savedModel = await Task.detached {
+                        PhotoOriginalMetadataReader.cameraModel(from: rawURL)
+                    }.value
+                }
                 let downloadedMedia = DownloadedCameraMedia(
                     variant: plan.variant,
                     resources: downloadedResources,
@@ -1156,6 +1175,7 @@ final class CameraGalleryStore: ObservableObject {
                     pushTransferHistory?.markMatchesCardOriginal(matchingTransfer.id)
                 } else {
                     try await importer.save(downloadedMedia, geotag: geotag)
+                    if let savedModel { onPhotoSaved?(savedModel) }
                 }
                 // PhotoKit can commit a save while a reconnect is cancelling this batch.
                 importStates[photo.id] = .saved
@@ -1172,7 +1192,7 @@ final class CameraGalleryStore: ObservableObject {
                 selectedPhotoIDs.remove(photo.id)
                 print(
                     "[GM1Sync] Imported camera item \(photo.itemID ?? "unknown") " +
-                        "to Photos as \(plan.variant.title)."
+                        "as \(plan.variant.title)."
                 )
             } catch is CancellationError {
                 importStates[photo.id] = .failed(

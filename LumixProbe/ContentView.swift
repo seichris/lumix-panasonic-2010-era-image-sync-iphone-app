@@ -15,6 +15,7 @@ struct ContentView: View {
     @StateObject private var iconStore: AppIconStore
     @State private var presentedSheet: ConnectionSheet?
     @State private var isShowingPushTransfer = false
+    @State private var suggestedIcon: AppIconChoice?
     @State private var path = NavigationPath()
     private let usesFixture: Bool
     private let usesPushTransferFixture: Bool
@@ -38,14 +39,11 @@ struct ContentView: View {
         _model = StateObject(wrappedValue: model)
         _modeCoordinator = StateObject(wrappedValue: coordinator)
         _pushTransferHistory = StateObject(wrappedValue: pushHistory)
-        // The fixture starts locked: a fresh defaults suite, and no custom icon in use.
-        _iconStore = StateObject(wrappedValue: usesIconPurchaseFixture || hostsUnitTests
-            ? AppIconStore(
-                service: DemoIconPurchaseService(),
-                defaults: UserDefaults(suiteName: "IconPurchaseUITest-\(UUID().uuidString)") ?? .standard,
-                currentIcon: .primary
-            )
-            : AppIconStore(service: StoreKitIconPurchaseService(), currentIcon: AppIconChoice.current))
+        if usesIconPurchaseFixture || hostsUnitTests {
+            _iconStore = StateObject(wrappedValue: Self.testIcons(arguments))
+        } else {
+            _iconStore = StateObject(wrappedValue: AppIconStore(service: StoreKitIconPurchaseService()))
+        }
         if usesFixture {
             let client = CoordinatedCameraGalleryClient(base: DemoCameraGalleryClient(), coordinator: coordinator)
             _galleryStore = StateObject(
@@ -63,6 +61,13 @@ struct ContentView: View {
         }
     }
 
+    private static func testIcons(_ arguments: [String]) -> AppIconStore {
+        let store = AppIconStore(service: DemoIconPurchaseService(),
+                                 defaults: UserDefaults(suiteName: "icon-test-" + UUID().uuidString)!)
+        if arguments.contains("-UITestImportedGM1") { store.photoSaved(model: "DMC-GM1") }
+        return store
+    }
+
     private var geotagEnvironment: CameraGeotagEnvironment {
         if usesFixture {
             return CameraGeotagEnvironment(
@@ -75,6 +80,11 @@ struct ContentView: View {
             makeCamera: { model.makeClient() },
             samples: { model.locationLogger.samples }
         )
+    }
+
+    private var canSuggestIcon: Bool {
+        scenePhase == .active && path.isEmpty && !isShowingPushTransfer && presentedSheet == nil
+            && !galleryStore.isImporting && suggestedIcon == nil && iconStore.shouldOffer
     }
 
     private var cameraHost: String { model.host.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -90,6 +100,7 @@ struct ContentView: View {
             locationSamples: { model.locationLogger.samples },
             cameraClockOffset: { model.cameraClockOffsetMinutes * 60 }
         )
+        dependencies.onPhotoSaved = { [iconStore] in iconStore.photoSaved(model: $0) }
         dependencies.cameraNetworkName = { model.rememberedCameraNetwork?.ssid }
         dependencies.joinCameraNetwork = { try await model.joinRememberedCameraNetwork() }
         if usesPushTransferFixture {
@@ -127,7 +138,7 @@ struct ContentView: View {
                 logger: model.locationLogger,
                 iconStore: iconStore,
                 openCompatibleCameras: { path.append(AppRoute.compatibleCameras) },
-                openAppIcon: { path.append(AppRoute.appIcon) },
+                openAppIcon: { path.append(AppRoute.appIcon($0)) },
                 openReceive: { isShowingPushTransfer = true }
             )
                 .navigationDestination(for: AppRoute.self) { route in
@@ -138,7 +149,21 @@ struct ContentView: View {
             model.startGeotaggingIfEnabled()
             await model.refreshConnectionStatus(waitingForRememberedCamera: true)
         }
-        .task { await iconStore.refresh() }
+        .onAppear {
+            galleryStore.onPhotoSaved = { [iconStore] in iconStore.photoSaved(model: $0) }
+        }
+        .task(id: canSuggestIcon) {
+            guard canSuggestIcon else { return }
+            // Camera Wi-Fi often lacks internet. Recheck StoreKit after leaving the camera.
+            await iconStore.refresh()
+            guard !Task.isCancelled, iconStore.shouldOffer, iconStore.price != nil,
+                  let first = iconStore.matchingIcons.first else { return }
+            suggestedIcon = first
+        }
+        .sheet(item: $suggestedIcon) { icon in
+            AppIconOfferSheet(icon: icon, store: iconStore, camera: iconStore.cameraModel)
+                .onAppear { iconStore.markOffered() }
+        }
         .onOpenURL { url in
             guard model.handleLocationTrackingURL(url) else { return }
             presentedSheet = nil
@@ -221,8 +246,8 @@ struct ContentView: View {
             GeotaggingSettingsView(model: model)
         case .compatibleCameras:
             CameraCompatibilityView(iconStore: iconStore)
-        case .appIcon:
-            AppIconPickerView(store: iconStore)
+        case .appIcon(let preview):
+            AppIconPickerView(store: iconStore, initial: preview)
         case .developerSettings:
             CameraDiagnosticsView(model: model) {
                 Task {
@@ -628,30 +653,35 @@ private enum ConnectionSheet: String, Identifiable {
 struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var model = ProbeViewModel()
+    @State private var downloadTask: Task<Void, Never>?
+    @State private var checkingConnection = false
+
+    private func checkConnection() async {
+        guard downloadTask == nil, !checkingConnection else { return }
+        checkingConnection = true
+        defer { checkingConnection = false }
+        await model.refreshConnectionStatus()
+    }
 
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    Label(
-                        model.isCameraConnected ? "Connected to camera" : model.connectionStatusMessage,
-                        systemImage: model.isCameraConnected ? "checkmark.circle.fill" : "wifi.exclamationmark"
-                    )
-                    .foregroundStyle(model.isCameraConnected ? .green : .secondary)
-
-                    Text("An independent alternative to Panasonic Image App for compatible older cameras. Join the camera Wi-Fi from the macOS menu bar, then open Settings to configure the camera or run diagnostics.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .accessibilityIdentifier("image-app-alternative-text")
-                }
-
-                Section {
-                    NavigationLink {
-                        MacSettingsView(model: model)
-                    } label: {
-                        Label("Settings", systemImage: "gearshape")
+            Group {
+                if model.isCameraConnected {
+                    MacCameraGallery(client: model.makeClient(), downloadTask: $downloadTask,
+                                     checkingConnection: checkingConnection)
+                        .id(model.connectionGeneration)
+                } else {
+                    ContentUnavailableView {
+                        Label("Connect your LUMIX", systemImage: "camera")
+                    } description: {
+                        Text("Choose Remote Shooting & View on your camera, then join its Wi-Fi network from the Mac menu bar.")
+                        Text(model.connectionStatusMessage)
+                            .font(.callout)
+                    } actions: {
+                        Button("Check connection") { Task { await checkConnection() } }
+                            .buttonStyle(.borderedProminent)
+                        NavigationLink("Settings") { MacSettingsView(model: model) }
                     }
-                    .accessibilityIdentifier("app-settings-link")
                 }
             }
             .navigationTitle("Retro LUMIX Sync")
@@ -662,6 +692,7 @@ struct ContentView: View {
                     } label: {
                         Label("Settings", systemImage: "gearshape")
                     }
+                    .disabled(downloadTask != nil)
                     .accessibilityIdentifier("app-settings-toolbar")
                 }
             }
@@ -670,14 +701,15 @@ struct ContentView: View {
             }
             .task {
                 model.startGeotaggingIfEnabled()
-                await model.refreshConnectionStatus()
+                await checkConnection()
             }
             .onChange(of: scenePhase) { _, phase in
-                guard phase == .active else { return }
+                guard phase == .active, downloadTask == nil else { return }
                 model.startGeotaggingIfEnabled()
-                Task { await model.refreshConnectionStatus() }
+                Task { await checkConnection() }
             }
         }
+        .frame(minWidth: 680, minHeight: 480)
     }
 }
 
@@ -725,8 +757,8 @@ private struct MacSettingsView: View {
             }
 
             Section("Appearance") {
-                Label("Blue Camera app icon", systemImage: "app.fill")
-                Text("Retro LUMIX Sync uses the Blue Camera logo on Mac.")
+                Label("Black Camera app icon", systemImage: "app.fill")
+                Text("Retro LUMIX Sync uses the Black Camera logo on Mac.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
