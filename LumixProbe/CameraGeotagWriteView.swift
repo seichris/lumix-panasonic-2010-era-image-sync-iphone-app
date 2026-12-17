@@ -905,6 +905,7 @@ struct CameraClockSyncView: View {
                 }
             }
             .task { await synchronizer.readCameraClock() }
+            .onDisappear { synchronizer.cancel() }
         }
     }
 

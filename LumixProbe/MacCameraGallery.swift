@@ -4,9 +4,31 @@ import SwiftUI
 
 /// Save the resources supplied by the camera without invoking PhotoKit or rewriting metadata.
 struct MacDownloadsImporter: CameraMediaImporting {
+    // An explicit download always makes a fresh copy, even after a push transfer.
+    var canReuseTransferForGalleryImport: Bool { false }
     var directory: URL? = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first
 
     func save(_ media: DownloadedCameraMedia, geotag: GeotagMatch?) async throws {
+        _ = try await copyOriginals(media)
+    }
+
+    func saveReceivedJPEG(_ media: DownloadedCameraMedia, geotag: GeotagMatch?) async throws -> String? {
+        try await copyOriginals(media).first?.lastPathComponent
+    }
+
+    func hasSavedCopy(of record: CameraPushTransferRecord) async -> Bool {
+        guard let directory, let name = record.downloadName,
+              !name.isEmpty, name != ".", name != "..", !name.contains("/") else { return false }
+        let url = directory.appendingPathComponent(name)
+        return await Task.detached(priority: .userInitiated) {
+            guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
+                  attributes[.type] as? FileAttributeType == .typeRegular,
+                  (attributes[.size] as? NSNumber)?.int64Value == record.byteCount else { return false }
+            return (try? PushReceivedFile.sha256(of: url)) == record.sha256
+        }.value
+    }
+
+    private func copyOriginals(_ media: DownloadedCameraMedia) async throws -> [URL] {
         var copies: [URL] = []
         do {
             for resource in media.resources {
@@ -17,6 +39,7 @@ struct MacDownloadsImporter: CameraMediaImporting {
                 copies.append(url)
             }
             try Task.checkCancellation()
+            return copies
         } catch {
             // Roll back just this item, preserving earlier downloads and pre-existing files.
             for url in copies { try? FileManager.default.removeItem(at: url) }
@@ -32,6 +55,7 @@ struct MacCameraGallery: View {
     @ObservedObject var modeCoordinator: CameraModeCoordinator
     let geotagEnvironment: CameraGeotagEnvironment
     let checkingConnection: Bool
+    let toolPresentationChanged: (Bool) -> Void
     var openPushTransfer: () -> Void = {}
     /// A camera tool to open once the gallery appears, for example from the home screen.
     var pendingTool: Binding<CameraTool?> = .constant(nil)
@@ -83,6 +107,7 @@ struct MacCameraGallery: View {
         }
         .onAppear(perform: openPendingTool)
         .onDisappear {
+            toolPresentationChanged(false)
             store.cancelLoading()
             downloadTask?.cancel()
             downloadTask = nil
@@ -92,6 +117,7 @@ struct MacCameraGallery: View {
             store.markNeedsReloadAfterCameraModeChange()
         }
         .onChange(of: isShowingLocationWriter || isShowingClockSync) { _, isShowingTool in
+            toolPresentationChanged(isShowingTool)
             // The gallery stays on screen under a tool, so read the card again once it closes.
             guard !isShowingTool, !downloading, !store.isDeleting, store.consumeReloadRequest() else { return }
             Task { await store.loadInitial() }

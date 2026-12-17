@@ -565,7 +565,8 @@ final class PushTransferSession: ObservableObject {
         }
 
         // The camera may deliver the same image again after a dropped connection.
-        if dependencies.history.savedRecord(sha256: sha256) != nil {
+        if let record = dependencies.history.savedRecord(sha256: sha256),
+           await dependencies.importer.hasSavedCopy(of: record) {
             try? FileManager.default.removeItem(at: fileURL)
             updateItem(id: resolvedID) { $0.state = .duplicate }
             return
@@ -587,8 +588,9 @@ final class PushTransferSession: ObservableObject {
             captureDate: metadata.captureDate,
             embeddedLocation: metadata.embeddedLocation
         )
+        let downloadName: String?
         do {
-            try await dependencies.importer.save(media, geotag: geotag)
+            downloadName = try await dependencies.importer.saveReceivedJPEG(media, geotag: geotag)
             if let model = metadata.cameraModel { dependencies.onPhotoSaved(model) }
         } catch CameraMediaImportError.permissionDenied {
             needsPhotosAccess = true
@@ -599,11 +601,11 @@ final class PushTransferSession: ObservableObject {
             updateItem(id: resolvedID) { $0.state = .failed("\(saver): \(error.localizedDescription)") }
             return
         }
-        // Only now, after Photos has the asset, is the transfer reported as saved.
+        // Only now, after the destination has the file, is the transfer reported as saved.
         dependencies.history.append(CameraPushTransferRecord(
             filename: filename, byteCount: byteCount, sha256: sha256,
             pixelWidth: pixels?.0, pixelHeight: pixels?.1, receivedAt: Date(),
-            savedToPhotosAt: Date(), source: dependencies.cameraHost
+            savedToPhotosAt: Date(), downloadName: downloadName, source: dependencies.cameraHost
         ))
         try? FileManager.default.removeItem(at: fileURL)
         savedCount += 1

@@ -163,7 +163,11 @@ struct PushTransferView: View {
         } header: {
             Text("Set up the camera")
         } footer: {
+#if os(macOS)
+            Text("The camera chooses the JPEG size. Download the original from the card if you need a full-size copy.")
+#else
             Text("The camera decides the size it sends. A received JPEG counts as the original only after the gallery compares it with the file on the card.")
+#endif
         }
     }
 

@@ -10,6 +10,8 @@ struct CameraPushTransferRecord: Codable, Equatable, Identifiable, Sendable {
     let pixelHeight: Int?
     let receivedAt: Date
     var savedToPhotosAt: Date?
+    /// Actual name after collision handling. Older records have no verifiable copy on Mac.
+    var downloadName: String?
     /// True once a gallery import found the card original byte-identical to this
     /// transfer. Until then the transfer is treated as a copy of unknown quality.
     var matchesCardOriginal = false
@@ -24,6 +26,7 @@ struct CameraPushTransferRecord: Codable, Equatable, Identifiable, Sendable {
         pixelHeight: Int? = nil,
         receivedAt: Date,
         savedToPhotosAt: Date? = nil,
+        downloadName: String? = nil,
         matchesCardOriginal: Bool = false,
         source: String? = nil
     ) {
@@ -37,6 +40,7 @@ struct CameraPushTransferRecord: Codable, Equatable, Identifiable, Sendable {
         self.savedToPhotosAt = savedToPhotosAt
         self.matchesCardOriginal = matchesCardOriginal
         self.source = source
+        self.downloadName = downloadName
     }
 
     var normalizedFilename: String { Self.normalize(filename) }

@@ -14,7 +14,7 @@ struct ContentView: View {
     @StateObject private var galleryStore: CameraGalleryStore
     @StateObject private var modeCoordinator: CameraModeCoordinator
     @StateObject private var pushTransferHistory: CameraPushTransferHistory
-    @StateObject private var navigation = AppNavigation()
+    @StateObject private var navigation: AppNavigation
 #if os(iOS)
     @StateObject private var iconStore: AppIconStore
     @State private var presentedSheet: ConnectionSheet?
@@ -50,14 +50,20 @@ struct ContentView: View {
             _iconStore = StateObject(wrappedValue: AppIconStore(service: StoreKitIconPurchaseService()))
         }
 #endif
+        let store: CameraGalleryStore
         if usesFixture {
             let client = CoordinatedCameraGalleryClient(base: DemoCameraGalleryClient(), coordinator: coordinator)
-            _galleryStore = StateObject(wrappedValue: Self.makeFixtureStore(client: client, pushHistory: pushHistory))
+            store = Self.makeFixtureStore(client: client, pushHistory: pushHistory)
         } else {
-            _galleryStore = StateObject(wrappedValue: Self.makeGalleryStore(
-                model: model, coordinator: coordinator, pushHistory: pushHistory
-            ))
+            store = Self.makeGalleryStore(model: model, coordinator: coordinator, pushHistory: pushHistory)
         }
+        let navigation = AppNavigation()
+        navigation.observe(store)
+#if os(macOS)
+        navigation.observe(coordinator)
+#endif
+        _navigation = StateObject(wrappedValue: navigation)
+        _galleryStore = StateObject(wrappedValue: store)
     }
 
 #if os(iOS)
@@ -162,6 +168,14 @@ struct ContentView: View {
     }
 
     private func makeRemoteShootingSession() -> RemoteShootingSession {
+        let session = newShootingSession()
+#if os(macOS)
+        navigation.track(session)
+#endif
+        return session
+    }
+
+    private func newShootingSession() -> RemoteShootingSession {
         if usesFixture {
             return RemoteShootingSession(camera: DemoRemoteCamera(), coordinator: modeCoordinator) {
                 DemoLiveViewSource()
@@ -174,10 +188,25 @@ struct ContentView: View {
     }
 
     var body: some View {
-        NavigationStack(path: $navigation.path) {
+        NavigationStack(path: navigation.stack) {
             homeView
                 .navigationDestination(for: AppRoute.self) { route in
                     destination(for: route)
+#if os(macOS)
+                        .navigationBarBackButtonHidden(navigation.isBusy || navigation.hasLiveView)
+                        .toolbar {
+                            // A system pop is synchronous. Keep the viewfinder mounted
+                            // while its replacement Back action awaits stream shutdown.
+                            if navigation.hasLiveView {
+                                ToolbarItem(placement: .navigation) {
+                                    Button(action: navigation.back) {
+                                        Label("Back", systemImage: "chevron.backward")
+                                    }
+                                    .disabled(navigation.isBusy)
+                                }
+                            }
+                        }
+#endif
                 }
         }
         .focusedSceneObject(navigation)
@@ -185,8 +214,6 @@ struct ContentView: View {
             model.startGeotaggingIfEnabled()
             await checkConnection(waitingForRememberedCamera: true)
         }
-        .onChange(of: galleryStore.isImporting) { _, _ in updateBusy() }
-        .onChange(of: galleryStore.isDeleting) { _, _ in updateBusy() }
         .onChange(of: model.isCameraConnected) { _, isConnected in
             guard !isConnected else { return }
             Task { await galleryStore.resetForReconnect() }
@@ -230,7 +257,7 @@ struct ContentView: View {
             guard model.handleLocationTrackingURL(url) else { return }
             presentedSheet = nil
             // Show the location log's new state on the home screen, unless an import is running.
-            if !galleryStore.isImporting, !galleryStore.isDeleting { navigation.path = NavigationPath() }
+            if !galleryStore.isImporting, !galleryStore.isDeleting { navigation.stack.wrappedValue = NavigationPath() }
         }
         .sheet(item: $presentedSheet) { destination in
             switch destination {
@@ -280,19 +307,19 @@ struct ContentView: View {
 #endif
     }
 
-    private func updateBusy() {
-        navigation.isBusy = galleryStore.isImporting || galleryStore.isDeleting
-    }
-
     private func checkConnection(waitingForRememberedCamera: Bool = false) async {
 #if os(iOS)
         await model.refreshConnectionStatus(waitingForRememberedCamera: waitingForRememberedCamera)
 #else
         // A check can end the connection, so never while the card is busy.
-        guard !galleryStore.isImporting, !galleryStore.isDeleting, !isCheckingConnection else { return }
+        guard navigation.canCheckConnection, !isCheckingConnection else { return }
         isCheckingConnection = true
         defer { isCheckingConnection = false }
-        await model.refreshConnectionStatus()
+        // An exclusive request arriving during a probe waits for its result.
+        let model = model
+        try? await modeCoordinator.performSharedOperation(waitForAccess: false) {
+            await model.refreshConnectionStatus()
+        }
 #endif
     }
 
@@ -310,7 +337,7 @@ struct ContentView: View {
     @ViewBuilder
     private func destination(for route: AppRoute) -> some View {
         switch route {
-        case let .camera(job):
+        case let .camera(job, _):
             CameraJobView(
                 job: job,
                 model: model,
@@ -326,7 +353,10 @@ struct ContentView: View {
                     makeRemoteShootingSession: makeRemoteShootingSession,
                     geotagEnvironment: geotagEnvironment,
                     openPushTransfer: navigation.openReceive,
-                    isCheckingConnection: isCheckingConnectionForCamera
+                    isCheckingConnection: isCheckingConnectionForCamera,
+                    switchJob: AppPlatform.isMac ? { navigation.open(.camera($0)) } : nil,
+                    navigationBlocked: AppPlatform.isMac && navigation.isBusy,
+                    toolPresentationChanged: cameraToolPresentationChanged
                 )
             }
         case .geotagging:
@@ -354,6 +384,12 @@ struct ContentView: View {
                 }
             }
         }
+    }
+
+    private func cameraToolPresentationChanged(_ presented: Bool) {
+#if os(macOS)
+        navigation.presentingTool = presented
+#endif
     }
 
     private var isCheckingConnectionForCamera: Bool {

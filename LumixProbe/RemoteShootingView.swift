@@ -147,10 +147,7 @@ struct RemoteShootingView: View {
             }
             .contentShape(Rectangle())
 #if os(macOS)
-            // Click to focus, meter, or shoot, like a tap on iPhone.
-            .onHover { inside in
-                if inside { NSCursor.crosshair.push() } else { NSCursor.pop() }
-            }
+            .background { ViewfinderCursor() }
 #endif
             .gesture(
                 SpatialTapGesture().onEnded { value in
@@ -521,32 +518,21 @@ struct RemoteShootingView: View {
             Button("Record video") { Task { await session.toggleVideoRecording() } }
                 .keyboardShortcut("r", modifiers: [.command, .shift])
             if session.controls.supportsPowerZoom, session.zoomUnavailableMessage == nil {
-                Button("Zoom in") { Task { await step(press: { await session.startZoom(.tele, fast: false) },
-                                                      release: { await session.stopZoom() }) } }
+                Button("Zoom in") { Task { await session.stepZoom(.tele) } }
                     .keyboardShortcut("=", modifiers: .command)
-                Button("Zoom out") { Task { await step(press: { await session.startZoom(.wide, fast: false) },
-                                                       release: { await session.stopZoom() }) } }
+                Button("Zoom out") { Task { await session.stepZoom(.wide) } }
                     .keyboardShortcut("-", modifiers: .command)
             }
             if session.controls.isManualFocus {
-                Button("Focus nearer") { Task { await step(press: { session.startFocusRepeat(.near, fast: false) },
-                                                          release: { session.stopFocusRepeat() }) } }
+                Button("Focus nearer") { Task { await session.driveFocus(.near, fast: false) } }
                     .keyboardShortcut(.leftArrow, modifiers: .option)
-                Button("Focus farther") { Task { await step(press: { session.startFocusRepeat(.far, fast: false) },
-                                                           release: { session.stopFocusRepeat() }) } }
+                Button("Focus farther") { Task { await session.driveFocus(.far, fast: false) } }
                     .keyboardShortcut(.rightArrow, modifiers: .option)
             }
         }
         .disabled(!session.canOperate)
         .hidden()
         .accessibilityHidden(true)
-    }
-
-    /// One short press, the same step the hold buttons' accessibility action takes.
-    private func step(press: @MainActor () async -> Void, release: @MainActor () async -> Void) async {
-        await press()
-        try? await Task.sleep(for: .milliseconds(300))
-        await release()
     }
 #endif
 
@@ -751,3 +737,19 @@ private struct HoldButton: View {
             }
     }
 }
+
+#if os(macOS)
+/// AppKit owns the cursor rectangle for exactly the lifetime of this view.
+struct ViewfinderCursor: NSViewRepresentable {
+    final class CursorView: NSView {
+        override func resetCursorRects() {
+            addCursorRect(visibleRect, cursor: .crosshair)
+        }
+
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+    }
+
+    func makeNSView(context: Context) -> CursorView { CursorView() }
+    func updateNSView(_ nsView: CursorView, context: Context) {}
+}
+#endif

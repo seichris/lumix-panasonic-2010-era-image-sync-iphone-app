@@ -55,7 +55,7 @@ enum CameraTool: Hashable {
 }
 
 enum AppRoute: Hashable {
-    case camera(CameraJob)
+    case camera(CameraJob, requestID: UUID? = nil)
     case geotagging
     case compatibleCameras
 #if os(iOS)
@@ -113,58 +113,6 @@ enum HomeCameraAction: String, CaseIterable, Identifiable {
     /// ⌘1 to ⌘5 in the Mac's Camera menu.
     var shortcutKey: Character {
         Character(String((Self.allCases.firstIndex(of: self) ?? 0) + 1))
-    }
-}
-
-/// The navigation state both platforms share: the pushed pages and, on iPhone, the
-/// full-screen receiving session. The Mac menu bar drives it through `open(_:)`.
-@MainActor
-final class AppNavigation: ObservableObject {
-    @Published var path = NavigationPath()
-    /// iPhone only: receiving runs in a full-screen cover.
-    @Published var isShowingReceive = false
-    /// Set while the camera is busy with a batch that leaving the page would cancel.
-    @Published var isBusy = false
-
-    var isHome: Bool { path.isEmpty && !isShowingReceive }
-
-    func push(_ route: AppRoute) { path.append(route) }
-
-    /// Shows `route` directly above the home screen, from anywhere in the app.
-    func open(_ route: AppRoute) {
-        guard !isBusy else { return }
-        isShowingReceive = false
-        var path = NavigationPath()
-        path.append(route)
-        self.path = path
-    }
-
-    func open(_ action: HomeCameraAction) {
-        if let job = action.job {
-            open(.camera(job))
-        } else {
-            openReceive()
-        }
-    }
-
-    func openReceive() {
-#if os(iOS)
-        guard !isBusy else { return }
-        isShowingReceive = true
-#else
-        open(.receivePhotos)
-#endif
-    }
-
-    func goHome() {
-        guard !isBusy else { return }
-        isShowingReceive = false
-        path = NavigationPath()
-    }
-
-    func back() {
-        guard !isBusy, !path.isEmpty else { return }
-        path.removeLast()
     }
 }
 
@@ -379,7 +327,7 @@ struct HomeView: View {
                     .accessibilityIdentifier("app-version")
                 Link(HomeLinks.contactEmail, destination: HomeLinks.contactEmailURL)
                     .accessibilityIdentifier("contact-email")
-                    .help("Write to \(HomeLinks.contactEmail)")
+                    .macHelp("Write to \(HomeLinks.contactEmail)")
             }
             .font(.footnote)
             .frame(maxWidth: .infinity)
@@ -583,7 +531,7 @@ struct LocationLogCard: View {
 
     static var footer: String {
         AppPlatform.isMac
-            ? "Geotagging adds this Mac's location to each photo, based on their capture time. Keep the Mac with you while you shoot."
+            ? "Log this Mac’s location while you shoot. Use “Write locations to camera photos” to tag photos on the card. Downloads keep the original metadata."
             : "Geotagging adds this iPhone's GPS location to each photo, based on their capture time."
     }
 
@@ -788,6 +736,9 @@ struct CameraScreen: View {
     let openPushTransfer: () -> Void
     /// Mac only: set while a connection check runs, which hides card deletion.
     var isCheckingConnection = false
+    var switchJob: ((CameraJob) -> Void)?
+    var navigationBlocked = false
+    var toolPresentationChanged: (Bool) -> Void
     @State private var mode: Mode
     /// A camera tool the job asked for, opened once by the gallery.
     @State private var pendingTool: CameraTool?
@@ -800,7 +751,10 @@ struct CameraScreen: View {
         makeRemoteShootingSession: @escaping @MainActor () -> RemoteShootingSession,
         geotagEnvironment: CameraGeotagEnvironment,
         openPushTransfer: @escaping () -> Void,
-        isCheckingConnection: Bool = false
+        isCheckingConnection: Bool = false,
+        switchJob: ((CameraJob) -> Void)? = nil,
+        navigationBlocked: Bool = false,
+        toolPresentationChanged: @escaping (Bool) -> Void = { _ in }
     ) {
         self.job = job
         self.store = store
@@ -810,6 +764,9 @@ struct CameraScreen: View {
         self.geotagEnvironment = geotagEnvironment
         self.openPushTransfer = openPushTransfer
         self.isCheckingConnection = isCheckingConnection
+        self.switchJob = switchJob
+        self.navigationBlocked = navigationBlocked
+        self.toolPresentationChanged = toolPresentationChanged
         _mode = State(initialValue: job == .liveView ? .liveView : .photos)
         _pendingTool = State(initialValue: job.tool)
     }
@@ -817,7 +774,18 @@ struct CameraScreen: View {
     /// Live view needs the camera to itself: not while importing or while
     /// another activity, such as writing locations, holds it.
     private var canSwitchMode: Bool {
-        !(store.isImporting || store.isDeleting || (mode == .photos && modeCoordinator.exclusiveActivity != nil))
+        !navigationBlocked && !(store.isImporting || store.isDeleting || (mode == .photos && modeCoordinator.exclusiveActivity != nil))
+    }
+
+    private var selectedMode: Binding<Mode> {
+        Binding(get: { mode }, set: { next in
+            guard next != mode, canSwitchMode else { return }
+            if let switchJob {
+                switchJob(next == .photos ? .photos : .liveView)
+            } else {
+                mode = next
+            }
+        })
     }
 
     var body: some View {
@@ -839,6 +807,7 @@ struct CameraScreen: View {
                     modeCoordinator: modeCoordinator,
                     geotagEnvironment: geotagEnvironment,
                     checkingConnection: isCheckingConnection,
+                    toolPresentationChanged: toolPresentationChanged,
                     openPushTransfer: openPushTransfer,
                     pendingTool: $pendingTool
                 )
@@ -849,7 +818,7 @@ struct CameraScreen: View {
         }
         .toolbar {
             ToolbarItem(placement: .principal) {
-                Picker("Camera view", selection: $mode) {
+                Picker("Camera view", selection: selectedMode) {
                     Text("Photos").tag(Mode.photos)
                     Text("Live view").tag(Mode.liveView)
                 }
@@ -863,8 +832,8 @@ struct CameraScreen: View {
         .background {
             // ⌘⌥1 and ⌘⌥2 switch between the card and the viewfinder.
             Group {
-                Button("Photos") { mode = .photos }.keyboardShortcut("1", modifiers: [.command, .option])
-                Button("Live view") { mode = .liveView }.keyboardShortcut("2", modifiers: [.command, .option])
+                Button("Photos") { selectedMode.wrappedValue = .photos }.keyboardShortcut("1", modifiers: [.command, .option])
+                Button("Live view") { selectedMode.wrappedValue = .liveView }.keyboardShortcut("2", modifiers: [.command, .option])
             }
             .disabled(!canSwitchMode)
             .hidden()

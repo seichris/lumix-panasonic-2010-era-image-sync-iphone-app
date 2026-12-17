@@ -116,6 +116,69 @@ final class RemoteShootingSessionTests: XCTestCase {
         XCTAssertEqual(source.startCount, 2)
     }
 
+    func testSingleShotWhileHoldingShutterDoesNotEndBurst() async throws {
+        await session.start()
+        source.emitFrame()
+        try await waitUntil { self.session.phase == .live }
+        await session.pressShutter()
+        XCTAssertTrue(session.isShutterPressed)
+        await session.capturePhoto()
+        XCTAssertTrue(session.isShutterPressed)
+        let commands = await camera.commands
+        XCTAssertFalse(commands.contains("mode=camcmd&value=capture_cancel"))
+        await session.releaseShutter()
+        let released = await camera.commands
+        XCTAssertEqual(released.filter { $0 == "mode=camcmd&value=capture_cancel" }.count, 1)
+    }
+
+#if os(macOS)
+    func testCameraMenuCannotInterruptRecording() async throws {
+        let navigation = AppNavigation()
+        navigation.observe(coordinator)
+        navigation.open(.camera(.liveView))
+        navigation.track(session)
+        await session.start()
+        source.emitFrame()
+        try await waitUntil { self.session.phase == .live }
+        await camera.startRecording()
+        try await waitUntil { self.session.isRecordingVideo }
+        XCTAssertTrue(navigation.isBusy)
+        let live = navigation.path
+        navigation.back()
+        navigation.open(.camera(.setClock))
+        XCTAssertEqual(navigation.path, live)
+        XCTAssertTrue(session.isRecordingVideo)
+        await session.toggleVideoRecording()
+        try await waitUntil { !navigation.isBusy }
+    }
+
+    func testSwitchingJobsWaitsForIdleLiveViewToReleaseCamera() async throws {
+        let navigation = AppNavigation()
+        navigation.observe(coordinator)
+        navigation.open(.camera(.liveView))
+        navigation.track(session)
+        await session.start()
+        source.emitFrame()
+        try await waitUntil { self.session.phase == .live }
+        XCTAssertFalse(navigation.canCheckConnection)
+        let live = navigation.path
+        await session.pressShutter()
+        navigation.open(.camera(.photos))
+        XCTAssertEqual(navigation.path, live)
+        XCTAssertTrue(navigation.isBusy)
+        await session.releaseShutter()
+        XCTAssertFalse(navigation.isBusy)
+        navigation.open(.camera(.photos))
+        XCTAssertTrue(navigation.isBusy)
+        navigation.goHome()
+        try await waitUntil { navigation.path != live }
+        XCTAssertFalse(navigation.isHome)
+        XCTAssertNil(coordinator.exclusiveActivity)
+        XCTAssertFalse(source.isRunning)
+        XCTAssertTrue(navigation.canCheckConnection)
+    }
+#endif
+
     func testCaptureRetriesWhileBusyAndConfirmsTheCardWrite() async throws {
         await session.start()
         source.emitFrame()
@@ -394,6 +457,21 @@ final class RemoteShootingSessionTests: XCTestCase {
         XCTAssertNil(session.focusAssistCenter)
         let commands = await camera.commands
         XCTAssertFalse(commands.contains { $0.contains("mode=camctrl&type=touch") || $0.contains("value=capture") })
+    }
+
+    func testKeyboardZoomCannotStopAPointerHold() async throws {
+        await session.start()
+        source.emitFrame()
+        try await waitUntil { self.session.phase == .live }
+        await session.startZoom(.tele, fast: false)
+        await session.stepZoom(.wide)
+        let commands = await camera.commands
+        XCTAssertTrue(commands.contains("mode=camcmd&value=tele-normal"))
+        XCTAssertFalse(commands.contains("mode=camcmd&value=wide-normal"))
+        XCTAssertFalse(commands.contains("mode=camcmd&value=zoomstop"))
+        await session.stopZoom()
+        let released = await camera.commands
+        XCTAssertEqual(released.filter { $0 == "mode=camcmd&value=zoomstop" }.count, 1)
     }
 
     func testUnsupportedZoomIsReportedOnce() async throws {

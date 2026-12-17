@@ -1362,7 +1362,8 @@ final class CameraGalleryStore: ObservableObject {
     /// Bytes, not names, decide: the camera's media server calls the card's `P1030516.JPG`
     /// `DO1030516.JPG`, and only an identical file proves the transfer was the original.
     private func matchingPushTransfer(for media: DownloadedCameraMedia) async -> CameraPushTransferRecord? {
-        guard let pushTransferHistory, media.variant == .jpeg, let jpeg = media.resources.first,
+        guard importer.canReuseTransferForGalleryImport, let pushTransferHistory,
+              media.variant == .jpeg, let jpeg = media.resources.first,
               !pushTransferHistory.records.isEmpty else { return nil }
         let fileURL = jpeg.fileURL
         guard let sha256 = await Task.detached(priority: .userInitiated, operation: {

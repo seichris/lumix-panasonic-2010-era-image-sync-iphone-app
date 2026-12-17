@@ -379,6 +379,29 @@ final class CameraGalleryStoreTests: XCTestCase {
         XCTAssertTrue(history.records[0].matchesCardOriginal, "The transfer is now known to be the original")
     }
 
+#if os(macOS)
+    func testExplicitMacDownloadWritesJPEGDespiteIdenticalPushReceipt() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let history = CameraPushTransferHistory(store: InMemoryCameraPushTransferHistoryStore())
+        let bytes = Data([0xff, 0xd8, 0xff, 0xd9])
+        history.append(CameraPushTransferRecord(
+            filename: "P1000000.JPG", byteCount: 4, sha256: Self.sha256(bytes),
+            receivedAt: .now, savedToPhotosAt: .now, downloadName: "P1000000.JPG"
+        ))
+        let store = CameraGalleryStore(
+            client: MockGalleryClient(total: 1), importer: MacDownloadsImporter(directory: folder),
+            importHistoryStore: InMemoryCameraImportHistoryStore(), pushTransferHistory: history
+        )
+        await store.loadInitial()
+        let photo = try XCTUnwrap(store.photos.first)
+        await store.importPhoto(photo, samples: [], cameraClockOffset: 0)
+        XCTAssertEqual(store.importStates[photo.id], .saved)
+        XCTAssertEqual(store.importHistoryRecord(for: photo)?.effectiveEvidence, .appImport)
+        XCTAssertEqual(try Data(contentsOf: folder.appendingPathComponent("photo-0.jpg")), bytes)
+    }
+#endif
+
     func testImportOfAnOriginalThatDiffersFromTheTransferStillSavesIt() async throws {
         let history = CameraPushTransferHistory(store: InMemoryCameraPushTransferHistoryStore())
         history.append(CameraPushTransferRecord(

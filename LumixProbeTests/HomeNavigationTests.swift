@@ -22,6 +22,8 @@ final class HomeNavigationTests: XCTestCase {
         XCTAssertEqual(CameraJob.liveView.title, "Shoot from your \(AppPlatform.deviceName)")
         XCTAssertTrue(CameraJob.setClock.subtitle.hasSuffix("this \(AppPlatform.deviceName)"))
 #if os(macOS)
+        XCTAssertTrue(LocationLogCard.footer.contains(CameraJob.writeLocations.title))
+        XCTAssertTrue(LocationLogCard.footer.contains("Downloads keep the original metadata"))
         XCTAssertEqual(AppPlatform.deviceName, "Mac")
         XCTAssertEqual(AppPlatform.mediaDestination, "Downloads")
         XCTAssertEqual(HomeCameraAction.receive.subtitle, "Each photo goes to Downloads as you take it")
@@ -58,16 +60,69 @@ final class HomeNavigationTests: XCTestCase {
     func testABusyCameraKeepsThePageOpen() {
         let navigation = AppNavigation()
         navigation.open(.camera(.photos))
-        navigation.isBusy = true
+        let original = navigation.path
+        navigation.cardBusy = true
+#if os(macOS)
+        navigation.stack.wrappedValue = NavigationPath()
+#endif
 
         navigation.open(.camera(.liveView))
         navigation.goHome()
         navigation.back()
         navigation.open(.receive)
+        XCTAssertEqual(navigation.path, original)
 
         XCTAssertEqual(navigation.path.count, 1)
         XCTAssertFalse(navigation.isShowingReceive)
     }
+
+#if os(macOS)
+    func testRepeatedMenuActionsIssueDistinctRequests() {
+        let navigation = AppNavigation()
+        for job in CameraJob.allCases {
+            navigation.open(.camera(job))
+            let previous = navigation.path
+            navigation.open(.camera(job))
+            XCTAssertNotEqual(previous, navigation.path)
+            XCTAssertEqual(navigation.path.count, 1)
+        }
+    }
+
+    func testExclusiveActivitiesBlockProbesAndPreventLeavingActiveTools() async throws {
+        let coordinator = CameraModeCoordinator()
+        let navigation = AppNavigation()
+        navigation.observe(coordinator)
+        navigation.open(.camera(.photos))
+        let original = navigation.path
+        for activity in [CameraActivity.geotagWrite, .clockSync, .pushTransfer, .remoteShooting] {
+            let lease = try await coordinator.beginExclusive(activity)
+            XCTAssertFalse(navigation.canCheckConnection)
+            XCTAssertTrue(navigation.isBusy)
+            navigation.stack.wrappedValue = NavigationPath()
+            navigation.open(.camera(.setClock))
+            navigation.goHome()
+            navigation.back()
+            XCTAssertEqual(navigation.path, original)
+            coordinator.endExclusive(lease)
+            XCTAssertTrue(navigation.canCheckConnection)
+            XCTAssertFalse(navigation.isBusy)
+        }
+
+        // Verification continues after the write lease ends.
+        navigation.presentingTool = true
+        navigation.goHome()
+        XCTAssertEqual(navigation.path, original)
+        XCTAssertFalse(navigation.canCheckConnection)
+        navigation.presentingTool = false
+        navigation.goHome()
+        XCTAssertTrue(navigation.isHome)
+    }
+
+    func testCursorOverlayDoesNotInterceptViewfinderClicks() {
+        let view = ViewfinderCursor.CursorView(frame: NSRect(x: 0, y: 0, width: 100, height: 100))
+        XCTAssertNil(view.hitTest(NSPoint(x: 50, y: 50)))
+    }
+#endif
 
     func testReceivingOpensFullScreenOnIPhoneAndAsAPageOnMac() {
         let navigation = AppNavigation()
