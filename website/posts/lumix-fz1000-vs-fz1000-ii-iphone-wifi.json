@@ -1,0 +1,41 @@
+{
+  "title": "LUMIX FZ1000 vs FZ1000 II: Which iPhone setup should you use?",
+  "description": "Read the model code on the body, then use the corresponding Wi-Fi setup for the DMC-FZ1000 or the Bluetooth and Wi-Fi options on the DC-FZ1000M2.",
+  "published": "2026-12-17",
+  "image": "/images/FZ1000.webp",
+  "alt": "Illustration of the original Panasonic LUMIX DMC-FZ1000",
+  "sections": [
+    {
+      "heading": "Start with the model code on the camera",
+      "paragraphs": [
+        "Use the label on the body if the two names look interchangeable in a listing or a video. DMC-FZ1000 is the original model and its smartphone setup starts with Wi-Fi. DC-FZ1000M2 is the FZ1000 II and offers Bluetooth pairing in Panasonic Image App as well as a Wi-Fi-only connection. For a first photo transfer, a direct Wi-Fi test works as a starting point on either body."
+      ]
+    },
+    {
+      "heading": "DMC-FZ1000: Display the camera’s Wi-Fi details",
+      "paragraphs": [
+        "Press and hold Wi-Fi on the body to display the QR code, network name (SSID) and password. You can also get there through Wi-Fi → New Connection → Remote Shooting & View. On iPhone, open Settings → Wi-Fi, pick the displayed network and enter the camera’s password. Then open Panasonic Image App and look for the camera’s live view.",
+        "If the camera prompts you to choose how to connect, press DISP. from the connection details screen to change the method. For a connection without a router, use Direct → Manual Connection and join the new network name shown on the camera."
+      ]
+    },
+    {
+      "heading": "DC-FZ1000M2: Use Bluetooth pairing or connect over Wi-Fi",
+      "paragraphs": [
+        "Follow the FZ1000 II manual’s pairing instructions inside Image App if you want to register the camera over Bluetooth. Viewing and transferring photos still uses Wi-Fi. If you only need to retrieve photos now, use Setup → Wi-Fi → Wi-Fi Function → New Connection → Remote Shooting & View, then join the displayed network from iPhone Settings and open Image App. Respond to any connection confirmation on the camera."
+      ]
+    },
+    {
+      "heading": "Save one known JPEG before trying a batch",
+      "paragraphs": [
+        "Pick a JPEG you can already see in playback on the camera. Open it in Image App and save it, then open the saved copy in Photos. If the phone is on the camera network but Image App keeps searching, check Local Network access and compare the selected network name with the camera display. If wireless setup still stalls, use an iPhone-compatible SD card reader to import the JPEG."
+      ]
+    }
+  ],
+  "links": [
+    { "label": "Panasonic DMC-FZ1000 manual, smartphone connection", "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCFZ1000_SQT0219_ENG.pdf#page=255" },
+    { "label": "Panasonic DC-FZ1000M2 manual, smartphone connection", "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DCFZ1000M2_DVQP1934ZA_ENG.pdf#page=241" },
+    { "label": "FZ1000 camera guide", "href": "/cameras/fz1000/" },
+    { "label": "FZ1000 II camera guide", "href": "/cameras/fz1000m2/" },
+    { "label": "Import LUMIX photos using an iPhone SD card reader", "href": "/blog/lumix-sd-card-reader-iphone/" }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "title": "Why Panasonic Image App can’t change aperture on the original LUMIX G9",
+  "description": "If live view and the shutter work on your DC-G9 but aperture won’t change from your iPhone, test the camera’s Priority of Remote Device setting.",
+  "published": "2026-12-17",
+  "image": "/images/G9.webp",
+  "alt": "Panasonic LUMIX DC-G9 camera illustration",
+  "sections": [
+    {
+      "heading": "Check who controls the exposure dial",
+      "paragraphs": [
+        "On the original DC-G9, Panasonic Image App can show live view and release the shutter while the camera keeps control of its dial settings. To change those settings from the phone, end the remote session, then on the body open Setup → Wi-Fi → Wi-Fi Setup → Priority of Remote Device and choose Smartphone. Start a fresh session in Image App. Panasonic says the setting is locked while the connection is active.",
+        "With Camera priority, you can operate the body and use the phone to shoot. With Smartphone priority, you control shooting from the phone. Choose Camera again if someone needs to adjust the body while you work from the iPhone."
+      ]
+    },
+    {
+      "heading": "Test two frames from the same spot",
+      "paragraphs": [
+        "Set the camera to A mode with a lens that lets the body control aperture. Begin with Camera priority. Open remote shooting, take one reference photo, then look for aperture adjustment on the phone. End the connection, change priority to Smartphone and reopen remote shooting without changing the camera mode.",
+        "Try shifting aperture by one stop, such as f/4 to f/5.6 if your lens offers both, and take a second photo. Check the aperture in playback information or in the file metadata. In A mode, the camera can compensate by changing shutter speed, so the two photos can look equally bright even when the aperture changed."
+      ]
+    },
+    {
+      "heading": "End the phone-controlled session",
+      "paragraphs": [
+        "If the camera display is dark in Smartphone priority, press a button on the body to wake the display, then choose End. You can now set priority again.",
+        "If the phone still can’t change aperture, first check whether the body can change it with the connection closed. If the lens sets aperture with its own ring, try the test with a lens you can adjust from the body. The menu and behavior here come from Panasonic’s original DC-G9 documentation for Image App."
+      ]
+    }
+  ],
+  "links": [
+    { "label": "Panasonic DC-G9 manual, remote recording and priority", "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DCG9_DVQP1402ZA_ENG.pdf#page=262" },
+    { "label": "Panasonic Image App controls for the DC-G9", "href": "https://av.jpn.support.panasonic.com/support/spn/global/dsc/help/image_app/en/camera/DC-G9/remote.html?css=style1&no=0" },
+    { "label": "Original LUMIX G9 camera guide", "href": "/cameras/g9/" }
+  ]
+}
