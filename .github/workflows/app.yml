@@ -1,0 +1,39 @@
+name: App tests
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'LumixProbe*/**'
+      - 'LocationTrackingWidget/**'
+      - 'Shared/**'
+      - 'StoreKit/**'
+      - 'project.yml'
+      - 'scripts/test-app.sh'
+      - '.github/workflows/app.yml'
+permissions:
+  contents: read
+concurrency:
+  group: app-tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    name: ${{ matrix.platform }}
+    runs-on: macos-26
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [iOS, macOS]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check Xcode and install XcodeGen
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+        run: |
+          xcodebuild -version
+          command -v xcodegen || brew install xcodegen
+          xcodegen --version
+      - name: Test without a camera
+        run: scripts/test-app.sh "${{ matrix.platform }}"

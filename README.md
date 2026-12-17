@@ -249,3 +249,9 @@ The implementation draws on behavior independently implemented or reverse-engine
 - `KerbalNo15/Shutterlink` (Send Images While Recording receiver, tested by its author on a GM1 and a G85)
 - Panasonic Image App documentation and support history
 - Panasonic/Lumix UPnP device descriptions exposing `ContentDirectory:1`
+
+## Automated app tests
+
+From a Mac with Xcode and XcodeGen, run `scripts/test-app.sh macOS` or `scripts/test-app.sh iOS`. The iOS run needs an available iPhone simulator. It runs the unit suite plus two simulated camera flows for deletion confirmation and remote controls. The Mac run uses the Mac test target without a signing identity.
+
+The App tests workflow runs both platforms on pull requests that touch app code, tests or build configuration. You can also start it manually in GitHub Actions. Physical focus movement, Wi-Fi behavior and changes to a camera card still need hardware checks.
