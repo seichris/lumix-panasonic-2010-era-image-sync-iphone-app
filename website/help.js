@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs'
 
 const email = 'hi@retrolumixsync.com'
-const contact = `<a href="mailto:${email}">${email}</a>`
+// Keep the public support address usable without Cloudflare’s email-decoding script.
+const contact = `<!--email_off--><a href="mailto:${email}">${email}</a><!--/email_off-->`
 
 // Keep GitHub and the App Store policy in sync. Only render plain paragraphs and headings.
 function privacyText(esc) {
