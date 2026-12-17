@@ -129,7 +129,7 @@ test('App Store links provide contact details, platform help and the shared poli
   const read = build(t, 'https://retrolumixsync.com')
   for (const path of ['/support/', '/privacy/']) {
     assert.ok(read('/').includes(`href="${path}"`))
-    assert.ok(read(path).includes('href="mailto:hi@retrolumixsync.com"'))
+    assert.ok(read(path).includes('<!--email_off--><a href="mailto:hi@retrolumixsync.com">hi@retrolumixsync.com</a><!--/email_off-->'))
     assert.match(read(path), /iPhone/)
     assert.match(read(path), /Downloads/)
   }
