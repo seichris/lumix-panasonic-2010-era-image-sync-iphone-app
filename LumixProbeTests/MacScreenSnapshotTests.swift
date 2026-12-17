@@ -53,6 +53,39 @@ final class MacScreenSnapshotTests: XCTestCase {
         }
     }
 
+    func testSwitchingCameraJobsAtTheSameStackDepthUpdatesTheWindow() async throws {
+        let model = makeModel(connected: true)
+        await model.refreshConnectionStatus()
+        let navigation = AppNavigation()
+        let root = ContentView(arguments: ["-UITestConnectedGallery"], navigation: navigation, model: model)
+        let controller = NSHostingController(rootView: root)
+        controller.sceneBridgingOptions = [.title, .toolbars]
+        let window = NSWindow(contentViewController: controller)
+        window.isReleasedWhenClosed = false
+        window.setContentSize(size)
+        window.orderFrontRegardless()
+        defer { window.close() }
+
+        func waitFor(_ description: String, _ condition: () -> Bool) async throws {
+            let deadline = ContinuousClock.now + .seconds(8)
+            while !condition() {
+                guard ContinuousClock.now < deadline else {
+                    XCTFail("Timed out waiting for \(description), showing \(window.title)")
+                    return
+                }
+                try await Task.sleep(for: .milliseconds(50))
+            }
+        }
+
+        navigation.open(.camera(.photos))
+        try await waitFor("gallery") { window.title == "Camera Media" }
+        navigation.open(.camera(.liveView))
+        try await waitFor("live view") { navigation.hasLiveView && window.title == "Remote Shooting" }
+        navigation.open(.camera(.photos))
+        try await waitFor("gallery after shutdown") { !navigation.hasLiveView && window.title == "Camera Media" }
+        XCTAssertEqual(navigation.path.count, 1)
+    }
+
     func testCameraList() async throws {
         try await snapshot("mac-camera-list") {
             NavigationStack { CameraCompatibilityView() }

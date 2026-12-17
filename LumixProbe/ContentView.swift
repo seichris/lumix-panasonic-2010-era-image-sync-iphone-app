@@ -25,9 +25,9 @@ struct ContentView: View {
     private let usesFixture: Bool
     private let usesPushTransferFixture: Bool
 
-    init() {
-        let model = ProbeViewModel()
-        let arguments = ProcessInfo.processInfo.arguments
+    init(arguments: [String] = ProcessInfo.processInfo.arguments, navigation: AppNavigation? = nil,
+         model: ProbeViewModel? = nil) {
+        let model = model ?? ProbeViewModel()
         let usesFixture = arguments.contains("-UITestConnectedGallery")
         let usesPushTransferFixture = arguments.contains("-UITestPushTransfer")
         let coordinator = CameraModeCoordinator(connectionScope: model.connectionScope)
@@ -57,7 +57,7 @@ struct ContentView: View {
         } else {
             store = Self.makeGalleryStore(model: model, coordinator: coordinator, pushHistory: pushHistory)
         }
-        let navigation = AppNavigation()
+        let navigation = navigation ?? AppNavigation()
         navigation.observe(store)
 #if os(macOS)
         navigation.observe(coordinator)
@@ -193,6 +193,9 @@ struct ContentView: View {
                 .navigationDestination(for: AppRoute.self) { route in
                     destination(for: route)
 #if os(macOS)
+                        // SwiftUI can reuse a destination at the same stack depth.
+                        // Reset its mode and pending sheet for each menu request.
+                        .id(route)
                         .navigationBarBackButtonHidden(navigation.isBusy || navigation.hasLiveView)
                         .toolbar {
                             // A system pop is synchronous. Keep the viewfinder mounted
