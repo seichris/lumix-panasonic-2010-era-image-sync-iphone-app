@@ -118,9 +118,15 @@ final class HomeNavigationTests: XCTestCase {
         XCTAssertTrue(navigation.isHome)
     }
 
-    func testCursorOverlayDoesNotInterceptViewfinderClicks() {
-        let view = ViewfinderCursor.CursorView(frame: NSRect(x: 0, y: 0, width: 100, height: 100))
-        XCTAssertNil(view.hitTest(NSPoint(x: 50, y: 50)))
+    func testCursorBalancesHoverAndDisappearanceInEitherOrder() {
+        var transitions: [String] = []
+        let cursor = ViewfinderCursor(push: { transitions.append("enter") }, pop: { transitions.append("exit") })
+        cursor.setInside(false)
+        cursor.setInside(true)
+        cursor.setInside(true)
+        cursor.setInside(false) // disappear
+        cursor.setInside(false) // late exit
+        XCTAssertEqual(transitions, ["enter", "exit"])
     }
 #endif
 

@@ -9,6 +9,9 @@ struct RemoteShootingView: View {
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var session: RemoteShootingSession
     @State private var visibleNotice: RemoteShootingNotice?
+#if os(macOS)
+    @State private var cursor = ViewfinderCursor()
+#endif
 
     init(makeSession: @escaping @MainActor () -> RemoteShootingSession) {
         _session = StateObject(wrappedValue: makeSession())
@@ -147,7 +150,8 @@ struct RemoteShootingView: View {
             }
             .contentShape(Rectangle())
 #if os(macOS)
-            .background { ViewfinderCursor() }
+            .onHover { cursor.setInside($0) }
+            .onDisappear { cursor.setInside(false) }
 #endif
             .gesture(
                 SpatialTapGesture().onEnded { value in
@@ -739,17 +743,24 @@ private struct HoldButton: View {
 }
 
 #if os(macOS)
-/// AppKit owns the cursor rectangle for exactly the lifetime of this view.
-struct ViewfinderCursor: NSViewRepresentable {
-    final class CursorView: NSView {
-        override func resetCursorRects() {
-            addCursorRect(visibleRect, cursor: .crosshair)
-        }
+/// A keyboard command can remove the view without delivering a hover exit.
+/// Balance the stack once, whichever event arrives first.
+@MainActor
+final class ViewfinderCursor {
+    private var inside = false
+    private let push: () -> Void
+    private let pop: () -> Void
 
-        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+    init(push: @escaping () -> Void = { NSCursor.crosshair.push() },
+         pop: @escaping () -> Void = { NSCursor.pop() }) {
+        self.push = push
+        self.pop = pop
     }
 
-    func makeNSView(context: Context) -> CursorView { CursorView() }
-    func updateNSView(_ nsView: CursorView, context: Context) {}
+    func setInside(_ value: Bool) {
+        guard value != inside else { return }
+        inside = value
+        if value { push() } else { pop() }
+    }
 }
 #endif
