@@ -116,7 +116,6 @@ final class LumixLiveViewTests: XCTestCase {
     }
 
     func testReceiverDeliversCameraDatagramsAndStopsCleanly() throws {
-        try skipWhereReceivingIsSandboxed()
         let receiver = LumixLiveViewReceiver(cameraHost: "127.0.0.1", candidatePorts: Array(52_100...52_140))
         let events = EventCollector()
         let port = try receiver.start { events.append($0) }
@@ -133,7 +132,6 @@ final class LumixLiveViewTests: XCTestCase {
     }
 
     func testReceiverDropsDatagramsFromOtherHosts() throws {
-        try skipWhereReceivingIsSandboxed()
         let receiver = LumixLiveViewReceiver(cameraHost: "127.0.0.2", candidatePorts: Array(52_150...52_190))
         let events = EventCollector()
         let port = try receiver.start { events.append($0) }
@@ -145,14 +143,6 @@ final class LumixLiveViewTests: XCTestCase {
     }
 
     // MARK: Helpers
-
-    /// Remote shooting is iPhone-only. The sandboxed Mac app has no network-server
-    /// entitlement, so its hosted tests cannot bind a UDP port.
-    private func skipWhereReceivingIsSandboxed() throws {
-        #if os(macOS)
-        throw XCTSkip("The sandboxed Mac test host cannot bind UDP ports; live view is iPhone-only.")
-        #endif
-    }
 
     private func sendDatagram(_ data: Data, to port: UInt16) throws {
         let descriptor = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP)

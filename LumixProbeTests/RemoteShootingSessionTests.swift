@@ -405,7 +405,9 @@ final class RemoteShootingSessionTests: XCTestCase {
 
         await session.startZoom(.tele, fast: false)
         await session.stopZoom()
-        XCTAssertEqual(session.zoomUnavailableMessage, "This lens can't be zoomed from the phone.")
+        XCTAssertEqual(session.zoomUnavailableMessage, AppPlatform.isMac
+                       ? "This lens can't be zoomed from the Mac."
+                       : "This lens can't be zoomed from the phone.")
         let commands = await camera.commands
         XCTAssertFalse(commands.contains("mode=camcmd&value=zoomstop"), "No stop is sent for a zoom that never started")
     }

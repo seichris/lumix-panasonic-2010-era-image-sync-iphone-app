@@ -14,7 +14,7 @@ Wi-Fi → New Connection → Remote Shooting & View → Direct → Image App
 
 Join the network shown by the camera. That one Image App Direct connection is enough to browse previews and import supported JPEG, RAW, and MP4 originals.
 
-On Mac, join the camera network in the Wi-Fi menu, then open the gallery. The app copies selected originals to Downloads. Live view and receiving JPEGs while shooting are iPhone features.
+On Mac, pick a job on the home screen, then join the camera network from the Wi-Fi menu in the menu bar. The app finds the camera on its own. Downloads and photos received while shooting go to the Downloads folder. If macOS asks, allow Retro LUMIX Sync to find devices on local networks; you can change this later in System Settings → Privacy & Security → Local Network.
 
 ## Troubleshooting
 

@@ -1,4 +1,4 @@
-import UIKit
+import ImageIO
 import XCTest
 @testable import GM1Sync
 
@@ -15,7 +15,11 @@ final class DemoCameraGalleryClientTests: XCTestCase {
         XCTAssertEqual(Array(secondData.prefix(2)), [0xFF, 0xD8])
         XCTAssertNotEqual(firstData, secondData)
 
-        let firstImage = try XCTUnwrap(UIImage(data: firstData))
-        XCTAssertEqual(firstImage.size, CGSize(width: 1_200, height: 900))
+        // The same CoreGraphics drawing serves the iPhone and Mac demo cameras.
+        let source = try XCTUnwrap(CGImageSourceCreateWithData(firstData as CFData, nil))
+        let image = try XCTUnwrap(CGImageSourceCreateImageAtIndex(source, 0, nil))
+        XCTAssertEqual(image.width, 1_200)
+        XCTAssertEqual(image.height, 900)
+        XCTAssertTrue([.none, .noneSkipFirst, .noneSkipLast].contains(image.alphaInfo))
     }
 }

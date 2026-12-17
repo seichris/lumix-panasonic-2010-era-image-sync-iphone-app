@@ -1,8 +1,10 @@
 import SwiftUI
-import UIKit
+#if os(macOS)
+import AppKit
+#endif
 
-/// The iPhone viewfinder: live view, shutter, video, touch AF/shutter, zoom,
-/// manual focus, and the settings the connected camera reports as available.
+/// The viewfinder on iPhone and Mac: live view, shutter, video, touch (click) AF and
+/// shutter, zoom, manual focus, and the settings the connected camera reports as available.
 struct RemoteShootingView: View {
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var session: RemoteShootingSession
@@ -25,15 +27,15 @@ struct RemoteShootingView: View {
         .background(Color.black.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
         .navigationTitle("Remote Shooting")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(.black, for: .navigationBar)
-        .toolbarBackground(.visible, for: .navigationBar)
-        .toolbarColorScheme(.dark, for: .navigationBar)
+        .inlineNavigationTitle()
+        .darkNavigationBar()
         .overlay(alignment: .top) { noticeBanner }
+#if os(macOS)
+        .background { keyboardShortcuts }
+#endif
         .task { await session.start() }
-        .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
+        .keepsDisplayAwake()
         .onDisappear {
-            UIApplication.shared.isIdleTimerDisabled = false
             Task { await session.stop() }
         }
         .onChange(of: scenePhase) { _, phase in
@@ -144,6 +146,12 @@ struct RemoteShootingView: View {
                     .frame(width: proxy.size.width, height: proxy.size.height)
             }
             .contentShape(Rectangle())
+#if os(macOS)
+            // Click to focus, meter, or shoot, like a tap on iPhone.
+            .onHover { inside in
+                if inside { NSCursor.crosshair.push() } else { NSCursor.pop() }
+            }
+#endif
             .gesture(
                 SpatialTapGesture().onEnded { value in
                     guard imageRect.contains(value.location), imageRect.width > 0, imageRect.height > 0 else { return }
@@ -262,8 +270,13 @@ struct RemoteShootingView: View {
                 ForEach(setting.options) { option in optionButton(option, of: setting) }
             }
         } label: {
+#if os(iOS)
             settingChip(title: setting.title, value: setting.currentLabel, enabled: setting.canChange)
+#else
+            Text(setting.currentLabel)
+#endif
         }
+        .macChipMenu(title: setting.title, enabled: setting.canChange && session.canOperate)
         .disabled(!setting.canChange || !session.canOperate)
         .accessibilityIdentifier("remote-setting-\(setting.kind.rawValue)")
     }
@@ -309,6 +322,7 @@ struct RemoteShootingView: View {
             ForEach(sections.nearby) { option in exposureOptionButton(option, of: control) }
             exposureSubmenu(sections.lower, of: control)
         } label: {
+#if os(iOS)
             if control.isChosenByCamera {
                 // Show the value the camera is using now, not the stored A/S/M setting.
                 RemoteLiveExposureChip(
@@ -320,7 +334,18 @@ struct RemoteShootingView: View {
             } else {
                 RemoteSettingChip(title: control.title, value: control.currentLabel, enabled: control.isEnabled)
             }
+#else
+            // A Mac menu shows its label as plain text, so the chip's title sits above it.
+            if control.isChosenByCamera {
+                RemoteLiveExposureValue(feed: session.feed,
+                                        liveValue: id == "shutter" ? \.shutterLabel : \.apertureLabel,
+                                        fallback: control.fallbackLabel)
+            } else {
+                Text(control.currentLabel)
+            }
+#endif
         }
+        .macChipMenu(title: control.title, enabled: control.isEnabled && session.canOperate)
         .disabled(!control.isEnabled || !session.canOperate)
         .accessibilityIdentifier("remote-setting-\(id)")
     }
@@ -371,6 +396,7 @@ struct RemoteShootingView: View {
                     }
                 }
                 .pickerStyle(.segmented)
+                .labelsHidden()
                 .frame(width: session.allowsTouchAE ? 168 : 130)
                 .accessibilityLabel("Touch action")
                 .accessibilityIdentifier("remote-touch-mode")
@@ -386,9 +412,11 @@ struct RemoteShootingView: View {
                         .font(.system(size: 44))
                         .foregroundStyle(.red, .white.opacity(0.9))
                 }
+                .macPlainButton()
                 .disabled(!session.canOperate)
                 .frame(minWidth: 44, maxWidth: session.allowsTouchAE ? 168 : 130, alignment: .trailing)
                 .accessibilityLabel(session.isRecordingVideo ? "Stop video" : "Record video")
+                .macHelp(session.isRecordingVideo ? "Stop video (⇧⌘R)" : "Record video (⇧⌘R)")
                 .accessibilityIdentifier("remote-video-button")
             }
             .padding(.horizontal)
@@ -420,6 +448,7 @@ struct RemoteShootingView: View {
         .accessibilityHint("Touch and hold for burst shooting")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { Task { await session.capturePhoto() } }
+        .macHelp("Click to take a photo, hold for burst (Space)")
         .accessibilityIdentifier("remote-shutter-button")
     }
 
@@ -449,6 +478,7 @@ struct RemoteShootingView: View {
                     Label(session.focusAssistCenter == nil ? "3×" : "1×", systemImage: "magnifyingglass")
                         .font(.caption.bold()).frame(minWidth: 48, minHeight: 44)
                 }
+                .macPlainButton()
                 .foregroundStyle(session.focusAssistCenter == nil ? Color.white : .yellow)
                 .accessibilityLabel(session.focusAssistCenter == nil ? "Magnify preview" : "Show full preview")
                 .accessibilityIdentifier("remote-mf-assist")
@@ -475,8 +505,50 @@ struct RemoteShootingView: View {
         release: @escaping @MainActor () async -> Void
     ) -> some View {
         HoldButton(title: title, systemImage: systemImage, isEnabled: session.canOperate, press: press, release: release)
+            .macHelp("\(title): press and hold")
             .accessibilityIdentifier(identifier)
     }
+
+#if os(macOS)
+    // MARK: Keyboard
+
+    /// Menu-style key equivalents for the viewfinder. Holding the shutter for a burst
+    /// and holding zoom or focus stay pointer gestures.
+    private var keyboardShortcuts: some View {
+        Group {
+            Button("Take photo") { Task { await session.capturePhoto() } }
+                .keyboardShortcut(.space, modifiers: [])
+            Button("Record video") { Task { await session.toggleVideoRecording() } }
+                .keyboardShortcut("r", modifiers: [.command, .shift])
+            if session.controls.supportsPowerZoom, session.zoomUnavailableMessage == nil {
+                Button("Zoom in") { Task { await step(press: { await session.startZoom(.tele, fast: false) },
+                                                      release: { await session.stopZoom() }) } }
+                    .keyboardShortcut("=", modifiers: .command)
+                Button("Zoom out") { Task { await step(press: { await session.startZoom(.wide, fast: false) },
+                                                       release: { await session.stopZoom() }) } }
+                    .keyboardShortcut("-", modifiers: .command)
+            }
+            if session.controls.isManualFocus {
+                Button("Focus nearer") { Task { await step(press: { session.startFocusRepeat(.near, fast: false) },
+                                                          release: { session.stopFocusRepeat() }) } }
+                    .keyboardShortcut(.leftArrow, modifiers: .option)
+                Button("Focus farther") { Task { await step(press: { session.startFocusRepeat(.far, fast: false) },
+                                                           release: { session.stopFocusRepeat() }) } }
+                    .keyboardShortcut(.rightArrow, modifiers: .option)
+            }
+        }
+        .disabled(!session.canOperate)
+        .hidden()
+        .accessibilityHidden(true)
+    }
+
+    /// One short press, the same step the hold buttons' accessibility action takes.
+    private func step(press: @MainActor () async -> Void, release: @MainActor () async -> Void) async {
+        await press()
+        try? await Task.sleep(for: .milliseconds(300))
+        await release()
+    }
+#endif
 
     // MARK: Notices
 
@@ -594,6 +666,47 @@ private struct RemoteLiveExposureChip: View {
             value: feed.frame?.metadata.exposure?[keyPath: liveValue] ?? fallback,
             enabled: false
         )
+    }
+}
+
+#if os(macOS)
+/// The value a Mac menu shows for a camera-chosen exposure value, updated from each frame.
+private struct RemoteLiveExposureValue: View {
+    @ObservedObject var feed: RemoteLiveViewFeed
+    let liveValue: KeyPath<LumixLiveViewFrameMetadata.Exposure, String>
+    let fallback: String
+
+    var body: some View {
+        Text(feed.frame?.metadata.exposure?[keyPath: liveValue] ?? fallback)
+    }
+}
+#endif
+
+private extension View {
+    /// A bare symbol button on Mac, as iOS draws a button without a style in this screen.
+    @ViewBuilder
+    func macPlainButton() -> some View {
+#if os(macOS)
+        buttonStyle(.plain)
+#else
+        self
+#endif
+    }
+
+    /// On Mac, a camera setting is a titled pull-down menu: macOS draws a menu's label as
+    /// plain text, so the chip look of the iPhone does not carry over.
+    @ViewBuilder
+    func macChipMenu(title: String, enabled: Bool) -> some View {
+#if os(macOS)
+        VStack(alignment: .leading, spacing: 3) {
+            Text(title)
+                .font(.caption2)
+                .foregroundStyle(.white.opacity(enabled ? 0.8 : 0.45))
+            self.fixedSize()
+        }
+#else
+        self
+#endif
     }
 }
 

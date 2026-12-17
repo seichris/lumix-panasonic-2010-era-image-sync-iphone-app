@@ -595,7 +595,8 @@ final class PushTransferSession: ObservableObject {
             updateItem(id: resolvedID) { $0.state = .waitingForPhotosAccess }
             return
         } catch {
-            updateItem(id: resolvedID) { $0.state = .failed("Photos could not save it: \(error.localizedDescription)") }
+            let saver = AppPlatform.isMac ? "It could not be saved to Downloads" : "Photos could not save it"
+            updateItem(id: resolvedID) { $0.state = .failed("\(saver): \(error.localizedDescription)") }
             return
         }
         // Only now, after Photos has the asset, is the transfer reported as saved.

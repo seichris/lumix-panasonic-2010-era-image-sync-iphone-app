@@ -242,8 +242,8 @@ final class CameraGeotagWriter: ObservableObject {
         try checkCancelledBeforeWriting()
 
         let clockValue = try LumixCameraClock.value(for: now(), timeZone: timeZone)
-        step("Sending this iPhone's time (\(clockValue)) with notify&type=clock")
-        phase = .preparing("Sending this iPhone's time to the camera…")
+        step("Sending \(AppPlatform.thisDevice)'s time (\(clockValue)) with notify&type=clock")
+        phase = .preparing("Sending \(AppPlatform.thisDevice)'s time to the camera…")
         let clock = try await run { try await camera.sendClockValue(mode: "notify", value: clockValue, busyDelay: delay) }
         if clock.usedRawPlus { step("The camera rejected %2B; it accepted or answered the raw '+' form") }
         guard clock.reply.isOK else {

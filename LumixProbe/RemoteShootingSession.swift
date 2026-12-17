@@ -499,7 +499,9 @@ final class RemoteShootingSession: ObservableObject {
             if !reply.isOK {
                 isZooming = false
                 if reply.result == "err_non_support" || reply.result == "err_param" {
-                    zoomUnavailableMessage = "This lens can't be zoomed from the phone."
+                    zoomUnavailableMessage = AppPlatform.isMac
+                        ? "This lens can't be zoomed from the Mac."
+                        : "This lens can't be zoomed from the phone."
                 } else {
                     show(LumixResultCode.message(for: reply.result), style: .warning)
                 }

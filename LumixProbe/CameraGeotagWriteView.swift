@@ -374,7 +374,7 @@ struct CameraGeotagWriteView: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            SettingsContainer {
                 supportSection
                 if trackRange == nil {
                     Section {
@@ -391,7 +391,7 @@ struct CameraGeotagWriteView: View {
                 }
             }
             .navigationTitle("Write locations")
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close") { dismiss() }
@@ -469,7 +469,7 @@ struct CameraGeotagWriteView: View {
             } header: {
                 Text("Track period")
             } footer: {
-                Text("Times are shown in this iPhone's current time zone. The track is uploaded with absolute (UTC) times.")
+                Text("Times are shown in \(AppPlatform.thisDevice)'s current time zone. The track is uploaded with absolute (UTC) times.")
             }
         }
     }
@@ -502,7 +502,7 @@ struct CameraGeotagWriteView: View {
                 Text("The camera decides which photos receive a location by comparing each photo's capture time on its own clock with the uploaded track. Retro LUMIX Sync cannot choose individual photos.")
                 Text("Panasonic excludes photos that already contain location information, AVCHD videos, photos taken after the location data is sent, and photos taken while the camera clock was not set.")
                 Text("Behavior for RAW and RAW+JPEG files has not been verified.")
-                Text("Before uploading, the app tells the camera this iPhone's current time. That does not change the camera's clock; use Set camera clock before shooting for that.")
+                Text("Before uploading, the app tells the camera \(AppPlatform.thisDevice)'s current time. That does not change the camera's clock; use Set camera clock before shooting for that.")
             }
             .font(.caption)
             .foregroundStyle(.secondary)
@@ -714,7 +714,7 @@ struct CameraGeotagWriteView: View {
         let start = TimeZone.current.secondsFromGMT(for: period.lowerBound)
         let end = TimeZone.current.secondsFromGMT(for: period.upperBound)
         guard start != now || end != now else { return nil }
-        return "This period was recorded at \(Self.utcOffsetLabel(start)), but this iPhone is now at \(Self.utcOffsetLabel(now)). Check that the camera's home time zone and daylight-saving setting matched when the photos were taken."
+        return "This period was recorded at \(Self.utcOffsetLabel(start)), but \(AppPlatform.thisDevice) is now at \(Self.utcOffsetLabel(now)). Check that the camera's home time zone and daylight-saving setting matched when the photos were taken."
     }
 
     private var photoEstimate: String {
@@ -816,9 +816,9 @@ struct CameraClockSyncView: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            SettingsContainer {
                 Section {
-                    Text("Sets the camera's date and time from this iPhone. Do this before shooting so photos are stamped with the right time. Panasonic's app offers this for the GM1S and similar models; some other models set the time automatically or reject this command.")
+                    Text("Sets the camera's date and time from \(AppPlatform.thisDevice). Do this before shooting so photos are stamped with the right time. Panasonic's app offers this for the GM1S and similar models; some other models set the time automatically or reject this command.")
                         .font(.callout)
                     Text("This is separate from writing locations: before a track upload, the app only tells the camera the current time without changing its clock.")
                         .font(.caption)
@@ -830,7 +830,7 @@ struct CameraClockSyncView: View {
                         LabeledContent("Camera reports", value: reading.raw)
                             .accessibilityIdentifier("camera-clock-reading")
                         if let difference = reading.difference(from: synchronizer.lastReadingAt ?? Date()) {
-                            LabeledContent("Difference from this iPhone", value: Self.differenceLabel(difference))
+                            LabeledContent("Difference from \(AppPlatform.thisDevice)", value: Self.differenceLabel(difference))
                         }
                         Text("The difference assumes the camera reports UTC time plus its time zone, the format it accepts. Its reply format has not been verified on a GM1S.")
                             .font(.caption2).foregroundStyle(.secondary)
@@ -895,7 +895,7 @@ struct CameraClockSyncView: View {
                 }
             }
             .navigationTitle("Camera clock")
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close") {

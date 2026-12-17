@@ -89,6 +89,17 @@ What the GM1S does while the app is away:
 
 After returning, the receiving screen points this out until the camera sends again. When the camera turns its Wi‑Fi off, the session notices that the iPhone has left the network, waits for it, and announces itself again (with a new address, if the iPhone gets one).
 
+## On Mac
+
+The Mac app runs the same receiving session (`PushTransferSession`, its HTTP server and SSDP sockets) from **Receive photos as you shoot** on the home screen or the gallery's **Camera tools** menu. What differs:
+
+- **Sandbox and permissions.** The sandboxed app needs `com.apple.security.network.server` to bind port 1900 and accept the camera's uploads, alongside `network.client`. macOS has no multicast entitlement; sending and receiving SSDP multicast is allowed. macOS's Local Network privacy applies instead: the first time the app reaches the camera, macOS asks to allow it, using `NSLocalNetworkUsageDescription`. If it is denied, the receiver cannot be reached; the page links to System Settings → Privacy & Security → Local Network.
+- **Joining.** A Mac joins the camera network from the Wi-Fi menu in the menu bar; there is no remembered network or in-app join. The session watches for an address on the camera's network every second, as on iPhone.
+- **No pause.** A Mac app keeps running behind other windows, so the session does not pause when Retro LUMIX Sync is not frontmost. While it receives, the app holds a user-initiated activity that keeps the Mac awake and out of App Nap. Leaving the page, quitting, or the Mac sleeping ends receiving, with the same **Connection error** on the camera as on iPhone.
+- **Where files go.** Each received JPEG is written to the app container's `Application Support/PushTransfers/Pending` first, checked as on iPhone, then copied unchanged to Downloads; an existing file with the same name is kept and the new one gets a numbered name. Files that could not be copied stay pending and are retried with **Try saving again** and on the next session.
+
+The Mac flow has not been tried with a camera yet.
+
 ## Hardware results (DMC-GM1S)
 
 Verified on 2026-11-08 with a DMC-GM1S (firmware 2.70) and an iPhone 16 Pro Max on iOS 27.2:

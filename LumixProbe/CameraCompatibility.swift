@@ -20,8 +20,8 @@ struct CameraSearch {
 
 struct CameraCompatibilityView: View {
     @State private var searchText = ""
-    /// On iPhone, the camera icons offer the custom icons purchase; without a store
-    /// (the Mac app) the rows show text only.
+    /// On iPhone, the camera icons offer the custom icons purchase. Without a store
+    /// (the Mac app) the icons are artwork only.
     var iconStore: AppIconStore?
     @State private var offeredIcon: AppIconChoice?
 
@@ -31,11 +31,11 @@ struct CameraCompatibilityView: View {
             let results = section.cameras.filter { query.matches(models: $0.models) }
             return results.isEmpty ? nil : CameraCandidateSection(title: section.title, cameras: results)
         }
-        List {
+        SettingsContainer {
             ForEach(sections) { section in
                 Section {
                     ForEach(section.cameras) { camera in
-                        CameraCandidateRow(camera: camera, showsIcons: iconStore != nil) { offeredIcon = $0 }
+                        CameraCandidateRow(camera: camera, offer: iconStore == nil ? nil : { offeredIcon = $0 })
                     }
                 } header: {
                     Text(section.title)
@@ -69,14 +69,12 @@ struct CameraCompatibilityView: View {
 
 private struct CameraCandidateRow: View {
     let camera: CameraCandidate
-    let showsIcons: Bool
-    let offer: (AppIconChoice) -> Void
+    /// Opens the icon offer; nil shows the icons without the offer.
+    let offer: ((AppIconChoice) -> Void)?
 
     var body: some View {
         HStack(spacing: 12) {
-            if showsIcons {
-                CameraIconTile(icons: AppIconChoice.icons(forCamera: camera.models), offer: offer)
-            }
+            CameraIconTile(icons: AppIconChoice.icons(forCamera: camera.models), offer: offer)
             VStack(alignment: .leading, spacing: 5) {
                 Text(camera.models)
                     .font(.headline)
@@ -95,7 +93,7 @@ private struct CameraCandidateRow: View {
 /// One icon fills the tile. Multiple colors share a two-column grid.
 private struct CameraIconTile: View {
     let icons: [AppIconChoice]
-    let offer: (AppIconChoice) -> Void
+    let offer: ((AppIconChoice) -> Void)?
     private let size: CGFloat = 94
     private let spacing: CGFloat = 6
 
@@ -131,17 +129,23 @@ private struct CameraIconTile: View {
         .frame(width: size, height: gridHeight, alignment: icons.count <= 2 ? .center : .topLeading)
     }
 
+    @ViewBuilder
     private func iconButton(_ icon: AppIconChoice, side: CGFloat, cornerRadius: CGFloat) -> some View {
-        Button { offer(icon) } label: {
-            Image(icon.previewAssetName)
-                .resizable()
-                .scaledToFit()
-                .frame(width: side, height: side)
-                .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+        let artwork = Image(icon.previewAssetName)
+            .resizable()
+            .scaledToFit()
+            .frame(width: side, height: side)
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+        if let offer {
+            Button { offer(icon) } label: { artwork }
+                .buttonStyle(.borderless)
+                .accessibilityLabel("\(icon.title) app icon")
+                .accessibilityIdentifier("camera-icon-\(icon.rawValue)")
+        } else {
+            artwork
+                .accessibilityLabel("\(icon.title) camera")
+                .accessibilityIdentifier("camera-icon-\(icon.rawValue)")
         }
-        .buttonStyle(.borderless)
-        .accessibilityLabel("\(icon.title) app icon")
-        .accessibilityIdentifier("camera-icon-\(icon.rawValue)")
     }
 }
 

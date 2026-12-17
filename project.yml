@@ -222,14 +222,9 @@ targets:
           - Info.plist
           - MacInfo.plist
           - MacEntitlements.plist
+          # The Mac browses the card with MacCameraGallery and joins camera Wi-Fi from the menu bar.
           - CameraGalleryView.swift
-          - DemoCameraGalleryClient.swift
           - ManualWiFiJoinSheet.swift
-          - RemoteShootingView.swift
-          - CameraGeotagWriteView.swift
-          - PushTransferView.swift
-          - PushTransferSession.swift
-          - DemoPushTransfer.swift
       - path: Shared
     info:
       path: LumixProbe/MacInfo.plist
@@ -250,7 +245,13 @@ targets:
       properties:
         com.apple.security.app-sandbox: true
         com.apple.security.files.downloads.read-write: true
+        # Google Timeline JSON chosen in the open panel.
+        com.apple.security.files.user-selected.read-only: true
         com.apple.security.network.client: true
+        # Live view arrives as UDP on a local port, and Send Images While Recording needs the
+        # SSDP socket on port 1900 and the HTTP receiver the camera uploads to. macOS has no
+        # multicast entitlement; Local Network privacy (NSLocalNetworkUsageDescription) applies.
+        com.apple.security.network.server: true
         com.apple.security.personal-information.location: true
     settings:
       base:
@@ -289,11 +290,6 @@ targets:
     platform: macOS
     sources:
       - path: LumixProbeTests
-        excludes:
-          - CameraGalleryStoreTests.swift
-          - DemoCameraGalleryClientTests.swift
-          - CameraGeotagVerificationTests.swift
-          - PushTransferSessionTests.swift
     dependencies:
       - target: GM1SyncMac
     settings:

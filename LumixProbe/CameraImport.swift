@@ -259,6 +259,9 @@ private extension CameraImportPlan.Resource.Role {
     }
 }
 
+#endif
+
+/// Raised by the iPhone's Photos importer; the receiving session waits for access on it.
 enum CameraMediaImportError: LocalizedError {
     case permissionDenied
     case unsupportedResourceCombination
@@ -272,8 +275,6 @@ enum CameraMediaImportError: LocalizedError {
         }
     }
 }
-
-#endif
 
 enum CameraImportFilename {
     static func normalized(_ filename: String) -> String {
