@@ -105,6 +105,48 @@ final class PushTransferSessionTests: XCTestCase {
         XCTAssertEqual(saved.count, 1)
     }
 
+#if os(macOS)
+    func testMacDuplicateDetectionVerifiesTheActualFileAfterRelaunch() async throws {
+        let folder = directory.appendingPathComponent("Downloads")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let occupied = folder.appendingPathComponent("P1000001.JPG")
+        try Data("existing".utf8).write(to: occupied)
+        let importer = MacDownloadsImporter(directory: folder)
+        let records = InMemoryCameraPushTransferHistoryStore()
+        history = CameraPushTransferHistory(store: records)
+        session = makeSession { $0.importer = importer }
+        await session.start()
+        let first = try XCTUnwrap(harness.servers.last?.receiver)
+        upload(jpeg, title: "P1000001", to: first)
+        try await waitUntil { self.session.savedCount == 1 }
+        let name = try XCTUnwrap(history.records.last?.downloadName)
+        XCTAssertEqual(name, "P1000001-1.JPG")
+        let copy = folder.appendingPathComponent(name)
+        XCTAssertEqual(try Data(contentsOf: copy), jpeg)
+        await session.stop()
+
+        history = CameraPushTransferHistory(store: records)
+        session = makeSession { $0.importer = importer }
+        await session.start()
+        let second = try XCTUnwrap(harness.servers.last?.receiver)
+        upload(jpeg, title: "P1000001", to: second)
+        try await waitUntil { self.session.items.first?.state == .duplicate }
+        try FileManager.default.removeItem(at: copy)
+        upload(jpeg, title: "P1000001", to: second)
+        try await waitUntil { self.history.records.count == 2 }
+        XCTAssertEqual(try Data(contentsOf: copy), jpeg)
+
+        // Same name and size, different bytes. Preserve the replacement.
+        let replacement = Data(repeating: 0, count: jpeg.count)
+        try replacement.write(to: copy)
+        upload(jpeg, title: "P1000001", to: second)
+        try await waitUntil { self.history.records.count == 3 }
+        XCTAssertEqual(try Data(contentsOf: copy), replacement)
+        XCTAssertEqual(try Data(contentsOf: folder.appendingPathComponent("P1000001-2.JPG")), jpeg)
+        XCTAssertEqual(try Data(contentsOf: occupied), Data("existing".utf8))
+    }
+#endif
+
     func testBurstIsSavedInArrivalOrder() async throws {
         await session.start()
         let receiver = try XCTUnwrap(harness.servers.last?.receiver)

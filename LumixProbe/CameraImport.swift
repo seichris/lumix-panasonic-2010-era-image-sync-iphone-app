@@ -192,6 +192,21 @@ struct DownloadedCameraMedia: Sendable {
 
 protocol CameraMediaImporting: Sendable {
     func save(_ media: DownloadedCameraMedia, geotag: GeotagMatch?) async throws
+    var canReuseTransferForGalleryImport: Bool { get }
+    func saveReceivedJPEG(_ media: DownloadedCameraMedia, geotag: GeotagMatch?) async throws -> String?
+    func hasSavedCopy(of record: CameraPushTransferRecord) async -> Bool
+}
+
+extension CameraMediaImporting {
+    var canReuseTransferForGalleryImport: Bool { true }
+
+    // Photos manages its own filenames. Its existing receipt is the duplicate check.
+    func saveReceivedJPEG(_ media: DownloadedCameraMedia, geotag: GeotagMatch?) async throws -> String? {
+        try await save(media, geotag: geotag)
+        return nil
+    }
+
+    func hasSavedCopy(of record: CameraPushTransferRecord) async -> Bool { true }
 }
 
 #if os(macOS)
@@ -259,6 +274,9 @@ private extension CameraImportPlan.Resource.Role {
     }
 }
 
+#endif
+
+/// Raised by the iPhone's Photos importer; the receiving session waits for access on it.
 enum CameraMediaImportError: LocalizedError {
     case permissionDenied
     case unsupportedResourceCombination
@@ -272,8 +290,6 @@ enum CameraMediaImportError: LocalizedError {
         }
     }
 }
-
-#endif
 
 enum CameraImportFilename {
     static func normalized(_ filename: String) -> String {

@@ -348,7 +348,8 @@ final class SSDPAnnouncer: @unchecked Sendable {
         if result == 0 {
             update(.available)
         } else {
-            update(.blocked("iOS refused multicast (\(String(cString: strerror(result))))."))
+            let system = AppPlatform.isMac ? "macOS" : "iOS"
+            update(.blocked("\(system) refused multicast (\(String(cString: strerror(result))))."))
         }
     }
 

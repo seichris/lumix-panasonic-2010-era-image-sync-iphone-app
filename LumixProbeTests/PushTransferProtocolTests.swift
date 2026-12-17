@@ -225,9 +225,7 @@ final class PushTransferProtocolTests: XCTestCase {
     // MARK: Server
 
     func testServerAcceptsOnlyTheCameraAndAnswersOverTCP() async throws {
-        #if os(macOS)
-        throw XCTSkip("The sandboxed Mac test host cannot accept connections; receiving is iPhone-only.")
-        #else
+        // The Mac app's sandbox allows this with com.apple.security.network.server.
         let events = ReceiverEvents()
         let receiver = makeReceiver(events)
         let server = PushTransferHTTPServer(allowedPeerHost: "127.0.0.1", router: receiver)
@@ -247,10 +245,61 @@ final class PushTransferProtocolTests: XCTestCase {
         defer { foreignServer.stop() }
         let refused = try? await Self.roundTrip(port: foreignPort, request: Data("GET /dms/ddd.xml HTTP/1.1\r\n\r\n".utf8))
         XCTAssertFalse(refused?.contains("200 OK") ?? false, "Connections from other hosts are refused")
-        #endif
+    }
+
+    /// Opens the real SSDP sockets (the listener joins the multicast group) and answers a
+    /// camera's search by unicast, as a GM1S finds the receiver. On Mac this needs the
+    /// sandbox's network-server entitlement; iOS needs no entitlement for it.
+    func testAnnouncerAnswersTheCameraSearchOverRealSockets() throws {
+        let camera = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP)
+        XCTAssertGreaterThanOrEqual(camera, 0)
+        defer { close(camera) }
+        var cameraAddress = Self.loopback(port: 0)
+        XCTAssertEqual(withUnsafePointer(to: &cameraAddress) {
+            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { Darwin.bind(camera, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) }
+        }, 0)
+        var timeout = timeval(tv_sec: 3, tv_usec: 0)
+        setsockopt(camera, SOL_SOCKET, SO_RCVTIMEO, &timeout, socklen_t(MemoryLayout<timeval>.size))
+
+        // A high port instead of 1900, so the test never answers real devices on this network.
+        let ssdpPort = UInt16.random(in: 53_000...53_900)
+        let announcer = SSDPAnnouncer(
+            cameraHost: "127.0.0.1", localAddress: "127.0.0.1",
+            advertisement: SSDPAdvertisement(deviceUUID: "UUID-1", location: URL(string: "http://127.0.0.1:49152/dms/ddd.xml")!),
+            interval: 60, ssdpPort: ssdpPort, emit: { _ in }
+        )
+        try announcer.start()
+        defer { announcer.stop(sayGoodbye: false) }
+
+        let search = SSDPAdvertisement.cameraSearch()
+        var listener = Self.loopback(port: ssdpPort)
+        let sent = search.withUnsafeBytes { bytes in
+            withUnsafePointer(to: &listener) {
+                $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+                    sendto(camera, bytes.baseAddress, bytes.count, 0, $0, socklen_t(MemoryLayout<sockaddr_in>.size))
+                }
+            }
+        }
+        XCTAssertEqual(sent, search.count)
+
+        var buffer = [UInt8](repeating: 0, count: 4_096)
+        let count = recv(camera, &buffer, buffer.count, 0)
+        XCTAssertGreaterThan(count, 0, "No answer to the camera's search (errno \(errno))")
+        let reply = try XCTUnwrap(SSDPMessage.parse(Data(buffer[0..<max(count, 0)])))
+        XCTAssertTrue(reply.isSearchResponse)
+        XCTAssertEqual(reply.header("LOCATION"), "http://127.0.0.1:49152/dms/ddd.xml")
     }
 
     // MARK: Helpers
+
+    private static func loopback(port: UInt16) -> sockaddr_in {
+        var address = sockaddr_in()
+        address.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
+        address.sin_family = sa_family_t(AF_INET)
+        address.sin_port = in_port_t(port).bigEndian
+        inet_pton(AF_INET, "127.0.0.1", &address.sin_addr)
+        return address
+    }
 
     private func makeReceiver(_ events: ReceiverEvents) -> PushTransferReceiver {
         PushTransferReceiver(

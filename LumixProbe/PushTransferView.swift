@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 /// Send Images While Recording: setup steps, an explicit receiving session, and
 /// the status of every JPEG the camera sends.
@@ -16,41 +15,48 @@ struct PushTransferView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            List {
-                statusSection
-                if session.needsPhotosAccess { photosAccessSection }
-                if session.pendingFileCount > 0, !session.needsPhotosAccess { pendingSection }
-                receivedSection
-                setupSection
-                discoverySection
-            }
-            .navigationTitle("Send While Recording")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
-                        Task {
-                            await session.stop()
-                            onClose()
-                        }
-                    }
-                    .accessibilityIdentifier("close-push-transfer")
+#if os(iOS)
+        NavigationStack { page }
+            .onChange(of: scenePhase) { _, phase in
+                switch phase {
+                case .background: Task { await session.setAppActive(false) }
+                case .active: Task { await session.setAppActive(true) }
+                default: break
                 }
             }
+            // Keep the screen on while receiving: iOS stops the receiver when the iPhone locks.
+            .keepsDisplayAwake(session.phase.isActive)
+#else
+        // A Mac app keeps running behind other windows, so receiving does not pause there.
+        // The activity keeps the Mac awake and out of App Nap while it receives.
+        page
+            .keepsDisplayAwake(session.phase.isActive)
+            .onDisappear { Task { await session.stop() } }
+#endif
+    }
+
+    private var page: some View {
+        SettingsContainer {
+            statusSection
+            if session.needsPhotosAccess { photosAccessSection }
+            if session.pendingFileCount > 0, !session.needsPhotosAccess { pendingSection }
+            receivedSection
+            setupSection
+            discoverySection
         }
-        .onChange(of: scenePhase) { _, phase in
-            switch phase {
-            case .background: Task { await session.setAppActive(false) }
-            case .active: Task { await session.setAppActive(true) }
-            default: break
+        .navigationTitle("Send While Recording")
+        .inlineNavigationTitle()
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Done") {
+                    Task {
+                        await session.stop()
+                        onClose()
+                    }
+                }
+                .accessibilityIdentifier("close-push-transfer")
             }
         }
-        .onChange(of: session.phase.isActive) { _, isActive in
-            // Keep the screen on while receiving: iOS stops the receiver when the iPhone locks.
-            UIApplication.shared.isIdleTimerDisabled = isActive
-        }
-        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
 
     // MARK: Sections
@@ -90,7 +96,7 @@ struct PushTransferView: View {
             }
 
             if session.savedCount > 0 {
-                LabeledContent("Saved to Photos", value: "\(session.savedCount)")
+                LabeledContent("Saved to \(AppPlatform.mediaDestination)", value: "\(session.savedCount)")
                     .accessibilityIdentifier("push-transfer-saved-count")
             }
 
@@ -108,7 +114,7 @@ struct PushTransferView: View {
                 .accessibilityIdentifier("start-push-transfer")
             }
         } footer: {
-            Text("Receiving works only while Retro LUMIX Sync is open, so the screen stays on. If the iPhone locks or you switch apps, receiving pauses until you return. A photo taken meanwhile is not sent: the camera shows “Connection error” and stops sending until you start its connection again. Those photos stay on the card and can be imported from the gallery.")
+            Text(Self.receivingFootnote)
         }
     }
 
@@ -116,13 +122,10 @@ struct PushTransferView: View {
         Section {
             Label("Photos access is needed to save received photos.", systemImage: "exclamationmark.triangle.fill")
                 .foregroundStyle(.orange)
-            Text("Received files are kept on this iPhone until they can be saved.")
+            Text("Received files are kept on \(AppPlatform.thisDevice) until they can be saved.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            Button("Open Settings") {
-                guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
-                UIApplication.shared.open(url)
-            }
+            Button("Open Settings") { AppPlatform.openSystemSettings() }
             Button("Try saving again") { Task { await session.retryPendingSaves() } }
                 .accessibilityIdentifier("retry-push-transfer-saves")
         }
@@ -154,13 +157,17 @@ struct PushTransferView: View {
         Section {
             step(1, "On the camera choose MENU → Wi‑Fi → Wi‑Fi Function → New Connection → Send Images While Recording → Smartphone.")
             step(2, "Choose Direct → Manual Connection. The camera shows its network name and password.")
-            step(3, "Tap Start receiving, then Join the camera's network here, so Retro LUMIX Sync stays open while the camera looks for it. Without a Join button, join it in Settings and come straight back. If the camera shows “Connection failed”, start its connection again while this screen is open.")
+            step(3, Self.joinStep)
             step(4, "When the camera lists “Retro LUMIX Sync”, select it. In the image settings choose Size → Original to receive full-size JPEGs, then press Set.")
-            step(5, "Take photos. Each JPEG is saved to Photos after it arrives. RAW files are not sent.")
+            step(5, "Take photos. Each JPEG is saved to \(AppPlatform.mediaDestination) after it arrives. RAW files are not sent.")
         } header: {
             Text("Set up the camera")
         } footer: {
+#if os(macOS)
+            Text("The camera chooses the JPEG size. Download the original from the card if you need a full-size copy.")
+#else
             Text("The camera decides the size it sends. A received JPEG counts as the original only after the gallery compares it with the file on the card.")
+#endif
         }
     }
 
@@ -182,7 +189,28 @@ struct PushTransferView: View {
                     .foregroundStyle(.secondary)
             }
             .accessibilityIdentifier("push-transfer-multicast-status")
+#if os(macOS)
+            VStack(alignment: .leading, spacing: 6) {
+                Text("If macOS asks, allow Retro LUMIX Sync to find devices on local networks. Without that permission the camera cannot reach the receiver.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Button("Open Local Network Settings") { AppPlatform.openSystemSettings() }
+                    .accessibilityIdentifier("open-local-network-settings")
+            }
+#endif
         }
+    }
+
+    private static var joinStep: String {
+        AppPlatform.isMac
+            ? "Click Start receiving, then join the camera's network from the Wi‑Fi menu in the menu bar. If the camera shows “Connection failed”, start its connection again while this page is open."
+            : "Tap Start receiving, then Join the camera's network here, so Retro LUMIX Sync stays open while the camera looks for it. Without a Join button, join it in Settings and come straight back. If the camera shows “Connection failed”, start its connection again while this screen is open."
+    }
+
+    private static var receivingFootnote: String {
+        AppPlatform.isMac
+            ? "Receiving works while Retro LUMIX Sync is open, also behind other windows, and the Mac stays awake meanwhile. If you leave this page, quit, or the Mac sleeps, a photo taken meanwhile is not sent: the camera shows “Connection error” and stops sending until you start its connection again. Those photos stay on the card and can be downloaded from the gallery."
+            : "Receiving works only while Retro LUMIX Sync is open, so the screen stays on. If the iPhone locks or you switch apps, receiving pauses until you return. A photo taken meanwhile is not sent: the camera shows “Connection error” and stops sending until you start its connection again. Those photos stay on the card and can be imported from the gallery."
     }
 
     private func step(_ number: Int, _ text: String) -> some View {
@@ -213,14 +241,16 @@ struct PushTransferView: View {
         case .waitingForCameraNetwork where session.joinableCameraNetwork != nil:
             return "Join the camera's network here, so Retro LUMIX Sync stays open while the camera looks for it."
         case .waitingForCameraNetwork:
-            return "Join the network the camera shows in Settings, then come straight back. Retro LUMIX Sync looks for the camera at \(cameraHost)."
-        case .starting: return "Opening the receiver on this iPhone."
+            return AppPlatform.isMac
+                ? "Join the network the camera shows from the Wi‑Fi menu in the menu bar. Retro LUMIX Sync looks for the camera at \(cameraHost)."
+                : "Join the network the camera shows in Settings, then come straight back. Retro LUMIX Sync looks for the camera at \(cameraHost)."
+        case .starting: return "Opening the receiver on \(AppPlatform.thisDevice)."
         case .advertising: return "Retro LUMIX Sync is announcing itself. Select it on the camera when it appears."
         case .linked where session.resumedAfterPause:
             return "Receiving again. If the camera shows “Connection error”, it tried to send while Retro LUMIX Sync was away: start its connection again."
         case .linked: return "The camera found Retro LUMIX Sync. Take a photo."
         case .paused: return "Retro LUMIX Sync is in the background. Return to the app to resume."
-        case .stopped: return "The camera can no longer send to this iPhone until you start again."
+        case .stopped: return "The camera can no longer send to \(AppPlatform.thisDevice) until you start again."
         case let .failed(message): return message
         }
     }
@@ -248,7 +278,7 @@ struct PushTransferView: View {
         switch session.multicastStatus {
         case .unknown: return "not checked yet"
         case .available: return "available"
-        case .blocked: return "blocked by iOS"
+        case .blocked: return AppPlatform.isMac ? "blocked by macOS" : "blocked by iOS"
         }
     }
 
@@ -298,7 +328,7 @@ private struct PushTransferItemRow: View {
         case .announced: return "Announced"
         case let .receiving(bytes): return "Receiving \(ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file))"
         case .saving: return "Saving"
-        case .saved: return "Saved to Photos"
+        case .saved: return "Saved to \(AppPlatform.mediaDestination)"
         case .duplicate: return "Already saved"
         case .waitingForPhotosAccess: return "Waiting for Photos access"
         case .failed: return "Failed"

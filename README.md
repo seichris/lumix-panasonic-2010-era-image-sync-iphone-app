@@ -11,7 +11,7 @@
 
 Retro LUMIX Sync connects classic Panasonic Lumix Wi-Fi cameras to your iPhone. Browse the camera's card, import originals into Apple Photos, shoot remotely with live view, receive JPEGs as you take them, and add locations to your photos. It is an independent alternative to Panasonic's **Image App** for people who still shoot with these cameras.
 
-Every camera feature is free. An optional one-time purchase unlocks custom app icons and supports this solo-developed project. The Mac companion provides camera browsing, downloads, and location logging; remote shooting and the receiving flow described below are iPhone features.
+Every camera feature is free. An optional one-time purchase unlocks custom app icons and supports this solo-developed project. The native Mac app uses the same home screen and camera features: card browsing and downloads to the Downloads folder, remote shooting with live view, receiving JPEGs as you shoot, writing locations, and setting the camera clock. Custom icons are iPhone-only.
 
 The Panasonic Lumix DMC-GM1S is the primary camera validated on real hardware. The GM1, GM5, and other Image App-era Panasonic Lumix cameras from roughly the 2010s may use a compatible protocol, but model and firmware support must be verified individually. See [COMPATIBILITY.md](COMPATIBILITY.md).
 
@@ -177,9 +177,16 @@ The generated project also contains a native `GM1SyncMac` target. Build it with:
 xcodebuild -project LumixProbe.xcodeproj -scheme GM1SyncMac -sdk macosx build
 ```
 
-On the camera, choose **Remote Shooting & View**. Join the camera Wi-Fi from the Mac menu bar and click **Check connection**. The camera roll loads the newest items first. Click a thumbnail to preview it, choose JPEG, JPEG + RAW or RAW for stills, and check individual files or use **Select loaded**. Use **Load older items** for the next page. Supported videos can be selected alongside stills. **Download** copies originals to Downloads and preserves existing files with the same name. A pair is two separate files. The **Open Downloads** button shows the destination in Finder.
+The Mac app opens on the same home screen as the iPhone app, in a resizable window: the location log, **Use your camera**, the camera list, About, developer settings and the support address. `HomeView`, `ContentView`, the camera screens and their navigation are shared SwiftUI code; `PlatformAdapters.swift` holds the few platform differences (wording, system settings, keeping the Mac awake).
 
-The native Mac target shares the iPhone gallery client, media policy and transfer logic. Settings includes camera diagnostics, connection details and location logging while the app is open. QR joining, direct Photos library import, remote shooting, receiving new JPEGs, camera clock setting, GPS writing and alternate icons are available through the iPhone interface only. Mac gallery tests use a simulated card. Physical camera validation is still needed.
+Pick a job on the home screen or from the **Camera** menu (⌘1–⌘5). On the camera, choose **Remote Shooting & View**, then join the camera Wi-Fi from the Mac menu bar. The camera steps page finds the camera on its own; **Check connection** (⌘R) checks at once.
+
+- **Get photos from the card** opens the Mac gallery. The camera roll loads the newest items first. Click a thumbnail to preview it (← and → step through items), choose JPEG, JPEG + RAW or RAW for stills, and check individual files or use **Select loaded** (⌘A). Use **Load older items** for the next page. Supported videos can be selected alongside stills. **Download** (⌘↩) copies originals to Downloads and preserves existing files with the same name. A pair is two separate files. Progress, **Cancel**, **Retry failed** and the **Open Downloads** button sit below the grid. Card deletion keeps the iPhone safeguards (⌘⌫ opens the same confirmation).
+- **Shoot from your Mac** shows live view with shutter (click, or hold for burst; Space), video (⇧⌘R), exposure, Photo Style and the other settings the camera offers, click to focus or meter, 3× MF assist, manual focus (⌥← ⌥→) and power zoom (⌘+ ⌘−) where the lens supports it. **Photos | Live view** at the top (⌥⌘1, ⌥⌘2) returns to the gallery.
+- **Receive photos as you shoot** saves each JPEG the camera sends to Downloads. The Mac keeps receiving behind other windows and stays awake while receiving. Leaving the page stops it.
+- **Write locations to camera photos** and **Set the camera clock** open from the home screen or the gallery's **Camera tools** menu, with the same confirmation, cancellation and read-back as on iPhone.
+
+QR joining, joining Wi-Fi from inside the app, direct Photos library import and alternate icons stay iPhone-only. The Mac app is sandboxed. Its entitlements are Downloads read-write, user-selected read-only (Google Timeline files), network client, network server (the live-view UDP port and the receiver's SSDP and HTTP sockets) and location. macOS asks for Local Network access the first time the app reaches the camera. Mac tests use a simulated card and camera; physical camera validation is still needed.
 
 ## Protocol notes
 
@@ -252,6 +259,6 @@ The implementation draws on behavior independently implemented or reverse-engine
 
 ## Automated app tests
 
-From a Mac with Xcode and XcodeGen, run `scripts/test-app.sh macOS` or `scripts/test-app.sh iOS`. The iOS run needs an available iPhone simulator. It runs the unit suite plus two simulated camera flows for deletion confirmation and remote controls. The Mac run uses the Mac test target without a signing identity.
+From a Mac with Xcode and XcodeGen, run `scripts/test-app.sh macOS` or `scripts/test-app.sh iOS`. The iOS run needs an available iPhone simulator. It runs the unit suite plus two simulated camera flows for deletion confirmation and remote controls. The Mac run uses the Mac test target without a signing identity. It includes `MacScreenSnapshotTests`, which lays out the Mac home, camera steps, gallery, live view, receiving, location writing, clock and camera list with the demo camera. Set `TEST_RUNNER_GM1SYNC_SNAPSHOT_DIR` to keep the PNGs.
 
 The App tests workflow runs both platforms on pull requests that touch app code, tests or build configuration. You can also start it manually in GitHub Actions. Physical focus movement, Wi-Fi behavior and changes to a camera card still need hardware checks.

@@ -188,6 +188,8 @@ final class RemoteShootingSession: ObservableObject {
     private var failedStreamRestarts = 0
     private var pollTask: Task<Void, Never>?
     private var focusRepeatTask: Task<Void, Never>?
+    private var focusStepInFlight = false
+    private var startup: Task<Void, Never>?
     private var schema: LumixMenuSchema?
     private var didRequestSchema = false
     private var currentMenu: LumixCurrentMenu?
@@ -199,7 +201,7 @@ final class RemoteShootingSession: ObservableObject {
     private var lastMenuRefresh = Date.distantPast
     private var consecutiveFailures = 0
     private var isInBackground = false
-    private var isZooming = false
+    @Published private var zoomID: UUID?
     private var isStartingLiveView = false
     private var captureBaseline: LumixCameraState?
     private var requestedVideoRecording = false
@@ -230,12 +232,35 @@ final class RemoteShootingSession: ObservableObject {
         if let rec = cameraState?.values["rec"] { return rec == "on" }
         return requestedVideoRecording
     }
-    var canOperate: Bool { phase.isOperational && !isInBackground }
+    @Published private var stopping = false
+    @Published private var changingVideo = false
+    private var releasingShutter = false
+
+    var canOperate: Bool { phase.isOperational && !isInBackground && !stopping }
+
+    var canLeaveLiveView: Bool {
+        guard !stopping, !changingVideo else { return false }
+        // Stale recording state cannot strand someone after losing camera Wi-Fi.
+        if phase == .paused(.connectionLost) { return true }
+        return !isShutterPressed && !isConfirmingCapture && !isRecordingVideo && zoomID == nil
+    }
 
     // MARK: Lifecycle
 
     func start() async {
-        guard lease == nil else { return }
+        guard !Task.isCancelled, !stopping, startup == nil, lease == nil else { return }
+        let task = Task { await self.prepareSession() }
+        startup = task
+        defer { startup = nil }
+        await withTaskCancellationHandler {
+            await task.value
+        } onCancel: {
+            task.cancel()
+        }
+    }
+
+    private func prepareSession() async {
+        guard !Task.isCancelled else { return }
         switch phase {
         case .idle, .failed, .ended: break
         default: return
@@ -247,17 +272,29 @@ final class RemoteShootingSession: ObservableObject {
             self.lease = lease
             try await prepareWaitingOutOverload()
             // The screen may have closed while the camera was being prepared.
-            guard self.lease != nil else { return }
+            guard self.lease != nil, !stopping else { return }
             startPolling()
         } catch {
-            await finish(failure: error)
+            // stop() owns cleanup when it interrupted a pending camera request.
+            if !stopping { await finish(failure: error) }
         }
     }
 
     /// Ends the visit: stops the stream, stops any video recording this screen
     /// started controlling, and returns the camera to the rest of the app.
     func stop() async {
-        defer { touchAEActive = false }
+        guard !stopping else { return }
+        stopping = true
+        defer {
+            stopping = false
+            touchAEActive = false
+        }
+        // Cancel a queued lease request and drain any in-flight mode change
+        // before handing the camera to the next page.
+        if let startup {
+            startup.cancel()
+            await startup.value
+        }
         pollTask?.cancel()
         pollTask = nil
         stopContinuousActions()
@@ -330,13 +367,15 @@ final class RemoteShootingSession: ObservableObject {
 
     /// Single shot: press and release the shutter.
     func capturePhoto() async {
+        // A key repeat or accessibility action must never release a held burst.
+        guard canOperate, !isShutterPressed, !isConfirmingCapture else { return }
         await pressShutter()
         await releaseShutter()
     }
 
     /// Press-and-hold support for burst and bulb: the camera keeps shooting until release.
     func pressShutter() async {
-        guard canOperate, !isShutterPressed else { return }
+        guard canOperate, !isShutterPressed, !releasingShutter else { return }
         isShutterPressed = true
         // Baseline before the exposure: a keep-alive poll may refresh the count mid-press.
         captureBaseline = cameraState
@@ -355,7 +394,9 @@ final class RemoteShootingSession: ObservableObject {
     }
 
     func releaseShutter() async {
-        guard isShutterPressed else { return }
+        guard isShutterPressed, !releasingShutter else { return }
+        releasingShutter = true
+        defer { releasingShutter = false }
         let baseline = captureBaseline ?? cameraState
         let camera = self.camera
         let delay = timing.busyRetryDelay
@@ -380,7 +421,9 @@ final class RemoteShootingSession: ObservableObject {
     }
 
     func toggleVideoRecording() async {
-        guard canOperate else { return }
+        guard canOperate, !changingVideo else { return }
+        changingVideo = true
+        defer { changingVideo = false }
         let stopping = isRecordingVideo
         let camera = self.camera
         let delay = timing.busyRetryDelay
@@ -489,30 +532,41 @@ final class RemoteShootingSession: ObservableObject {
         }
     }
 
-    func startZoom(_ direction: RemoteZoomDirection, fast: Bool) async {
-        guard canOperate, controls.supportsPowerZoom, !isZooming else { return }
-        isZooming = true
+    /// Ignore key repeats during a step and leave an existing pointer hold alone.
+    func stepZoom(_ direction: RemoteZoomDirection) async {
+        let id = UUID()
+        await startZoom(direction, fast: false, id: id)
+        guard zoomID == id else { return }
+        try? await Task.sleep(for: .milliseconds(300))
+        if zoomID == id { await stopZoom() }
+    }
+
+    func startZoom(_ direction: RemoteZoomDirection, fast: Bool, id: UUID = UUID()) async {
+        guard canOperate, controls.supportsPowerZoom, zoomID == nil else { return }
+        zoomID = id
         let value = (direction == .tele ? "tele" : "wide") + (fast ? "-fast" : "-normal")
         let camera = self.camera
         do {
             let reply = try await run { try await camera.send(.camcmd(value), busyRetries: 1, busyDelay: .milliseconds(300)) }
             if !reply.isOK {
-                isZooming = false
+                if zoomID == id { zoomID = nil }
                 if reply.result == "err_non_support" || reply.result == "err_param" {
-                    zoomUnavailableMessage = "This lens can't be zoomed from the phone."
+                    zoomUnavailableMessage = AppPlatform.isMac
+                        ? "This lens can't be zoomed from the Mac."
+                        : "This lens can't be zoomed from the phone."
                 } else {
                     show(LumixResultCode.message(for: reply.result), style: .warning)
                 }
             }
         } catch {
-            isZooming = false
+            if zoomID == id { zoomID = nil }
             await handleCommandError(error)
         }
     }
 
     func stopZoom() async {
-        guard isZooming else { return }
-        isZooming = false
+        guard zoomID != nil else { return }
+        zoomID = nil
         let camera = self.camera
         do {
             _ = try await run { try await camera.send(.camcmd("zoomstop"), busyRetries: 3, busyDelay: .milliseconds(200)) }
@@ -520,6 +574,14 @@ final class RemoteShootingSession: ObservableObject {
         } catch {
             await handleCommandError(error)
         }
+    }
+
+    /// A held key can repeat faster than the camera acknowledges a focus step.
+    func stepFocus(_ direction: RemoteFocusDirection) async {
+        guard !focusStepInFlight, focusRepeatTask == nil else { return }
+        focusStepInFlight = true
+        defer { focusStepInFlight = false }
+        await driveFocus(direction, fast: false)
     }
 
     func driveFocus(_ direction: RemoteFocusDirection, fast: Bool) async {
@@ -640,6 +702,7 @@ final class RemoteShootingSession: ObservableObject {
     }
 
     private func startLiveView() async throws {
+        try Task.checkCancellation()
         // A poll-triggered restart and a user retry can overlap across awaits;
         // the first one owns the socket and the camera's stream target.
         guard !isStartingLiveView else { return }
@@ -960,7 +1023,7 @@ final class RemoteShootingSession: ObservableObject {
 
     private func stopContinuousActions() {
         stopFocusRepeat()
-        isZooming = false
+        zoomID = nil
     }
 
     // MARK: Helpers
