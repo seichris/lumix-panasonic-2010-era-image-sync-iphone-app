@@ -2,6 +2,8 @@
 
 Retro LUMIX Sync is an independent alternative to Panasonic's Image App for browsing and importing photos and supported videos from compatible Image App-era cameras.
 
+For help on iPhone or Mac, visit [Retro LUMIX Sync Support](https://retrolumixsync.com/support/) or email [hi@retrolumixsync.com](mailto:hi@retrolumixsync.com).
+
 ## Connect a camera
 
 On a Panasonic DMC-GM1S choose:
@@ -11,6 +13,8 @@ Wi-Fi → New Connection → Remote Shooting & View → Direct → Image App
 ```
 
 Join the network shown by the camera. That one Image App Direct connection is enough to browse previews and import supported JPEG, RAW, and MP4 originals.
+
+On Mac, join the camera network in the Wi-Fi menu, then open the gallery. The app copies selected originals to Downloads. Live view and receiving JPEGs while shooting are iPhone features.
 
 ## Troubleshooting
 

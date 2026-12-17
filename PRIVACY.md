@@ -1,35 +1,35 @@
 # Retro LUMIX Sync Privacy Policy
 
-Last updated: December 16, 2026
+Updated December 17, 2026
 
-Retro LUMIX Sync does not collect, transmit, sell, or share personal data with WEB3 FZCO or third parties. The app has no advertising, analytics, tracking, accounts, or cloud service.
+Retro LUMIX Sync works directly with your camera. WEB3 FZCO does not receive your photos, location history or camera credentials through the app. There are no accounts, ads, analytics, tracking services or developer-operated cloud storage.
 
-## Camera and local network
+## Your camera and Wi-Fi
 
-Retro LUMIX Sync connects directly to a compatible camera over the camera's local Wi-Fi network. Camera addresses, Wi-Fi credentials, photo previews, and downloaded originals stay between the iPhone and the camera. Wi-Fi passwords are passed to Apple's system Wi-Fi configuration service and are not logged by the app.
+The app uses local network access to communicate with your camera. Previews and originals travel over the camera’s Wi-Fi network. On iPhone, the app passes Wi-Fi credentials to Apple’s system Wi-Fi service to join the network. On Mac, you join in the Wi-Fi menu. The app does not log your Wi-Fi password.
 
-## Photos
+## Photos and downloads
 
-When the user chooses to import an image or supported video, Retro LUMIX Sync adds the selected original to Apple Photos. If the user grants Photos read access, the app compares original filenames with camera filenames to mark items that were imported previously. It does not upload the library or send its contents anywhere.
+On iPhone, you choose what to save to Apple Photos. If you grant read access, the app compares filenames to mark items you have already imported. After an import, the app can suggest a matching app icon. It keeps the last recognized camera model and whether it showed the suggestion on your device.
 
-After a photo is saved, the iPhone app can match its camera model to the icon collection. It stores the last recognized model code and whether the icon suggestion has been shown on the device. It does not send the model or image metadata to a server.
+On Mac, the app copies the selected originals to Downloads without changing their metadata. Your copies stay in Photos or Downloads until you remove them. Any syncing you enable for those libraries or folders is managed separately from Retro LUMIX Sync.
 
-## Location
+## Location and maps
 
-Location logging is off by default. The user can start or stop it in the app or through the Geotagging Home Screen widget, and can optionally enable automatic start when opening the app. The widget shares only the logging status with the app through an on-device App Group; it does not read location samples or coordinates. Location samples are stored locally on the iPhone so imported camera photos can receive a matching location. Users may also import a Google Maps `location-history.json` export from Files or the clipboard; it is parsed and merged locally, without signing in to Google or uploading the file. Users can select images in the camera gallery, search Apple Maps, and save a manual location override; those overrides are stored locally and attached to the Photos asset only when the image is imported. If the user chooses to write locations to camera photos, the selected period of the track is sent over the camera's local Wi-Fi to the connected camera, which writes coordinates into photos on its own memory card. The user can stop logging, delete the saved track, or delete the app at any time. Location data is never sent to WEB3 FZCO or a third party.
+Location logging is off by default. You can start and stop it in the app. On iPhone you can also use the Geotagging widget or turn on automatic logging at launch. The widget shares logging status with the app and has no access to the track. On Mac, logging runs while the app is open.
+
+Your tracks stay on your device. On iPhone, the app can match locations to photos you import. If you import Google Maps location history, the app reads the file or pasted text locally without signing in to Google. If you use place search, Apple Maps handles your search. Manual photo locations are stored locally and applied when you import.
+
+If you choose to write locations to the camera, the app sends the selected period of the track over local Wi-Fi. The camera can then write coordinates to photos on its memory card.
 
 ## Purchases
 
-The optional custom app icons are a one-time In-App Purchase through Apple's App Store. Apple handles the payment; Retro LUMIX Sync only receives Apple's confirmation that the purchase belongs to the device's Apple Account, and it does not see payment details.
+Apple processes the optional one-time purchase of custom iPhone icons. The app checks your purchase with Apple. WEB3 FZCO does not receive your payment details.
 
-## Diagnostics
+## Diagnostics and deletion
 
-Camera diagnostic logs are stored locally on the iPhone. Unsupported QR codes are represented by a keyed, non-reversible reference rather than the QR payload or Wi-Fi password.
-
-## Data retention and deletion
-
-Downloaded temporary files are removed after an import attempt. Location tracks and local diagnostics remain on the device until the user clears them or deletes the app.
+The app keeps camera diagnostics locally. For unsupported QR codes, diagnostics use a keyed reference instead of the QR contents. The app removes temporary downloads after an import attempt. You can clear saved tracks and local diagnostics on your device. Removing the app does not delete copies you saved to Photos or Downloads or undo changes on the camera.
 
 ## Contact
 
-For privacy questions or support, open an issue in the [Retro LUMIX Sync support repository](https://github.com/seichris/lumix-panasonic-2010-era-image-sync-iphone-app/issues).
+For privacy questions, email hi@retrolumixsync.com. If you contact support, we receive your email address and the details you choose to send. Please leave out passwords, Wi-Fi QR codes and private location tracks.

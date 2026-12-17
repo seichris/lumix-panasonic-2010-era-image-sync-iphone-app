@@ -1,4 +1,5 @@
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { renderHelp } from './help.js'
 import { cameras } from './cameras.js'
 import { iconFeature, iconGallery } from './icons.js'
 import { guides } from './guides.js'
@@ -27,7 +28,7 @@ const header = `<a class="skip" href="#content">Skip to content</a>
 <a class="download" href="${store}">Download <span aria-hidden="true">↗</span></a></div></header>`
 const footer = `<footer><div class="wrap"><div class="bar">${logo}
 <nav aria-label="Footer"><a href="/app-icons/">App icons</a><a href="/cameras/">Cameras</a><a href="/guides/">Guides</a>${blogLink}
-<a href="${repo}/blob/main/PRIVACY.md">Privacy</a><a href="${repo}/issues">Support</a><a href="${repo}">GitHub</a></nav>
+<a href="/privacy/">Privacy</a><a href="/support/">Support</a><a href="${repo}">GitHub</a></nav>
 </div><p>Retro LUMIX Sync is an independent app. Panasonic and LUMIX are trademarks of their respective owners. Panasonic does not sponsor or endorse this project.</p></div></footer>`
 const esc = s => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 const guidePath = guide => '/guides/' + guide.slug + '/'
@@ -197,6 +198,7 @@ for (const c of cameras) {
       <section class="wrap block related"><h2>Photo guides</h2>${guideList(guides.slice(0,3))}</section>`,
     { image, crumbs:[['Cameras','/cameras/'],[name,path]] })
 }
+renderHelp({ page, esc, link })
 renderBlog({ page, esc, badge, app })
 page('/404.html', 'Page not found', 'Search for your camera or browse the guides.',
   `<section class="wrap block"><h1>Page not found</h1>${link('/cameras/','Find your camera')}</section>`)
