@@ -224,3 +224,7 @@ footer nav { flex-wrap: wrap }
   .icon-preview div { padding: 22px 0 16px }
   .catalog-head { padding: 14px 0 }
 }
+
+.help h1 { margin: 16px 0 }
+.help p + p, .help aside p { margin-block: 16px }
+.help a { overflow-wrap: anywhere }

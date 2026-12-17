@@ -4,6 +4,7 @@ on:
     paths:
       - 'website/**'
       - 'COMPATIBILITY.md'
+      - 'PRIVACY.md'
       - '.github/workflows/website.yml'
 permissions:
   contents: read

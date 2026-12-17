@@ -14,7 +14,8 @@ function build(t, origin, fixture) {
   t.after(() => rmSync(tmp, { recursive:true, force:true }))
   const cwd = join(tmp,'site')
   cpSync('../COMPATIBILITY.md', join(tmp,'COMPATIBILITY.md'))
-  for (const file of ['build.js','icons.js','icons.tsv','cameras.js','guides.js','blog.js','posts','public']) cpSync(file,join(cwd,file),{ recursive:true })
+  cpSync('../PRIVACY.md', join(tmp,'PRIVACY.md'))
+  for (const file of ['help.js','build.js','icons.js','icons.tsv','cameras.js','guides.js','blog.js','posts','public']) cpSync(file,join(cwd,file),{ recursive:true })
   if (fixture) writeFileSync(join(cwd,'posts/test-fixture.json'),JSON.stringify(fixture))
   execFileSync(process.execPath,['build.js'],{ cwd, env:{...process.env, SITE_URL:origin} })
   return path => readFileSync(join(cwd,'dist',path,path.endsWith('/') ? 'index.html' : ''),'utf8')
@@ -26,7 +27,7 @@ test('published site has unique canonical pages, crawlable links and local asset
   const sitemap = read('/sitemap.xml')
   const urls = Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g), m => m[1])
   const paths = new Set(urls.map(url => new URL(url).pathname))
-  assert.equal(paths.size, 4 + cameras.length + guides.length + (posts.length ? posts.length + 1 : 0))
+  assert.equal(paths.size, 6 + cameras.length + guides.length + (posts.length ? posts.length + 1 : 0))
   assert.equal(urls.length, paths.size)
   assert.ok(read('/robots.txt').includes('Sitemap: ' + origin + '/sitemap.xml'))
   assert.match(read('/404.html'), /noindex/)
@@ -49,6 +50,10 @@ test('published site has unique canonical pages, crawlable links and local asset
     assert.ok(read(new URL(graph[0].image).pathname).length)
     for (const [,href] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
       const url = new URL(href,origin+path)
+      if (url.protocol === 'mailto:') {
+        assert.equal(href,'mailto:hi@retrolumixsync.com')
+        continue
+      }
       if (url.origin !== origin) {
         assert.equal(url.protocol,'https:')
         continue
@@ -117,5 +122,18 @@ test('all iPhone icons appear in the catalog and on the right camera pages', t =
       assert.ok(family.includes('/icons/' + id + '.webp'))
       assert.ok(gallery.includes('/icons/' + id + '.webp'))
     }
+  }
+})
+
+test('App Store links provide contact details, platform help and the shared policy', t => {
+  const read = build(t, 'https://retrolumixsync.com')
+  for (const path of ['/support/', '/privacy/']) {
+    assert.ok(read('/').includes(`href="${path}"`))
+    assert.ok(read(path).includes('href="mailto:hi@retrolumixsync.com"'))
+    assert.match(read(path), /iPhone/)
+    assert.match(read(path), /Downloads/)
+  }
+  for (const [, heading] of readFileSync('../PRIVACY.md', 'utf8').matchAll(/^## (.+)$/gm)) {
+    assert.ok(read('/privacy/').includes(`<h2>${heading}</h2>`))
   }
 })

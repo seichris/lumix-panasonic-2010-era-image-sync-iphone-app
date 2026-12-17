@@ -8,7 +8,11 @@ Run these commands from `website/` with Node 22 or newer. No dependency install 
 
 ## Cloudflare Pages
 
-The existing Direct Upload project is `retrolumixsync`. Builds require the repository’s root-level `COMPATIBILITY.md`. Run `npm test` and `SITE_URL=https://retrolumixsync.com npm run build` from this directory in a clean checkout of the exact merged revision. Upload only `dist/` to the existing Pages project, with the production branch set to main and the full commit hash recorded. Check the project and deployment identity, canonical HTML, sitemap, and public article text independently. The website workflow runs checks only. A merge does not publish the site.
+The existing Direct Upload project is `retrolumixsync`. Builds require the repository’s root-level `COMPATIBILITY.md` and `PRIVACY.md`. Run `npm test` and `SITE_URL=https://retrolumixsync.com npm run build` from this directory in a clean checkout of the exact merged revision. Upload only `dist/` to the existing Pages project, with the production branch set to main and the full commit hash recorded. Check the project and deployment identity, canonical HTML, sitemap, and public article text independently. The website workflow runs checks only. A merge does not publish the site.
+
+## App Store links
+
+The app listings use `/support/` and `/privacy/`. Edit support instructions in `help.js`. The privacy page uses `../PRIVACY.md` as its source. Use a single title, blank lines between paragraphs, and level-two section headings.
 
 ## Blog
 
