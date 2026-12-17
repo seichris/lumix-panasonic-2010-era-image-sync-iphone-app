@@ -380,6 +380,22 @@ final class CameraGalleryStoreTests: XCTestCase {
     }
 
 #if os(macOS)
+    func testDisappearingGalleryCannotCancelTheReplacementGallery() async {
+        let store = CameraGalleryStore(client: MockGalleryClient(total: 1))
+        let first = UUID()
+        let second = UUID()
+        store.beginGalleryVisit(first)
+        store.beginGalleryVisit(second)
+        await store.loadInitial()
+        let generation = store.loadGeneration
+        XCTAssertFalse(store.endGalleryVisit(first))
+        XCTAssertEqual(store.galleryVisit, second)
+        XCTAssertEqual(store.loadGeneration, generation)
+        XCTAssertTrue(store.endGalleryVisit(second))
+        XCTAssertNil(store.galleryVisit)
+        XCTAssertNotEqual(store.loadGeneration, generation)
+    }
+
     func testExplicitMacDownloadWritesJPEGDespiteIdenticalPushReceipt() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }

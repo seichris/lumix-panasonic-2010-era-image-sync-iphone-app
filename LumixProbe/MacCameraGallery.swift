@@ -59,6 +59,7 @@ struct MacCameraGallery: View {
     var openPushTransfer: () -> Void = {}
     /// A camera tool to open once the gallery appears, for example from the home screen.
     var pendingTool: Binding<CameraTool?> = .constant(nil)
+    @State private var visit = UUID()
     @State private var downloadTask: Task<Void, Never>?
     @State private var mode = CameraPhotoImportMode.jpeg
     @State private var preview: LumixPhoto?
@@ -102,13 +103,14 @@ struct MacCameraGallery: View {
         .toolbar { toolbar }
         .cameraDeletionStatus(store)
         .task {
+            guard !Task.isCancelled else { return }
+            store.beginGalleryVisit(visit)
+            openPendingTool()
             _ = store.consumeReloadRequest()
             await store.loadInitial()
         }
-        .onAppear(perform: openPendingTool)
         .onDisappear {
-            toolPresentationChanged(false)
-            store.cancelLoading()
+            if store.endGalleryVisit(visit) { toolPresentationChanged(false) }
             downloadTask?.cancel()
             downloadTask = nil
         }
@@ -117,6 +119,7 @@ struct MacCameraGallery: View {
             store.markNeedsReloadAfterCameraModeChange()
         }
         .onChange(of: isShowingLocationWriter || isShowingClockSync) { _, isShowingTool in
+            guard store.galleryVisit == visit else { return }
             toolPresentationChanged(isShowingTool)
             // The gallery stays on screen under a tool, so read the card again once it closes.
             guard !isShowingTool, !downloading, !store.isDeleting, store.consumeReloadRequest() else { return }

@@ -231,6 +231,21 @@ final class CameraGalleryStore: ObservableObject {
     private let pageSize: Int
     private var nextPageRequest: PageRequest?
     private(set) var loadGeneration = UUID()
+#if os(macOS)
+    // A replacement gallery can appear before the old SwiftUI page disappears.
+    private(set) var galleryVisit: UUID?
+
+    func beginGalleryVisit(_ id: UUID) {
+        galleryVisit = id
+    }
+
+    func endGalleryVisit(_ id: UUID) -> Bool {
+        guard galleryVisit == id else { return false }
+        galleryVisit = nil
+        cancelLoading()
+        return true
+    }
+#endif
     private var initialLoadTask: Task<Void, Never>?
     private var initialLoadTaskID: UUID?
     private var removalTask: Task<Void, Never>?

@@ -524,9 +524,9 @@ struct RemoteShootingView: View {
                     .keyboardShortcut("-", modifiers: .command)
             }
             if session.controls.isManualFocus {
-                Button("Focus nearer") { Task { await session.driveFocus(.near, fast: false) } }
+                Button("Focus nearer") { Task { await session.stepFocus(.near) } }
                     .keyboardShortcut(.leftArrow, modifiers: .option)
-                Button("Focus farther") { Task { await session.driveFocus(.far, fast: false) } }
+                Button("Focus farther") { Task { await session.stepFocus(.far) } }
                     .keyboardShortcut(.rightArrow, modifiers: .option)
             }
         }

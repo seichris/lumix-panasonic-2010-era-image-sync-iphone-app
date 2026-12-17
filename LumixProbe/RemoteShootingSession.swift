@@ -188,6 +188,8 @@ final class RemoteShootingSession: ObservableObject {
     private var failedStreamRestarts = 0
     private var pollTask: Task<Void, Never>?
     private var focusRepeatTask: Task<Void, Never>?
+    private var focusStepInFlight = false
+    private var startup: Task<Void, Never>?
     private var schema: LumixMenuSchema?
     private var didRequestSchema = false
     private var currentMenu: LumixCurrentMenu?
@@ -246,7 +248,19 @@ final class RemoteShootingSession: ObservableObject {
     // MARK: Lifecycle
 
     func start() async {
-        guard lease == nil else { return }
+        guard !Task.isCancelled, !stopping, startup == nil, lease == nil else { return }
+        let task = Task { await self.prepareSession() }
+        startup = task
+        defer { startup = nil }
+        await withTaskCancellationHandler {
+            await task.value
+        } onCancel: {
+            task.cancel()
+        }
+    }
+
+    private func prepareSession() async {
+        guard !Task.isCancelled else { return }
         switch phase {
         case .idle, .failed, .ended: break
         default: return
@@ -258,10 +272,11 @@ final class RemoteShootingSession: ObservableObject {
             self.lease = lease
             try await prepareWaitingOutOverload()
             // The screen may have closed while the camera was being prepared.
-            guard self.lease != nil else { return }
+            guard self.lease != nil, !stopping else { return }
             startPolling()
         } catch {
-            await finish(failure: error)
+            // stop() owns cleanup when it interrupted a pending camera request.
+            if !stopping { await finish(failure: error) }
         }
     }
 
@@ -273,6 +288,12 @@ final class RemoteShootingSession: ObservableObject {
         defer {
             stopping = false
             touchAEActive = false
+        }
+        // Cancel a queued lease request and drain any in-flight mode change
+        // before handing the camera to the next page.
+        if let startup {
+            startup.cancel()
+            await startup.value
         }
         pollTask?.cancel()
         pollTask = nil
@@ -555,6 +576,14 @@ final class RemoteShootingSession: ObservableObject {
         }
     }
 
+    /// A held key can repeat faster than the camera acknowledges a focus step.
+    func stepFocus(_ direction: RemoteFocusDirection) async {
+        guard !focusStepInFlight, focusRepeatTask == nil else { return }
+        focusStepInFlight = true
+        defer { focusStepInFlight = false }
+        await driveFocus(direction, fast: false)
+    }
+
     func driveFocus(_ direction: RemoteFocusDirection, fast: Bool) async {
         guard canOperate else { return }
         let value = (direction == .far ? "tele" : "wide") + (fast ? "-fast" : "-normal")
@@ -673,6 +702,7 @@ final class RemoteShootingSession: ObservableObject {
     }
 
     private func startLiveView() async throws {
+        try Task.checkCancellation()
         // A poll-triggered restart and a user retry can overlap across awaits;
         // the first one owns the socket and the camera's stream target.
         guard !isStartingLiveView else { return }

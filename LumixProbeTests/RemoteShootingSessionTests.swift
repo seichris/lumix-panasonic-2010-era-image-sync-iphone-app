@@ -77,6 +77,68 @@ final class RemoteShootingSessionTests: XCTestCase {
         XCTAssertEqual(coordinator.completedExclusiveActivities, 1)
     }
 
+    func testLeavingWhileWaitingForPlaybackCancelsThePendingCameraRequest() async throws {
+        let gate = AsyncGate()
+        let started = expectation(description: "Gallery operation is active")
+        let preparation = Task { @MainActor in
+            try await self.coordinator.performSharedOperation {
+                started.fulfill()
+                await gate.wait()
+            }
+        }
+        await fulfillment(of: [started], timeout: 3)
+        let start = Task { await self.session.start() }
+        try await waitUntil { self.coordinator.exclusiveActivity == .remoteShooting }
+        let stop = Task { await self.session.stop() }
+        try await waitUntil { self.coordinator.exclusiveActivity == nil }
+        await gate.open()
+        await stop.value
+        try await preparation.value
+        await start.value
+        let commands = await camera.commands
+        XCTAssertTrue(commands.isEmpty)
+        XCTAssertEqual(session.phase, .ended)
+    }
+
+    func testLeavingDuringRecordModeChangeWaitsForTheCommandToFinish() async throws {
+        let gate = AsyncGate()
+        let changeMode = "mode=camcmd&value=recmode"
+        await camera.hold(changeMode, until: gate)
+        let start = Task { await self.session.start() }
+        try await waitUntil { await self.camera.commands.contains(changeMode) }
+        let stop = Task { await self.session.stop() }
+        try await waitUntil { !self.session.canLeaveLiveView }
+        XCTAssertEqual(coordinator.exclusiveActivity, .remoteShooting)
+        await gate.open()
+        await stop.value
+        await start.value
+        XCTAssertEqual(session.phase, .ended)
+        XCTAssertNil(coordinator.exclusiveActivity)
+        XCTAssertFalse(source.isRunning)
+    }
+
+    func testKeyboardFocusDropsRepeatsWhileCameraIsBusy() async throws {
+        await session.start()
+        source.emitFrame()
+        try await waitUntil { self.session.phase == .live }
+        let gate = AsyncGate()
+        let command = "mode=camctrl&type=focus&value=tele-normal"
+        await camera.hold(command, until: gate)
+        let step = Task { await self.session.stepFocus(.far) }
+        try await waitUntil { await self.camera.commands.contains(command) }
+        var finished = false
+        let repeats = Task {
+            for _ in 0..<10 { await self.session.stepFocus(.far) }
+            finished = true
+        }
+        try await waitUntil { finished }
+        await gate.open()
+        await repeats.value
+        await step.value
+        let commands = await camera.commands
+        XCTAssertEqual(commands.filter { $0 == command }.count, 1)
+    }
+
     func testRemoteShootingWaitsForAGalleryPreparationInFlight() async throws {
         let gate = AsyncGate()
         let preparation = Task { @MainActor in
@@ -585,6 +647,8 @@ actor ScriptedRemoteCamera: RemoteCameraControlling {
     private(set) var commands: [String] = []
     private(set) var releaseTimeout: TimeInterval?
     private var overrides: [String: [String]] = [:]
+    private var pending: [String: AsyncGate] = [:]
+    func hold(_ command: String, until gate: AsyncGate) { pending[command] = gate }
     private var mode = "play"
     private var remaining = 100
     private var cardBusy = false
@@ -626,6 +690,7 @@ actor ScriptedRemoteCamera: RemoteCameraControlling {
         let key = command.description
         if command == .camctrl("touchae_ctrl", value: "off") { releaseTimeout = timeoutInterval }
         commands.append(key)
+        if let gate = pending.removeValue(forKey: key) { await gate.wait() }
         if var queued = overrides[key], !queued.isEmpty {
             let reply = queued.removeFirst()
             overrides[key] = queued
