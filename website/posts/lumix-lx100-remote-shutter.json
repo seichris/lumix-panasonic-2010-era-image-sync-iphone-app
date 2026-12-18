@@ -1,6 +1,6 @@
 {
   "title": "Using a remote shutter on the original LUMIX LX100",
-  "description": "The DMC-LX100 can leave exposure controls off the phone screen. Set the ring and dials on the camera before you step into the picture.",
+  "description": "Set exposure on the original DMC-LX100 before you shoot remotely, and check focus priority if live view works but the camera won’t take a picture.",
   "published": "2026-12-16",
   "image": "/images/LX100.webp",
   "alt": "Panasonic LUMIX DMC-LX100 camera illustration",
@@ -22,8 +22,16 @@
     {
       "heading": "Rehearse the release",
       "paragraphs": [
-        "Connect using the camera’s smartphone remote function. Put an object where you’ll stand, check the framing on the phone and take a test shot. Review the saved frame at the faces’ distance. If you can see the remote preview but the shutter won’t fire, try the physical shutter and check focus and card space.",
+        "Connect using the camera’s smartphone remote function. Put an object where you’ll stand, check the framing on the phone and take a test shot. Use playback on the camera to confirm it recorded a new frame, then zoom in to check sharpness at the distance where you’ll stand.",
         "Panasonic documents this workflow for Image App. We haven’t verified the original LX100 on hardware with Retro LUMIX Sync."
+      ]
+    },
+    {
+      "heading": "If the live preview moves but the camera takes no picture",
+      "paragraphs": [
+        "On the original LX100, the Custom menu’s Focus/Release Priority setting can prevent the shutter from firing. With FOCUS selected, autofocus has to succeed before the camera records. A dim room or an autofocus area aimed at a blank wall can make this look like a connection problem.",
+        "First check playback. If a new frame is on the card, the release worked and you can transfer the photo separately. If there is no new frame, end the remote session, select single-shot drive and point the camera at a well-lit edge or printed text within focusing range. Half-press the body shutter, wait for focus confirmation and take one frame. Reconnect and repeat from Image App with the same subject and framing.",
+        "If the body also fails to record after confirming focus, check for a full or locked SD card and wait for any card write to finish. If both shots work on the contrasty subject, try the original framing again with the focus area over a clear edge at the right distance. The RELEASE setting can let the camera fire before focus is confirmed, so inspect sharpness if you use it."
       ]
     }
   ],
@@ -51,6 +59,11 @@
     {
       "label": "LX100 exposure settings, page 80",
       "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCLX100_SQW0021_ENG.pdf#page=80"
+    },
+    {
+      "label": "Panasonic LX100 manual, focus and release priority",
+      "href": "https://www.panasonic.com/content/dam/Panasonic/support_manual/Digital_Still_Camera/English/DMC-LX100_Operating_Instructions_for_advanced_features.pdf#page=125"
     }
-  ]
+  ],
+  "updated": "2026-12-18"
 }
