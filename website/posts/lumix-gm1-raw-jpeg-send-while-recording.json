@@ -1,0 +1,47 @@
+{
+  "title": "Why your LUMIX GM1 sends only a JPEG when you shoot RAW + JPEG",
+  "description": "Use a one-frame test to see what the GM1 sends to your phone while shooting and where to find the matching RW2.",
+  "published": "2026-12-18",
+  "image": "/images/GM1.webp",
+  "alt": "Panasonic LUMIX DMC-GM1 camera illustration",
+  "sections": [
+    {
+      "heading": "The phone and the card can receive different files",
+      "paragraphs": [
+        "With RAW + JPEG selected on the DMC-GM1, expect the JPEG on the phone and both originals on the card. Panasonic’s GM1 manual lists JPEG for smartphone transfers and excludes RAW. Send Images While Recording is the camera’s delivery mode for new shots. Changing the sending size to Original controls the JPEG size. The camera’s recording quality setting controls what it writes to the card.",
+        "Retro LUMIX Sync’s Receive photos as you shoot screen is built for incoming JPEGs. The project verified JPEG delivery on the separate DMC-GM1S in a development build. For an original GM1, check that your camera and app can deliver one JPEG before relying on the receiver."
+      ]
+    },
+    {
+      "heading": "Follow one exposure from the shutter to the card",
+      "paragraphs": [
+        "Choose a RAW + JPEG quality setting and start Send Images While Recording with Smartphone as the destination. With the phone receiver open and connected, photograph a handwritten note using the camera’s shutter. Wait for the receiver to confirm the JPEG was saved. Seeing the test frame on the phone confirms the JPEG arrived.",
+        "End the Wi-Fi session, let the camera finish writing and check the card using a reader. Find the test shot’s JPEG and RW2 by their matching filename stem. If the card has just a JPEG, check the recording quality and take a fresh frame. If the card has both but neither arrived on the phone, test the receiver connection with a single JPEG."
+      ]
+    },
+    {
+      "heading": "Retrieve the matching RAW later",
+      "paragraphs": [
+        "Use a card reader to copy the RW2 directly, or open a separate card-browsing session in Retro LUMIX Sync and see which originals your firmware advertises for that frame. Use the RAW option if the camera exposes it. If you also need a paired library item, use the JPEG + RAW import option when available. Verify the RAW copy before clearing the card."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Panasonic DMC-GM1 manual, smartphone sending formats",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGM1_VQT5D68_ENG.pdf#page=249"
+    },
+    {
+      "label": "Retro LUMIX Sync JPEG receiver setup for GM1S",
+      "href": "/guides/receive-lumix-photos-as-you-shoot/"
+    },
+    {
+      "label": "How RAW + JPEG pairs appear in Apple Photos",
+      "href": "/blog/lumix-raw-jpeg-one-photo-iphone/"
+    },
+    {
+      "label": "Copy LUMIX originals with an iPhone card reader",
+      "href": "/blog/lumix-sd-card-reader-iphone/"
+    }
+  ]
+}
