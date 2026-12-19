@@ -1,0 +1,48 @@
+{
+  "title": "How to reconnect a LUMIX GM1 after switching iPhones",
+  "description": "Start a fresh DMC-GM1 smartphone session, check what the camera remembered, and test one original before you rely on the new phone.",
+  "published": "2026-12-19",
+  "image": "/images/GM1.webp",
+  "alt": "Panasonic LUMIX DMC-GM1 camera illustration",
+  "sections": [
+    {
+      "heading": "Start a fresh session on the GM1",
+      "paragraphs": [
+        "If your DMC-GM1 used to connect to your old iPhone, start with New Connection on the camera. Panasonic says holding the Wi-Fi button can reopen the previous connection screen. A fresh session lets you choose the job you want on the new phone while keeping your existing camera favorites.",
+        "For browsing the card, open Wi-Fi → New Connection → Remote Shooting & View. The GM1 manual shows a direct connection screen with a network name and password. If the screen shows a connection through a router, press DISP. and choose Direct to set up a camera-to-phone connection."
+      ]
+    },
+    {
+      "heading": "Check the new iPhone against the camera screen",
+      "paragraphs": [
+        "On the new phone, open Settings → Wi-Fi and select the name currently shown on the GM1. Enter the camera's password if asked and look for the checkmark beside that network. If the phone already has the correct network saved, confirm it actually joined before opening your camera app.",
+        "Open the card or playback view in your camera app and save one ordinary JPEG already on the SD card. Open the saved file on your iPhone and check that it is the frame you picked. The Wi-Fi checkmark confirms the phone joined the network. The saved JPEG confirms that the camera session and the file transfer both worked. The original GM1 is a candidate for Retro LUMIX Sync, so verify a full download on your own firmware before relying on it."
+      ]
+    },
+    {
+      "heading": "Keep the old favorite until the new session works",
+      "paragraphs": [
+        "The camera's History and Favorite menus reuse saved connection settings. Press DISP. while highlighting an entry to see its details. Compare the connection method with the one that worked on the new phone, especially if the old entry used a router or a different sending mode.",
+        "Once the JPEG test succeeds, you can register the current destination as a favorite from the Wi-Fi menu while connected. Give it a name that identifies the job, such as Card browsing. Reset Wi-Fi Settings clears both the GM1's history and its favorites. If a fresh session still cannot transfer the JPEG, use an iPhone card reader to copy the originals and troubleshoot the wireless connection separately."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Panasonic DMC-GM1 manual, starting a smartphone connection",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGM1_VQT5D68_ENG.pdf#page=246"
+    },
+    {
+      "label": "Panasonic DMC-GM1 manual, Wi-Fi history and favorites",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGM1_VQT5D68_ENG.pdf#page=278"
+    },
+    {
+      "label": "Apple's instructions for joining a Wi-Fi network",
+      "href": "https://support.apple.com/en-us/111107"
+    },
+    {
+      "label": "Copy LUMIX originals with an iPhone card reader",
+      "href": "/blog/lumix-sd-card-reader-iphone/"
+    }
+  ]
+}
