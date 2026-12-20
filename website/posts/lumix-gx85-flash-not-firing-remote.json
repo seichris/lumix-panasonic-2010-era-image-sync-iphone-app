@@ -1,0 +1,61 @@
+{
+  "title": "Why the LUMIX GX85 flash won’t fire during remote shooting",
+  "description": "Check Silent Mode, shutter type and flash settings on the GX85, then compare a body shot with one taken from Panasonic Image App on iPhone.",
+  "published": "2026-12-20",
+  "image": "/images/GX80.webp",
+  "alt": "Illustration of the Panasonic LUMIX GX80 and GX85 camera body",
+  "sections": [
+    {
+      "heading": "A new picture with no flash points to the camera settings",
+      "paragraphs": [
+        "If tapping the shutter in Panasonic Image App puts a new frame on your GX85’s card but the built-in flash stays dark, check Silent Mode and shutter type on the camera. Silent Mode forces the electronic shutter and turns flash off. Selecting the electronic shutter separately also disables flash.",
+        "Check the camera’s playback screen before changing anything. A new picture confirms the remote release worked. If the card has no new frame, troubleshoot the release first."
+      ]
+    },
+    {
+      "heading": "Get one flash exposure from the camera body",
+      "paragraphs": [
+        "End the remote session so you can change settings on the GX85. Set the mode dial to P and choose single-shot drive. In the Custom menu turn Silent Mode off, then go to Rec → Shutter Type and select MSHTR for the mechanical shutter.",
+        "Use the flash-open button to raise the built-in flash. Go to Rec → Flash → Flash Mode and select Forced Flash On. Take one picture of a nearby object indoors and check that the flash fired and lit the object in playback.",
+        "If Flash Mode still shows forced off, make sure the flash is fully raised. Check that you’ve left 4K Photo, Post Focus and movie recording, and that HDR and filter effects are off. Panasonic lists each of those capture conditions as a reason the flash can be unavailable."
+      ]
+    },
+    {
+      "heading": "Repeat from the iPhone with the same settings",
+      "paragraphs": [
+        "Leave the flash raised and reconnect with Panasonic Image App. Use its remote recording screen to take a second picture of the same object. Playback on the camera should show a second frame. Compare the lighting with the body shot. Keeping the subject and settings fixed helps you tell whether the result changed when you switched to the phone.",
+        "If flash works only from the body, use the body for the shot and transfer the file afterward. This test follows Panasonic’s GX85 manual and Image App workflow. GX85 flash behavior with Retro LUMIX Sync remains unverified on hardware."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "LUMIX GX80 and GX85 connection guide",
+      "href": "/cameras/gx80/"
+    },
+    {
+      "label": "Use your iPhone as a LUMIX remote shutter",
+      "href": "/guides/lumix-remote-shutter-live-view/"
+    },
+    {
+      "label": "Panasonic GX85 manual, built-in flash and restrictions",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQW0669_ENG.pdf#page=156"
+    },
+    {
+      "label": "Panasonic GX85 manual, flash mode",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQW0669_ENG.pdf#page=159"
+    },
+    {
+      "label": "Panasonic GX85 manual, shutter type",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQW0669_ENG.pdf#page=199"
+    },
+    {
+      "label": "Panasonic GX85 manual, Silent Mode",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQW0669_ENG.pdf#page=210"
+    },
+    {
+      "label": "Panasonic GX85 manual, smartphone remote recording",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQW0669_ENG.pdf#page=259"
+    }
+  ]
+}
