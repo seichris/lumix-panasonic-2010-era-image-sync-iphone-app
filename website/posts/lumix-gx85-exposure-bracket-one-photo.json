@@ -1,0 +1,49 @@
+{
+  "title": "Why your LUMIX GX85 takes only one exposure bracket photo",
+  "description": "Set the Panasonic GX85 to capture a full three-frame exposure bracket with one shutter press, then check the darker and brighter frames before importing to iPhone.",
+  "published": "2026-12-21",
+  "image": "/images/GX80.webp",
+  "alt": "Illustration of the Panasonic LUMIX GX80 and GX85 camera body",
+  "sections": [
+    {
+      "heading": "Check what one shutter press is set to do",
+      "paragraphs": [
+        "On the GX85, choosing a three-frame exposure bracket sets the size of the series. A separate setting controls whether you have to press the shutter for each frame. If the bracket indicator keeps flashing after the first shot, finish the series with two more presses or change Single Shot Setting so the next series runs from one press.",
+        "If you switch off the camera or change the bracket settings during a series, Panasonic says the next series starts from the first frame. Finish the current series before changing the setup if you want to keep those exposures together."
+      ]
+    },
+    {
+      "heading": "Take three exposures of a stationary subject",
+      "paragraphs": [
+        "Set the mode dial to P and choose single-shot drive. Keep the flash closed and set exposure compensation to zero for this test. Pick a stationary subject with both bright and dark areas, such as a room with a window, and steady the camera on a tripod or a firm surface.",
+        "On the camera, go to Rec → Bracket → Bracket Type and choose Exposure Bracket. Under More settings, select Step 3•1/3 and Sequence 0/−/+. In Single Shot Setting, choose the stacked-frame icon for all frames in one press.",
+        "Focus and press the shutter once. In playback, look for three consecutive images in order: the metered exposure, a frame one-third of a stop darker and a frame one-third of a stop brighter. The difference is small at this step size. Single Shot Setting is unavailable in burst drive, where holding the shutter runs the series instead."
+      ]
+    },
+    {
+      "heading": "Check the drive mode before importing",
+      "paragraphs": [
+        "If you cannot start a bracket, check that you have left 4K Photo, Post Focus and Time Lapse Shot. Panasonic lists those modes and flash shooting among the conditions that disable exposure bracketing. Return to single-shot drive and try the body shutter again.",
+        "Confirm the set in camera playback before transferring anything. If playback shows three frames but you only see one on the iPhone, check the selection in your importer or use an SD card reader to copy the three originals. Keep the card files until you have checked the copies. Switch Bracket Type to OFF when you want ordinary single exposures again."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Panasonic GX85 manual, bracket setup and series indicator",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQW0669_ENG.pdf#page=138"
+    },
+    {
+      "label": "Panasonic GX85 manual, exposure bracket settings and restrictions",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQW0669_ENG.pdf#page=139"
+    },
+    {
+      "label": "LUMIX GX80 and GX85 connection guide",
+      "href": "/cameras/gx80/"
+    },
+    {
+      "label": "Import LUMIX originals with an iPhone SD card reader",
+      "href": "/blog/lumix-sd-card-reader-iphone/"
+    }
+  ]
+}
