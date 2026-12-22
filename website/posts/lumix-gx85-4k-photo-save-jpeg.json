@@ -1,28 +1,31 @@
 {
   "title": "How to save a LUMIX GX85 4K Photo as a JPEG",
-  "description": "A GX85 4K burst appears as an MP4 until you pick a frame. Use the camera’s playback screen to make a still image you can send to your phone.",
+  "description": "Find a frame in a long LUMIX GX85 4K burst, save it on the camera as a JPEG, and check the still before importing it to iPhone.",
   "published": "2026-12-16",
+  "updated": "2026-12-22",
   "image": "/images/GX80.webp",
   "alt": "Panasonic LUMIX DMC-GX80 camera illustration",
   "sections": [
     {
       "heading": "Why your burst looks like a movie",
       "paragraphs": [
-        "Say you held the shutter while a dog chased a ball. You can scrub through the entire run on the camera, yet your card reader shows a single movie for that moment. In 4K Photo mode the GX85 packs the burst into one MP4. The file list won’t contain an individual JPEG for every stride.",
+        "To bring one frame from a GX85 4K Photo burst to your iPhone as a still, save it as a JPEG in camera playback first. The camera records the burst as a single MP4, so the card has no separate JPEG for the moment you want until you make one.",
         "If you have several similar bursts, set Playback Mode to 4K PHOTO to narrow the list. Return to normal playback afterward so your ordinary stills are visible again."
       ]
     },
     {
       "heading": "Pick the frame on the GX85",
       "paragraphs": [
-        "In playback, highlight the 4K burst and press the up direction on the rear controls. The frame selection view opens. Drag through the strip until you see the instant you want, then compare the frames on either side.",
-        "For the dog shot, check the eye and the outline of the ball. A frame with the perfect pose can still have motion blur. Press MENU/SET to save your choice as a JPEG. You can revisit the burst to choose a different instant."
+        "In playback, highlight the 4K burst and press up on the rear controls to open slide view. For a short clip, drag the frame strip or use left and right to compare adjacent frames.",
+        "For a longer clip recorded in 4K Burst or 4K Burst(S/S), press Fn3 from slide view to open 4K burst playback. Press up to play. When you reach the action you want, pause with up or down. While paused, left and right step one frame at a time. Press Fn3 again to return to slide view near that point.",
+        "Pause a few frames before your subject reaches a landmark, such as a runner crossing a painted line. Step through the crossing and compare the sharpness of the face or jersey number in neighboring frames. Press MENU/SET to save the best one as a JPEG. In 4K Pre-Burst, use slide view directly to choose and save the frame."
       ]
     },
     {
       "heading": "Import the still",
       "paragraphs": [
-        "Look for the new still in camera playback before opening a transfer app. Refresh the card listing or reconnect the card reader and pick the JPEG. The source MP4 is worth keeping until you have backed up the sequence and checked the selected frame at full size.",
+        "Return to camera playback and find the saved still. Panasonic says the JPEG retains exposure information such as shutter speed, aperture and ISO. Return Playback Mode to Normal Play when you want to see your ordinary photos again.",
+        "Select the saved JPEG in your importer. If it is missing, refresh the card listing or use an SD card reader to copy it. Open the copy and zoom in to check that you saved the intended moment. Keep the source MP4 so you can choose a different frame later.",
         "If the file came from the normal movie button, check the manual’s movie playback section instead. The 4K Photo selector expects a burst captured in that mode."
       ]
     }
@@ -41,8 +44,16 @@
       "href": "/blog/lumix-wifi-transfer-original-size/"
     },
     {
-      "label": "GX85 quick guide, page 36",
-      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQT1310_ENG.pdf#page=36"
+      "label": "Panasonic GX85 manual, saving frames and JPEG metadata",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQW0669_ENG.pdf#page=126"
+    },
+    {
+      "label": "Panasonic GX85 manual, Fn3 and burst playback controls",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQW0669_ENG.pdf#page=128"
+    },
+    {
+      "label": "Panasonic GX85 manual, selecting a 4K Pre-Burst frame",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQW0669_ENG.pdf#page=129"
     }
   ]
 }
