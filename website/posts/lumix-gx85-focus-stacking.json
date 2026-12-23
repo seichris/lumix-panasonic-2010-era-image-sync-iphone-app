@@ -1,0 +1,52 @@
+{
+  "title": "How to focus stack on the LUMIX GX85 and GX80",
+  "description": "Use Range Merging to keep two parts of a close-up sharp, save the stack as a JPEG, and check it on your iPhone.",
+  "published": "2026-12-23",
+  "image": "/images/GX80.webp",
+  "alt": "Illustration of the Panasonic LUMIX GX80 camera body",
+  "sections": [
+    {
+      "heading": "Check the firmware and record a fresh sequence",
+      "paragraphs": [
+        "To make a close-up with more of the subject in focus, record a Post Focus sequence on your GX85 or GX80, then use Focus Stacking in playback. Panasonic added stacking in firmware 1.1. Check Setup → Version Disp. if the option is missing. Sequences recorded with firmware 1.0 still cannot be stacked in the camera after an update.",
+        "Try two small objects with printed labels, one just behind the other. Keep both labels near the center of the frame and steady the camera on a firm surface. Panasonic specifies a UHS Speed Class 3 card for Post Focus. In Rec → Post Focus, choose ON. Half-press to let the camera find focus areas, then press fully and hold the framing until recording ends."
+      ]
+    },
+    {
+      "heading": "Set the near and far focus areas",
+      "paragraphs": [
+        "Select the Post Focus sequence in playback and press up. Tap the on-screen Fn3 control, then choose Range Merging. Select the nearer label and the farther label. The camera needs at least two areas and includes the in-focus areas between them. Tap an area again to clear it if you chose the wrong one.",
+        "Press MENU/SET to merge and save a JPEG on the card. Auto Merging is also available and picks the frames for you, giving priority to areas closer to the camera. Use Range Merging when you want to decide which part of the subject should stay sharp."
+      ]
+    },
+    {
+      "heading": "Inspect the saved JPEG before you import",
+      "paragraphs": [
+        "Open the saved JPEG in playback and zoom in on both labels. They should both be readable if the source sequence contains sharp frames for those areas. Look for doubled edges where the camera joined frames. Motion and large gaps between focus distances can spoil the merge, and automatic alignment can trim the edges of the frame. If the stack looks uneven, try bringing the objects closer together and shooting a fresh sequence.",
+        "Copy the saved JPEG to iPhone and check both labels there too. If the still is missing from your Wi-Fi importer, use an SD card reader. Keep the source sequence on the card so you can change the range later or save a single sharp frame from Post Focus playback."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Panasonic GX80 and GX85 firmware 1.1 Focus Stacking instructions",
+      "href": "https://av.jpn.support.panasonic.com/support/share/eww/en/dsc/fts/pdf/GX80_GX85_V11_ENG.pdf#page=1"
+    },
+    {
+      "label": "Panasonic GX85 manual, recording a Post Focus sequence",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQW0669_ENG.pdf#page=131"
+    },
+    {
+      "label": "Panasonic GX85 manual, saving one Post Focus frame",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQW0669_ENG.pdf#page=133"
+    },
+    {
+      "label": "LUMIX GX80 and GX85 connection guide",
+      "href": "/cameras/gx80/"
+    },
+    {
+      "label": "Import LUMIX originals with an iPhone SD card reader",
+      "href": "/blog/lumix-sd-card-reader-iphone/"
+    }
+  ]
+}
