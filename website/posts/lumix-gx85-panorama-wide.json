@@ -1,0 +1,44 @@
+{
+  "title": "Why Wide panoramas look so thin on the LUMIX GX85",
+  "description": "Compare Standard and Wide on the GX85, check the pixel dimensions on your iPhone and find out why a sweep can end early.",
+  "published": "2026-12-24",
+  "image": "/images/GX80.webp",
+  "alt": "Illustration of the Panasonic LUMIX GX80 camera body",
+  "sections": [
+    {
+      "heading": "Choose Standard for more room above the skyline",
+      "paragraphs": [
+        "If your GX85 panorama barely leaves space for the tops of buildings, check Rec → Panorama Settings → Picture Size. For a horizontal sweep, Wide takes in a broader view but gives you at most 960 pixels of height. Standard allows 1,920. Both have the same maximum width of 8,176 pixels.",
+        "For a tall subject such as a tower, change Direction to sweep vertically. The trade shifts to the sides of the frame. Standard allows up to 2,560 pixels across and Wide allows 1,280, with a maximum height of 7,680 in either setting. These are limits. The actual dimensions depend on how many frames the camera joins."
+      ]
+    },
+    {
+      "heading": "Compare two sweeps of the same scene",
+      "paragraphs": [
+        "Pick a quiet street with distinctive shop signs and a clear roofline. Turn the mode dial to Panorama Shot, choose a left-to-right direction and start with Standard. Keep the lens at the same focal length for both shots. Half-press to focus on the first shop, then press fully and turn smoothly in the direction of the arrow until you reach the end of the guide.",
+        "Repeat from the same spot with Wide. In playback, press up to scroll through each picture. Press up again to pause and drag across the image. Compare how far down the street you can see and how much space remains above the same roof."
+      ]
+    },
+    {
+      "heading": "Check the card copy before changing transfer settings",
+      "paragraphs": [
+        "Import both pictures from the SD card with an iPhone reader. In Photos, open each picture and swipe up to check its dimensions. Compare the second number for horizontal shots. A Wide file measuring 8,176 × 960 reaches the camera’s full horizontal limit even if it looks like a narrow strip on your phone.",
+        "If the last shop is missing in camera playback too, try again with a steadier turn. A pause can end the shot, and shaking can shorten it. Leave a little room beyond the last sign you need. If a passing car appears in pieces, wait for the street to clear before repeating the sweep. Keep both originals on the card until you have checked the joins at full size."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Panasonic GX85 manual, pages 77–79 (Panorama Shot)",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQW0669_ENG.pdf#page=77"
+    },
+    {
+      "label": "Import photos from an SD card on iPhone",
+      "href": "/blog/lumix-sd-card-reader-iphone/"
+    },
+    {
+      "label": "Check the size of a Wi-Fi transfer",
+      "href": "/blog/lumix-wifi-transfer-original-size/"
+    }
+  ]
+}
