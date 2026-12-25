@@ -1,0 +1,49 @@
+{
+  "title": "Where is the Wi-Fi QR code on a LUMIX FZ300?",
+  "description": "Make the FZ300 display a QR code, enlarge it for your iPhone and check whether you can save a JPEG after joining the camera network.",
+  "published": "2026-12-25",
+  "image": "/images/FZ300.webp",
+  "alt": "Illustration of the Panasonic LUMIX FZ300 bridge camera",
+  "sections": [
+    {
+      "heading": "If you see only a network name",
+      "paragraphs": [
+        "The FZ300 ships with Wi-Fi Password turned off. In that mode the camera shows a network name (SSID) and your iPhone can join without scanning anything. Turn Wi-Fi Password on to get a QR code and protect the connection.",
+        "If the camera is already connected, end the session first. From recording standby choose Setup → Wi-Fi → Wi-Fi Function → Yes. The camera locks Wi-Fi Setup during a connection. Once disconnected, go to Setup → Wi-Fi → Wi-Fi Setup → Wi-Fi Password and select ON."
+      ]
+    },
+    {
+      "heading": "Enlarge the code on the camera",
+      "paragraphs": [
+        "Choose Setup → Wi-Fi → Wi-Fi Function → New Connection → Remote Shooting & View. Look for three items together on the FZ300 screen. You should see the network name, a password and a square QR code. Press MENU/SET to make the code larger.",
+        "Use the QR scanner in Panasonic Image App to read the camera screen. If glare makes the code hard to read, open Settings → Wi-Fi on your iPhone, select the exact network name on the FZ300 and type the displayed password. Return to Image App. Keep the screen private because the code contains the details needed to join."
+      ]
+    },
+    {
+      "heading": "Try one fresh JPEG before copying a batch",
+      "paragraphs": [
+        "Take an ordinary JPEG of a handwritten note before connecting. In Image App, open camera playback, find the note and press and drag its thumbnail to the save target. End the connection and open the saved picture in Apple Photos. If you can read the note with the camera off, you have a local copy.",
+        "If the JPEG saves but a 4K burst file does not, keep the current Wi-Fi settings. Panasonic lists 4K bursts among the files Image App cannot save from this camera. Copy the original from the card to a computer and keep the card intact until you verify the copy.",
+        "Retro LUMIX Sync also offers a QR scanner under Get photos from the card on iPhone. The FZ300 is a compatibility candidate. The app’s physical transfer tests cover the GM1S."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Panasonic FZ300 advanced manual, pages 261–264 and 299",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCFZ300_SQW0419_ENG.pdf#page=263"
+    },
+    {
+      "label": "Panasonic FZ300 basic manual, pages 45–46",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCFZ300_SQT0946_ENG.pdf#page=45"
+    },
+    {
+      "label": "FZ300 compatibility and support",
+      "href": "/cameras/fz300/"
+    },
+    {
+      "label": "Troubleshoot a camera network that joins but shows no photos",
+      "href": "/guides/lumix-wifi-troubleshooting/"
+    }
+  ]
+}
