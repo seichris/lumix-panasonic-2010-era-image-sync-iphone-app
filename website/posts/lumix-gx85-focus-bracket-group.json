@@ -1,0 +1,56 @@
+{
+  "title": "How to see every shot in a LUMIX GX85 focus bracket",
+  "description": "Open a GX85 focus bracket in playback, compare individual frames and adjust Step when the sharp area skips part of your subject.",
+  "published": "2026-12-26",
+  "image": "/images/GX80.webp",
+  "alt": "Illustration of the Panasonic LUMIX GX80 and GX85 camera body",
+  "sections": [
+    {
+      "heading": "Open the group before deleting anything",
+      "paragraphs": [
+        "If you took a focus bracket on the GX85 and see just one picture in playback, press the down arrow on the rear cursor pad. Use left and right to move through the individual shots. Press down again to return to the group.",
+        "Deleting the group removes every frame, including any sharper shots hidden behind the first one. If the pictures appear separately instead, check whether the camera clock was set when you shot them. Panasonic says the camera skips grouping when the clock is unset."
+      ]
+    },
+    {
+      "heading": "Test the spacing with a ruler",
+      "paragraphs": [
+        "Lay a ruler on a table pointing away from you. Rest the camera on a firm support and aim along the scale at a shallow angle. Choose single shooting, then go to Rec → Bracket → Bracket Type → Focus Bracket. Open More settings and set Image Count to five. If Image Count is unavailable, check for burst recording.",
+        "Half-press the shutter to leave the menu. Focus on a number near the middle of the visible scale and take the series. Open the group and use playback zoom to see which marks are sharp in each frame."
+      ]
+    },
+    {
+      "heading": "Change Step or Image Count?",
+      "paragraphs": [
+        "If a mark looks blurry in every frame but the marks on either side each look sharp in different shots, reduce Step and repeat from the same starting mark. Step controls the interval between focus positions. If adjacent sharp regions overlap but the series covers too little of the ruler, try more frames at the same Step.",
+        "For a single keeper, note the sharpest frame and check that same detail after importing to iPhone. If the wireless gallery makes the frames hard to distinguish, copy the series with an SD card reader and compare the originals. Keep the card intact until you verify the copies. For a merged JPEG made inside the camera, start a new Post Focus recording using the stacking guide below."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Panasonic GX85 manual, bracket menu",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQW0669_ENG.pdf#page=138"
+    },
+    {
+      "label": "Focus intervals and frame count",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQW0669_ENG.pdf#page=140"
+    },
+    {
+      "label": "Group deletion and camera clock",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQW0669_ENG.pdf#page=184"
+    },
+    {
+      "label": "Individual frame playback",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQW0669_ENG.pdf#page=185"
+    },
+    {
+      "label": "Focus Stacking on the GX85",
+      "href": "/blog/lumix-gx85-focus-stacking/"
+    },
+    {
+      "label": "Import LUMIX originals with an iPhone SD card reader",
+      "href": "/blog/lumix-sd-card-reader-iphone/"
+    }
+  ]
+}
