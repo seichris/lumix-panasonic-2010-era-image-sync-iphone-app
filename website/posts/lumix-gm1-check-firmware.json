@@ -1,0 +1,44 @@
+{
+  "title": "How to check your LUMIX GM1 firmware before a Wi-Fi test",
+  "description": "Find Version Disp. on the DMC-GM1, separate the body and lens readings, and record exactly how far an iPhone photo transfer gets.",
+  "published": "2026-12-27",
+  "image": "/images/GM1.webp",
+  "alt": "Panasonic LUMIX DMC-GM1 camera illustration",
+  "sections": [
+    {
+      "heading": "Read both versions before changing settings",
+      "paragraphs": [
+        "On the DMC-GM1, press MENU/SET, open the Setup menu and choose Version Disp. You can do this with the iPhone put away. Panasonic lists two firmware readings here. Copy the camera value into your notes under Body and record the attached lens value separately under Lens.",
+        "If another press of MENU/SET brings up software information, return to the version screen. For a Wi-Fi report, pair the body reading with the exact model printed on the camera. Check the final letter carefully. Panasonic maintains separate firmware for the GM1 and GM1S."
+      ]
+    },
+    {
+      "heading": "Use one JPEG to locate the failure",
+      "paragraphs": [
+        "Take a fresh JPEG of something easy to recognize, such as a red mug. Confirm it appears in camera playback. Choose Wi-Fi → New Connection → Remote Shooting & View and join the network shown by the camera from iPhone Settings.",
+        "Open Retro LUMIX Sync, find the mug on the card and try to import it. Check the saved picture in Photos. If the mug appears only in the card browser, you have a precise result to report. The phone reached the camera and displayed a preview, but the save still needs investigation."
+      ]
+    },
+    {
+      "heading": "Keep a record you can repeat",
+      "paragraphs": [
+        "Write down the body and lens versions alongside the app version and the last successful step. For example, “DMC-GM1, body ___, lens ___, app ___, joined camera Wi-Fi, no card thumbnails” gives someone else a specific point to investigate. Leave the Wi-Fi password out of the report.",
+        "If you need the picture now, copy it with a card reader. Keep the original on the card until you have checked the copy. You can then repeat the same test with the same file before deciding whether a firmware change is relevant."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Panasonic DMC-GM1 manual, Version Disp. on page 52",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGM1_VQT5D68_ENG.pdf#page=52"
+    },
+    {
+      "label": "Start a new GM1 connection on iPhone",
+      "href": "/blog/lumix-gm1-connect-new-iphone/"
+    },
+    {
+      "label": "Copy originals with an iPhone card reader",
+      "href": "/blog/lumix-sd-card-reader-iphone/"
+    }
+  ]
+}
