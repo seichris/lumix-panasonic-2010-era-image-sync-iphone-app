@@ -1,0 +1,45 @@
+{
+  "title": "How many shots does ALL take on a LUMIX GX85?",
+  "description": "Check the aperture range of your GX85 lens, compare ALL with a three-shot aperture bracket and pick a frame by depth of field on iPhone.",
+  "published": "2026-12-28",
+  "image": "/images/GX80.webp",
+  "alt": "Illustration of the Panasonic LUMIX GX80 and GX85 camera body",
+  "sections": [
+    {
+      "heading": "Why the count changes with the lens",
+      "paragraphs": [
+        "On the GX85, ALL takes a picture at every aperture the camera offers for that lens in Aperture Bracket. There’s no fixed shot count. Panasonic’s example shows seven shots with the H-FS12032 kit zoom starting at f/8. That seven describes the illustrated series, so check the values on your own setup before planning a shoot.",
+        "If you need exactly three or five pictures, choose 3 or 5 under Image Count. The camera picks apertures around your starting value. With ALL, you get the full available range even if you start in the middle."
+      ]
+    },
+    {
+      "heading": "Compare two series at the same focal length",
+      "paragraphs": [
+        "Stand a book upright and put a second book a little farther back with its spine visible beside the first. Support the camera, set the mode dial to A and focus on the nearer title. If you have a zoom lens, leave the zoom ring in place for both runs.",
+        "Open Rec → Bracket → Bracket Type → Aperture Bracket. Select More settings → Image Count → 3. Half-press the shutter to return to shooting. In burst mode, hold the shutter down until the series finishes. Repeat with ALL from the same starting aperture.",
+        "In playback, press DISP. until you can read the exposure settings. Step through the pictures and write down each f-number in order. Count the entries in the second series even if the first picture looks identical to the one that began the three-shot test."
+      ]
+    },
+    {
+      "heading": "Choose a frame by reading the back book",
+      "paragraphs": [
+        "Copy the originals to iPhone and compare the lettering at the same magnification. Start with the smallest and largest f-numbers. At the larger number, more of the rear title should come into focus. Check the front title too. If both titles are already clear in every shot, move the rear book farther away and repeat.",
+        "If the wireless view makes the frames hard to tell apart, import the series with an SD card reader. Keep the card copies until you’ve matched the f-numbers and checked the detail you want to keep."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Panasonic GX85 manual, modes and bracket setup",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQW0669_ENG.pdf#page=138"
+    },
+    {
+      "label": "Panasonic’s aperture sequence and lens example",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQW0669_ENG.pdf#page=140"
+    },
+    {
+      "label": "Import the series with an iPhone SD card reader",
+      "href": "/blog/lumix-sd-card-reader-iphone/"
+    }
+  ]
+}
