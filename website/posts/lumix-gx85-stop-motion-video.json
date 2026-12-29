@@ -1,0 +1,44 @@
+{
+  "title": "How to add frames to a finished GX85 stop-motion sequence",
+  "description": "Use Additional to resume a LUMIX GX85 animation, check where the new pictures landed and create a reverse MP4 for your iPhone.",
+  "published": "2026-12-29",
+  "image": "/images/GX80.webp",
+  "alt": "Illustration of the Panasonic LUMIX GX80 and GX85 camera body",
+  "sections": [
+    {
+      "heading": "Reopen the original picture group",
+      "paragraphs": [
+        "If your animation ends a few moves too soon, open Rec → Stop Motion Animation on the GX85 and choose Additional. Select the group you shot earlier and press MENU/SET. You need the stop-motion stills on the card. An exported MP4 alone won’t appear in this list.",
+        "Check the last pose before moving anything. Line up the camera and subject with that frame, then photograph the next position. If the set has been dismantled, try a separate new group first so you can judge the join before adding pictures to the original."
+      ]
+    },
+    {
+      "heading": "Test the join with a disappearing stack",
+      "paragraphs": [
+        "Start a new Stop Motion Animation with Auto Shooting off. Photograph three stacked coins, then two, then one. End the session. Use Additional to reopen that group, remove the last coin and photograph the empty table. End shooting again.",
+        "Open Playback → Stop Motion Video, choose the group with the left or right arrow and press MENU/SET. Choose a recording quality and the lowest available frame rate so each change is easy to see. Set Sequence to NORMAL and confirm with OK. Look for three coins, two, one and a bare table. If the last shot is missing, check whether you started a second group."
+      ]
+    },
+    {
+      "heading": "Make the coins build up on iPhone",
+      "paragraphs": [
+        "Create another movie from the same group with Sequence set to REVERSE. The new MP4 should start on the empty table and finish with three coins. On a longer shoot, remember that each extra frame you append becomes part of the opening when you reverse the sequence.",
+        "Import the finished MP4 to iPhone and play it from the start to check which version you copied. If you see only stills over Wi-Fi, try an SD card reader. Back up the entire card before clearing it so you can reopen the group or choose a different playback speed later."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Panasonic GX85 manual, Additional and Sequence settings",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQW0669_ENG.pdf#page=144"
+    },
+    {
+      "label": "Panasonic’s Stop Motion Video instructions",
+      "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQW0669_ENG.pdf#page=243"
+    },
+    {
+      "label": "Import from an SD card on iPhone",
+      "href": "/blog/lumix-sd-card-reader-iphone/"
+    }
+  ]
+}
