@@ -1,0 +1,35 @@
+{
+  "title": "LUMIX JPEG received but missing from iPhone Photos",
+  "description": "Check the status of each incoming JPEG in Retro LUMIX Sync, retry a blocked save and identify which frames still need importing from the card.",
+  "published": "2026-12-30",
+  "image": "/images/screen-01.webp",
+  "alt": "Camera gallery with photos selected for import",
+  "sections": [
+    {
+      "heading": "Look for Waiting for Photos access",
+      "paragraphs": [
+        "If a shot says Waiting for Photos access in Receive photos as you shoot, the JPEG has reached Retro LUMIX Sync. The app keeps a local copy while it waits for permission to add it to Apple Photos. You can retry that save without sending the frame from the camera again.",
+        "Pause shooting and let any active transfer finish. Check the filename beside the warning and make a note of the Saved to Photos count. A thumbnail in Received alone tells you too little to clear the card."
+      ]
+    },
+    {
+      "heading": "Check one save before restarting the shoot",
+      "paragraphs": [
+        "Tap Open Settings and allow Retro LUMIX Sync to add photos. Return to the receiver and tap Try saving again. The retry covers waiting files, so if three are pending you can see several saves from one tap.",
+        "With one waiting JPEG and no other incoming shots, look for the count to rise by one and the frame to say Saved to Photos. Open the picture in Photos, swipe up and compare its filename and capture time with the shot on the camera. Keep the card copy until you have a backup."
+      ]
+    },
+    {
+      "heading": "Account for a gap in the sequence",
+      "paragraphs": [
+        "Suppose you photographed a red mug, a blue mug and a white mug on a GM1S. The red shot was saved, the blue one was waiting for permission and you took the white one while Settings was open. A successful retry can leave you with just red and blue in Photos.",
+        "The GM1S can end its sending session while the receiver is in the background. If the white shot has no entry in Received and is missing from Photos, check the card. End sending and import that frame from the card gallery. Restart Send Images While Recording and take one new test shot before continuing."
+      ]
+    }
+  ],
+  "links": [
+    {"label": "Set up the GM1S receiver", "href": "/guides/receive-lumix-photos-as-you-shoot/"},
+    {"label": "Import a missed frame from the camera card", "href": "/guides/transfer-lumix-photos-to-iphone/"},
+    {"label": "Compare duplicate JPEGs on iPhone", "href": "/blog/duplicate-lumix-photos-iphone/"}
+  ]
+}
