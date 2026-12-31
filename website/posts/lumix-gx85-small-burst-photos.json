@@ -1,0 +1,40 @@
+{
+  "title": "Why GX85 burst photos are only 4 MP on your iPhone",
+  "description": "Check whether Super High burst fixed your GX85 JPEGs at 2272 × 1704, then test a full-size burst before your next action shot.",
+  "published": "2026-12-31",
+  "image": "/images/GX80.webp",
+  "alt": "Illustration of the Panasonic LUMIX GX80 and GX85 camera body",
+  "sections": [
+    {
+      "heading": "Check the frame on the card first",
+      "paragraphs": [
+        "If a whole burst looks small beside a normal single shot, check the GX85’s burst rate. At SH (Super High), the camera forces Picture Size to S. At a 4:3 aspect ratio that gives you 2272 × 1704 pixels, even if you normally shoot at 4592 × 3448.",
+        "Compare the pixel dimensions of one JPEG on the SD card with the same frame on your iPhone. Match the filename and the action in the frame. Two matching 2272 × 1704 copies are consistent with SH, though you can also select S yourself. If the card holds a larger image, follow the original-size transfer guide below."
+      ]
+    },
+    {
+      "heading": "Try the same movement at M",
+      "paragraphs": [
+        "Set the mode dial to P and choose JPEG quality. Press the down cursor, highlight Burst with left or right, then press up. Select M (Middle speed) and press MENU/SET. Under Rec, set Aspect Ratio to 4:3 and Picture Size to L. The M in the drive menu controls speed. The L in Picture Size controls resolution.",
+        "Rest the camera on a table, focus on a toy car and roll it across the frame while holding the shutter briefly. Check a frame on the card. Expect 4592 × 3448 pixels. Import that frame and compare again before clearing the card."
+      ]
+    },
+    {
+      "heading": "Decide how many moments you need",
+      "paragraphs": [
+        "For a moving subject you need to follow, M gives you live view at a nominal six frames per second. SH uses the electronic shutter at 40 frames per second without live view and locks focus on the first frame. If the car rolls toward you, later frames can lose sharpness even when the file dimensions match.",
+        "For an existing SH sequence, press down during group playback and step through with left and right to find the best frame. Keep the whole group until you have backed it up. Deleting the group erases every shot. A fresh import can recover a larger version only if one exists on the card."
+      ]
+    }
+  ],
+  "links": [
+    {"label": "Panasonic GX85 manual, drive mode", "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQW0669_ENG.pdf#page=134"},
+    {"label": "Panasonic GX85 manual, burst speeds and size limit", "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQW0669_ENG.pdf#page=135"},
+    {"label": "Panasonic GX85 manual, focus during bursts", "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQW0669_ENG.pdf#page=136"},
+    {"label": "Panasonic GX85 manual, deleting groups", "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQW0669_ENG.pdf#page=184"},
+    {"label": "Panasonic GX85 manual, individual playback", "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQW0669_ENG.pdf#page=185"},
+    {"label": "Panasonic GX85 manual, pixel dimensions", "href": "https://help.na.panasonic.com/wp-content/uploads/2023/02/DMCGX85_SQW0669_ENG.pdf#page=192"},
+    {"label": "Check original-size Wi-Fi transfers", "href": "/blog/lumix-wifi-transfer-original-size/"},
+    {"label": "Copy originals with an iPhone card reader", "href": "/blog/lumix-sd-card-reader-iphone/"}
+  ]
+}
